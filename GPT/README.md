@@ -1,0 +1,106 @@
+# SWIFT 원시지구–테이아 거대 충돌 프로젝트
+
+> 프로젝트 운영 문서는 공식 SWIFT 엔진 파일을 덮어쓰지 않도록 `GPT/` 디렉터리에서 관리한다. 이 저장소는 `SWIFTSIM/SWIFT`를 포크한 `soul047/SWIFT_0`이다.
+
+SWIFT를 이용한 **중력 + SPH 기반 원시지구(proto-Earth)와 테이아(Theia)의 거대 충돌** 계산 및 3D 영상화를 관리한다.
+
+## 최종 목표
+
+- 원시지구와 테이아 내부 구조 및 SPH 초기조건을 생성·검증한다.
+- 각 천체의 정착 계산을 검증한다.
+- 두 천체를 충돌 조건으로 배치해 실제 거대 충돌을 계산한다.
+- HDF5 스냅샷을 Three.js 뷰어에서 재생하고 MP4로 출력한다.
+
+## 목표 충돌 설정
+
+| 항목 | 값 |
+|---|---:|
+| 표적 | 원시지구(proto-Earth) |
+| 충돌체 | 테이아(Theia) |
+| 원시지구 질량 | 0.887 M⊕ |
+| 테이아 질량 | 0.133 M⊕ |
+| 충돌각 | 45° |
+| 상대속도 | 상호 탈출 속도 |
+| 시작 시점 | 최초 접촉 약 1시간 전 |
+| 명목 입자 해상도 | n50 |
+
+현재 결합 HDF5의 Header에는 118,466개 입자가 기록되어 있다. 파일 열기 검사는 성공했지만 천체별 질량·속도·충돌 기하 검증은 완료되지 않았다.
+
+## 표준 계산 흐름
+
+1. WoMa/SEAGen: 정수압 행성 프로파일 계산과 SPH 입자 배치, 충돌 초기 기하 설정.
+2. SWIFT settling: 원시지구와 테이아를 각각 fixed-entropy 설정으로 중력·SPH 정착.
+3. Impact IC 조립 및 검증: 두 정착 천체를 결합하고 개별 질량·상대속도·충돌각·MaterialID를 검증.
+4. SWIFT impact: fixed-entropy 정착용 옵션이 아닌 충돌용 빌드로 실제 거대 충돌 계산.
+5. Visualization: HDF5 스냅샷을 Flask + Three.js 뷰어에서 재생.
+6. Video: MP4 제작 및 재생 검증.
+
+WoMa의 정수압 평형 프로파일 생성과, SWIFT가 입자 집합에 대해 수행하는 동역학적 settling은 서로 다른 단계다. 자세한 정의와 티켓 순서는 docs/WORKFLOW.md를 따른다.
+
+## 현재 환경
+
+- Windows 11 + WSL2 Ubuntu, Ubuntu Bash
+- 사용자/호스트: soulm@minhoo
+- SWIFT 2026.04
+- 원본 SWIFT: /home/soulm/SWIFT
+- 정착용 worktree: /home/soulm/SWIFT-settling-build
+- 뷰어: /home/soulm/SWIFT/universe_simulator
+- CPU: Intel Core i7-8700
+- GPU: GTX 1060
+- 계산 스레드 목표: 8
+
+### 빌드 역할
+
+- SWIFT-settling-build: --enable-planetary-fixed-entropy 활성화, 천체별 settling.
+- SWIFT: fixed-entropy 비활성화, impact 계산.
+
+실제 빌드 설정과 planetary hydro/EOS 지원 여부는 T1에서 바이너리/설정 기록으로 확인한다.
+
+## Python / WoMa 상태
+
+2026-12-01에 사용자가 저장소의 읽기 전용 진단 스크립트를 실행해 기존 가상환경을 찾았다.
+
+- venv: /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv
+- Python: 3.14.4
+- WoMa: 1.5.0
+- SEAGen: 1.7
+- NumPy: 2.5.5
+- Numba: 0.68.1
+- h5py: 3.16.0
+- SciPy: 1.18.1
+- Matplotlib: 3.11.2
+- Flask: 3.1.3
+
+위 결과는 모듈 경로 검색과 배포판 버전 메타데이터 확인이다. 실제 import와 프로젝트의 초기조건 생성 스크립트 실행은 별도로 검증해야 한다. 시스템 Python(/usr/bin/python3) 결과와 .venv 결과를 혼동하지 않는다.
+
+상세: docs/DEPENDENCIES.md, docs/ENVIRONMENT.md. Import 검사 도구: GPT/scripts/verify_python_stack.py.
+
+## 프로젝트 문서
+
+- docs/WORKFLOW.md — 표준 계산 단계
+- docs/PROJECT_STATUS.md — 현재 진행 상황
+- docs/SIMULATION_CONFIG.md — 물리 설정
+- docs/DEPENDENCIES.md — WoMa 및 의존성
+- docs/ENVIRONMENT.md — 실행 환경
+- docs/EXECUTION_LOG.md — 실행/재실행 기록
+
+## GitHub Issues
+
+- #1 환경 및 Python 가상환경 검증
+- #2 원시지구–테이아 결합 초기조건 검증
+- #3 충돌 YAML/EOS 검증
+- #4 실제 거대 충돌 계산
+- #5 Flask 서버
+- #6 3D 뷰어 재생
+- #7 MP4 제작
+- #8 재현성·백업
+- #9 WoMa/SEAGen 행성 초기 모델 생성
+- #10 두 천체의 SWIFT settling 검증
+
+## 안전 규칙
+
+- 기존 SWIFT 소스 트리, worktree, 미커밋 수정, 백업, 뷰어 파일을 보존한다.
+- 대용량 HDF5를 무조건 Git에 커밋하지 않는다.
+- 모든 장시간 계산은 고유 RUN_ID, 전용 로그, 별도 출력 폴더로 구분한다.
+- 검증되지 않은 작업은 완료 표시하지 않는다.
+- 비밀번호, 토큰, 개인 인증정보는 Git에 올리지 않는다.
