@@ -1,29 +1,25 @@
 #!/usr/bin/env bash
 ################################################################################
-# T10 settling runner v2 (EXECUTES SWIFT fixed-entropy settling)
+# T10 settling runner v3 (EXECUTES SWIFT fixed-entropy settling)
 #
 # 실행: bash t10_settling_run.sh <RUN_ID> [IC_RUN]
 #   예: bash t10_settling_run.sh 20261201a 20261201a
-#   재실행은 반드시 새 RUN_ID: bash t10_settling_run.sh 20261201a_2 20261201a
+#   재실행은 반드시 새 RUN_ID.
 #
-# v2 변경 (2026-12-01, 검토 지시 1~8 반영):
-#   1. 출력 디렉터리는 RUN_ID 기준: settling_run_<RUN_ID>_<body>
-#   2. YAML 수정은 블록 범위를 인식하는 Python 편집기 사용
-#      - InitialConditions:file_name 정확히 1회 교체(사전 assert)
-#      - Restarts 블록 안에서만 enable/onexit/delta_hours 설정
-#      - 다른 enable 설정은 건드리지 않음. diff 줄 수 검증
-#   3. delta_hours는 Restarts 블록 내부에만 삽입
-#   4. 스냅샷·restart 파일을 디렉터리 전체에서 탐색해 보고
-#   5. 원본 YAML SHA-256 사전/사후 비교(불변 확인)
-#   6. 종료 코드(swift/검증)를 로그에 명시 기록
-#   7. 최근 3개 스냅샷 안정화 추세 표시(INFO, 합격 기준 아님)
+# v3 변경 (2026-12-01, T10 결과 검증 수정):
+#   A. restart 파일을 실행 디렉터리 전체에서 재귀 탐색, 경로·크기 기록
+#      (실제: restart/swift_000000.rst)
+#   B. 6개 스냅샷 KE 전부 출력, IC KE=0이면 상대 증가율은 N/A(기존 10% 기준 유지)
+#      statistics.txt의 Kin/Int/Pot/Rad와 E_tot 보존량 출력(INFO)
+#      HDF5 PartType0 필드 중 에너지 계산 가능 항목 탐지
+#   C. 새 합격 기준은 제안으로만 출력, 미적용
 #
 # 중단·재개:
 #   - Ctrl+C 후 같은 디렉터리에서
 #     /home/soulm/SWIFT-settling-build/swift --hydro --self-gravity --threads=8 \
 #         --restart demo_<body>_n50.yml
 #     (--restart는 인자 없는 플래그. README 103행, NOT TESTED)
-#   - restart 파일: <run dir>/restart_000000.rst (src/restart.c:69 형식)
+#   - restart 파일: <run dir>/restart/swift_000000.rst (2026-12-01 실제 결과)
 #
 # 종료 코드: 0 = 두 천체 모두 생성·검증 통과, 1 = 검증 FAIL,
 #            2 = 사전조건 실패, 3 = 디렉터리 존재(거부), 5 = SWIFT 실행 실패
@@ -57,7 +53,6 @@ if [ ! -x "$SWIFT" ]; then echo "FAIL: swift 없음: $SWIFT"; exit 2; fi
 if [ ! -d "$IC_DIR" ]; then echo "FAIL: IC 디렉터리 없음: $IC_DIR"; exit 2; fi
 if [ ! -x "$PY" ]; then echo "FAIL: venv python 없음: $PY"; exit 2; fi
 
-# 사전조건: 두 디렉터리가 모두 비어 있어야 시작
 for body in target impactor; do
     DIR="$BASE/settling_run_${RUN_ID}_${body}"
     if [ -e "$DIR" ]; then
@@ -121,7 +116,6 @@ def set_param(name, key, value):
     return "inserted"
 
 
-# 1) InitialConditions:file_name 정확히 1회
 ic_rel = "../IC_run_%s/demo_%s_n50.hdf5" % (ic_run, body)
 start, end = block_range("InitialConditions")
 cnt = 0
@@ -133,7 +127,6 @@ for j in range(start + 1, end):
 if cnt != 1:
     raise SystemExit("FAIL: InitialConditions:file_name %d개(1개여야 함)" % cnt)
 
-# 2) Restarts 블록만 수정
 acts = [set_param("Restarts", "enable", "1"),
         set_param("Restarts", "onexit", "1"),
         set_param("Restarts", "delta_hours", "0.5")]
@@ -141,7 +134,6 @@ acts = [set_param("Restarts", "enable", "1"),
 out = "".join(lines)
 open(dst, "w", encoding="utf-8").write(out)
 
-# 3) 사후 검증
 chk = []
 chk.append(("file_name 교체 1회", out.count(ic_rel) == 1))
 chk.append(("delta_hours 1회", out.count("delta_hours") == 1))
@@ -153,7 +145,7 @@ chk.append(("Restarts:enable=1", len(re.findall(r"^\s+enable:\s*1\b", inside, re
 chk.append(("Restarts:onexit=1", len(re.findall(r"^\s+onexit:\s*1\b", inside, re.M)) == 1))
 chk.append(("Restarts:delta_hours=0.5", len(re.findall(r"^\s+delta_hours:\s*0\.5\b", inside, re.M)) == 1))
 
-# InitialConditions/Restarts 이외 블록은 원본과 완전히 같아야 한다
+
 def blocks(ls):
     out_b = {}
     cur = None
@@ -164,6 +156,7 @@ def blocks(ls):
         elif cur is not None:
             out_b[cur].append(l)
     return out_b
+
 
 bs, bd = blocks(text.splitlines(keepends=True)), blocks(nl)
 others_same = True
@@ -189,7 +182,6 @@ YEDIT
         exit 2
     fi
 
-    # diff 줄 수·내용 검증
     ND=$(diff -u "$SRC_YML" "$YML" | grep -c '^[+-][^+-]')
     echo "YAML diff 변경 줄 수: $ND (기대 6)"
     diff -u "$SRC_YML" "$YML" | grep '^[+-][^+-]' | tee "$DIR/yaml.diff"
@@ -198,7 +190,6 @@ YEDIT
         exit 2
     fi
 
-    # 경로 검증 ($BASE 기준, 사전검증 E-036과 동일)
     for f in "$BASE/EoSTables/ANEOS_forsterite_S19.txt" "$BASE/EoSTables/ANEOS_Fe85Si15_S20.txt" "$BASE/IC_run_${IC_RUN}/demo_${body}_n50.hdf5"; do
         if [ ! -r "$f" ]; then
             echo "FAIL: 경로 읽기 불가: $f"
@@ -235,13 +226,18 @@ YEDIT
         continue
     fi
 
-    # 스냅샷·restart 파일 탐색 (snapshots/ 및 실행 디렉터리 전체)
     mapfile -t SNAPS < <(find "$DIR" -maxdepth 2 -name "demo_${body}_n50_*.hdf5" | sort)
     NSNAP=${#SNAPS[@]}
-    NRST=$(find "$DIR" -maxdepth 1 -name "*.rst" | wc -l)
-    echo "스냅샷 ${NSNAP}개, restart ${NRST}개" | tee -a "$LOG"
+    # A. restart 파일: 실행 디렉터리 전체 재귀 탐색
+    mapfile -t RSTS < <(find "$DIR" -name "*.rst" | sort)
+    NRST=${#RSTS[@]}
+    echo "스냅샷 ${NSNAP}개, restart ${NRST}개(재귀 탐색)" | tee -a "$LOG"
     find "$DIR" -maxdepth 2 -name "demo_${body}_n50_*.hdf5" -printf '  %p\n' | tee -a "$LOG"
-    find "$DIR" -maxdepth 1 -name "*.rst" -printf '  %p\n' | tee -a "$LOG"
+    if [ "$NRST" -gt 0 ]; then
+        find "$DIR" -name "*.rst" -printf '  %p (%s bytes)\n' | tee -a "$LOG"
+    else
+        echo "  INFO: restart 파일 없음" | tee -a "$LOG"
+    fi
     if [ "$NSNAP" -lt 2 ]; then
         echo "FAIL: 스냅샷 부족($body): $NSNAP"
         SUMMARY="$SUMMARY $body(snap=$NSNAP)"
@@ -269,12 +265,15 @@ fails = 0
 def metrics(path):
     with h5py.File(path, "r") as f:
         p = f["PartType0"]
+        fields = list(p.keys())
         m = p["Masses"][:]
         x = p["Coordinates"][:]
         v = p["Velocities"][:]
         h = p["SmoothingLengths"][:]
         P = p["Pressures"][:]
         has_s = "Entropies" in p
+        u = p["InternalEnergies"][:] if "InternalEnergies" in p else None
+        phi = p["Potentials"][:] if "Potentials" in p else None
     M = float(np.sum(m))
     com = (m[:, None] * x).sum(0) / M
     vcom = (m[:, None] * v).sum(0) / M
@@ -296,7 +295,10 @@ def metrics(path):
     ev = np.sort(np.linalg.eigvalsh(I))[::-1]
     return dict(N=len(m), M=M, R90=R90, Pmed=Pmed, KE=KE, hmax=float(np.max(h)),
                 ax=float(ev[1] / ev[0]), az=float(ev[2] / ev[0]), has_s=has_s,
-                nan=bool(np.any(~np.isfinite(x)) or np.any(~np.isfinite(v))))
+                nan=bool(np.any(~np.isfinite(x)) or np.any(~np.isfinite(v))),
+                fields=fields,
+                E_int=float(np.sum(m * u)) if u is not None else None,
+                E_grav=float(0.5 * np.sum(m * phi)) if phi is not None else None)
 
 
 a = metrics(ic_path)
@@ -306,11 +308,21 @@ print("  N           %-15d %-15d %s" % (a["N"], b["N"], "동일" if a["N"] == b[
 print("  질량        %-15.5f %-15.5f %+.3f%%" % (a["M"], b["M"], 100 * (b["M"] - a["M"]) / a["M"]))
 print("  R90         %-15.5f %-15.5f %+.2f%%" % (a["R90"], b["R90"], 100 * (b["R90"] - a["R90"]) / a["R90"]))
 print("  P중앙값     %-15.4g %-15.4g" % (a["Pmed"], b["Pmed"]))
-print("  KE          %-15.5g %-15.5g" % (a["KE"], b["KE"]))
+print("  KE          %-15.6g %-15.6g" % (a["KE"], b["KE"]))
 print("  h_max       %-15.5f %-15.5f" % (a["hmax"], b["hmax"]))
 print("  축비 b/a    %-15.5f %-15.5f" % (a["ax"], b["ax"]))
 print("  축비 c/a    %-15.5f %-15.5f" % (a["az"], b["az"]))
 print("  Entropies   %-15s %-15s" % (a["has_s"], b["has_s"]))
+
+# B. 6개 스냅샷 KE 전부
+print("")
+print("  스냅샷별 KE:")
+rows = []
+for s in snaps:
+    mm = metrics(s)
+    rows.append((os.path.basename(s), mm))
+    print("  %-36s N=%-7d KE=%.6g" % (os.path.basename(s), mm["N"], mm["KE"]))
+print("  IC                               KE=%.6g" % a["KE"])
 
 def chk(cond, msg):
     global fails
@@ -323,27 +335,65 @@ def chk(cond, msg):
 chk(a["N"] == b["N"], "입자 수 보존")
 chk(abs(b["M"] - a["M"]) / a["M"] < 1e-3, "질량 변화 0.1% 이내")
 chk(abs(b["R90"] - a["R90"]) / a["R90"] < 0.05, "R90 변화 5% 이내")
-chk(b["KE"] <= a["KE"] * 1.1, "운동에너지 증가 10% 이내")
+if a["KE"] == 0.0:
+    print("N/A  | %s | IC KE=0 → 상대 증가율 정의 불가. 기존 10%% 기준은 유지하고 판정 보류(승인 필요)" % body)
+else:
+    chk(b["KE"] <= a["KE"] * 1.1, "운동에너지 증가 10% 이내")
 chk(abs(b["ax"] - a["ax"]) < 0.15 and abs(b["az"] - a["az"]) < 0.15, "축비 변화 0.15 이내")
 chk(not b["nan"], "NaN/Inf 없음")
 chk(b["has_s"], "최종 스냅샷 Entropies 존재")
 
-# 안정화 추세: 최근 3개 스냅샷 (INFO, 합격 기준 아님)
-trend = snaps[-3:]
-rows = [(os.path.basename(s), metrics(s)) for s in trend]
-print("")
-print("  안정화 추세(최근 %d개, INFO):" % len(rows))
-print("  snapshot                       M          R90        KE         hmax")
-for name, mm in rows:
-    print("  %-28s %-10.5f %-10.5f %-10.4g %-10.5f" %
-          (name, mm["M"], mm["R90"], mm["KE"], mm["hmax"]))
+# 마지막 두 스냅샷 변화율
 if len(rows) >= 2:
     p, q_ = rows[-2][1], rows[-1][1]
-    print("  마지막 쌍 변화: R90 %+.3f%% | KE %+.3f%% | hmax %+.3f%%" %
-          (100 * (q_["R90"] - p["R90"]) / p["R90"],
-           100 * (q_["KE"] - p["KE"]) / p["KE"] if p["KE"] else 0.0,
-           100 * (q_["hmax"] - p["hmax"]) / p["hmax"]))
-print("  제안 기준(미적용): 마지막 쌍 R90 변화 <1%, KE 증가 <5% — 승인 후 적용")
+    if p["KE"] > 0:
+        ke_rel = "%+.3f%%" % (100 * (q_["KE"] - p["KE"]) / p["KE"])
+    else:
+        ke_rel = "N/A (이전 KE=0)"
+    print("  마지막 쌍: R90 %+.3f%% | KE %s | hmax %+.3f%% | ΔKE=%+.4g" %
+          (100 * (q_["R90"] - p["R90"]) / p["R90"], ke_rel,
+           100 * (q_["hmax"] - p["hmax"]) / p["hmax"], q_["KE"] - p["KE"]))
+
+# B. HDF5 에너지 필드
+print("")
+print("  HDF5 PartType0 필드(최종): " + ", ".join(b["fields"]))
+for nm, val in (("E_int=Σm·u", b["E_int"]), ("E_grav=0.5Σm·Φ", b["E_grav"])):
+    if val is None:
+        print("  %-18s 필드 없음" % nm)
+    else:
+        print("  %-18s %.6g (내부단위 합)" % (nm, val))
+
+# B. statistics.txt
+st = os.path.join(d, "statistics.txt")
+print("")
+if os.path.isfile(st):
+    try:
+        data = np.loadtxt(st, comments="#")
+        if data.ndim == 1:
+            data = data[None, :]
+        if data.shape[1] >= 17:
+            t = data[:, 1]
+            kin, eint, epot, erad = data[:, 13], data[:, 14], data[:, 15], data[:, 16]
+            etot = kin + eint + epot
+            print("  statistics.txt: %d행 (t=%.4g..%.4g)" % (len(t), t[0], t[-1]))
+            print("  %-8s %-12s %-12s %-12s %-12s %-12s" % ("t", "E_kin", "E_int", "E_pot", "E_tot", "E_rad"))
+            for i in (0, len(t) - 1):
+                print("  %-8.4g %-12.6g %-12.6g %-12.6g %-12.6g %-12.6g" %
+                      (t[i], kin[i], eint[i], epot[i], etot[i], erad[i]))
+            if abs(etot[0]) > 0:
+                drift = 100 * (etot[-1] - etot[0]) / abs(etot[0])
+                print("  E_tot 보존: %+.6g → %+.6g (%+.4f%% of |E_tot0|)" % (etot[0], etot[-1], drift))
+                print("  KE/|E_tot|: 초기 %.4g, 최종 %.4g" % (kin[0] / abs(etot[0]), kin[-1] / abs(etot[0])))
+            else:
+                print("  E_tot 초기값 0 → 보존율 계산 불가")
+            print("  제안(미적용): |ΔE_tot|/|E_tot0| < 1%, KE/|E_tot| < 1% — 승인 후 적용")
+        else:
+            print("  statistics.txt 컬럼 부족: %d개" % data.shape[1])
+    except Exception as exc:  # noqa: BLE001
+        print("  statistics.txt 파싱 실패: %r" % exc)
+else:
+    print("  statistics.txt 없음 (Statistics 블록 비활성?)")
+
 print("검증 FAIL 수: %d" % fails)
 sys.exit(0 if fails == 0 else 1)
 PYEOF

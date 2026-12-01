@@ -59,6 +59,7 @@
 |---|---|
 | Ctrl+C / kill | 같은 디렉터리에 restart 파일(`*.rst`)이 남는다 |
 | 재개 | `cd settling_run_... && ../../../swift --hydro --self-gravity --threads=8 --restart demo_<body>_n50.yml` (`--restart`는 인자 없는 플래그, README 103행) |
+| restart 실제 경로 | `restart/swift_000000.rst` (target 33,135,839 bytes / impactor 6,276,639 bytes, 2026-12-01 결과) |
 | 재개 실패 | 새 RUN_ID로 처음부터 재실행. 기존 디렉터리·로그는 보존 |
 | 디스크·OOM 중단 | 로그 마지막 20줄 확인 후 RUN_ID를 바꿔 재시도 |
 
@@ -75,7 +76,8 @@
 | 용도 | 파일 | SHA-256 |
 |---|---|---|
 | 사전 검증(읽기 전용) | `GPT/scripts/t10_settling_preflight.sh` | `7c8d339dcb9f11b9f6784a7b189408b8f4a3be0ac22dcaefa2b17f79b41ed1f5` |
-| 실행·검증 | `GPT/scripts/t10_settling_run.sh` | `e0bf53936c5ce857fdbb49fb6c6504be86ec58d7256d9cd7202697f452a5ce50` |
+| 실행·검증 | `GPT/scripts/t10_settling_run.sh` | `b194ccacbb54a77a3141725f49ed8b711332150c5719ea3b464d1078fa64d673` |
+| 기존 결과 검증(읽기 전용) | `GPT/scripts/t10_settling_verify.sh` | `001e0922ac783ce9cc3728484effdbd75487c05c0bb8b10696c3fdab45279866` |
 
 배포는 커밋 SHA에 고정된 URL과 SHA-256 검증을 사용한다(EXECUTION_LOG E-035).
 
@@ -99,3 +101,37 @@
 - 합격 임계값(입자 수 동일, 질량 0.1%, R90 5%, KE 증가 10%, 축비 0.15, NaN 없음, Entropies 존재)은 변경하지 않았다.
 - 추세 기준은 아직 합격 조건이 아니다. 제안: 마지막 두 스냅샷 사이 R90 변화 1% 미만, KE 증가 5% 미만. 실제 settling 로그를 본 뒤 적용 여부를 결정한다.
 - 남은 위험: ①`--restart` 실제 재개 미시험(NOT TESTED), ②restart basename 기본값("restart")은 소스 형식에서 추정, ③가짜 트리 테스트는 실제 SWIFT 물리·EOS를 포함하지 않는다.
+
+## 10. 실제 T10 결과 기반 검증 수정 (2026-12-01, E-041)
+
+사용자 결과: 원시지구·테이아 모두 SWIFT exit 0, 스냅샷 6개. restart는 `restart/swift_000000.rst`(target 33,135,839 bytes, impactor 6,276,639 bytes).
+
+| 문제 | 원인 | v3 조치 |
+|---|---|---|
+| restart 0개 오집계 | `find -maxdepth 1`이 `restart/` 하위 파일을 못 봄 | `find "$DIR" -name "*.rst"` 재귀, 경로·크기 출력. 실제 경로를 5절 표에 기록 |
+| KE 10% 검증 무조건 FAIL | IC 속도가 0이라 KE=0, 상대 증가율 정의 불가 | IC KE=0이면 N/A(판정 보류)로 출력. 기존 10% 기준은 삭제·완화하지 않음. IC KE>0이면 종전대로 적용(회귀 시험 PASS) |
+
+추가 출력: 6개 스냅샷 KE 전부, 마지막 두 스냅샷 R90/KE/hmax 변화율과 ΔKE, HDF5 PartType0 필드 목록, E_int(Σm·u)·E_grav(0.5Σm·Φ) 가능 여부.
+
+### 통계 기반 에너지 (소스 근거)
+
+- 파일: 실행 디렉터리 `statistics.txt` (기본 이름 `statistics`, engine.h:124; `.txt` 부착 engine_config.c:514).
+- 컬럼: (13) Kin. Energy, (14) Int. Energy, (15) Pot. energy, (16) Rad. energy (statistics.c:889). 헤더상 physical 단위.
+- 정의: E_kin=0.5Σm v², E_int=Σm u, E_pot=0.5ΣmΦ_self+E_pot_ext (statistics.c:233-240).
+- 보존량: E_tot=E_kin+E_int+E_pot. 방사 E_rad는 누적 손실로 E_tot에 더하지 않는다.
+
+### 제안 기준 (미적용, 승인 필요)
+
+1. `|ΔE_tot|/|E_tot0| < 1%` (통계 기반 전체 에너지 보존).
+2. `KE/|E_tot| < 1%` (정착 중 운동에너지가 총에너지에 비해 작을 것).
+3. 마지막 두 스냅샷 R90 변화 <1%, KE 증가 <5% (기존 제안 유지).
+
+세 기준 모두 스크립트는 출력만 하고 FAIL로 집계하지 않는다.
+
+### 아직 해결되지 않은 물리적 검증 사항
+
+- IC KE=0인 settling에서 KE를 어떻게 판정할지 공식 기준 미정.
+- E_tot 보존율은 statistics.txt가 있어야 계산 가능. 파일이 없으면 INFO만 남는다.
+- HDF5 `Potentials`·`InternalEnergies` 필드 존재 여부는 실제 스냅샷에서 확인해야 한다(스크립트가 필드 목록을 출력).
+- statistics.txt가 restart 재개 시 append 모드로 열리므로(engine_config.c:502) 재개 실행에서는 헤더가 중복될 수 있다. 현재 파서는 `#` 주석을 모두 건너뛰어 데이터 행만 읽는다.
+- `--restart` 실제 재개는 여전히 NOT TESTED.

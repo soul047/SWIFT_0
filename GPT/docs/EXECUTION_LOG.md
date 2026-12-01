@@ -446,3 +446,13 @@ T10 실행 스크립트 검토 결과 v1의 문제: ①디렉터리가 IC_RUN �
 v2(`t10_settling_run.sh` e0bf5393…, `t10_settling_preflight.sh` 7c8d339d…)가 위 6가지를 고쳤다. 블록 범위 Python 편집기, YAML 원본 SHA 사전·사후 비교, 7종 YAML assert, 6줄 diff 제한, snapshots/·루트 find 탐색, `*.rst` 보고, `swift_exit_code=`/`검증 exit_code=` 기록, 최근 3개 스냅샷 추세(INFO).
 가짜 트리 테스트: RUN_ID 20261201b/c/f 별도 디렉터리, YAML PASS 7종·diff 6줄, 가짜 `StructureFinding: enable: 0` 블록이 0으로 유지, 재실행 exit 3, 정상 경로 exit 0(두 천체 7게이트 PASS).
 합격 임계값은 변경하지 않았다. 추세 기준(R90 1%, KE 5%)은 제안 상태로 남긴다. 실제 SWIFT 실행은 승인 전까지 하지 않는다.
+
+## E-041 — T10 결과 검증 수정: restart 재귀 탐색·KE=0 처리·통계 에너지 (2026-12-01, Manus)
+사용자가 실제 T10을 수행했다: 원시지구·테이아 모두 SWIFT exit 0, 스냅샷 6개. restart는 두 천체 모두 `restart/swift_000000.rst`(target 33,135,839 bytes, impactor 6,276,639 bytes)에 존재한다.
+- 문제 1: v2가 `find -maxdepth 1`로 restart를 찾아 0개로 오집계했다. v3는 실행 디렉터리 전체를 재귀 탐색하고 경로·크기를 출력한다. T10_PLAN 5절에 실제 경로를 기록했다.
+- 문제 2: IC 속도가 0이라 KE=0이므로 `b["KE"] <= a["KE"]*1.1`이 항상 FAIL이었다. v3는 IC KE=0이면 N/A(판정 보류)로 출력하고 기존 10% 기준은 유지한다. IC KE>0이면 종전대로 적용된다(가짜 데이터 회귀 시험 PASS).
+- 추가: 6개 스냅샷 KE 전부, 마지막 두 스냅샷 변화율(ΔKE 포함), HDF5 PartType0 필드 목록, E_int·E_grav 가능 여부, `statistics.txt`의 Kin/Int/Pot/Rad 컬럼과 E_tot 보존율.
+- 소스 근거: statistics 파일 `statistics.txt`(engine.h:124, engine_config.c:514), 컬럼 (13)Kin/(14)Int/(15)Pot/(16)Rad(statistics.c:889), E_kin·E_int·E_pot 정의(statistics.c:233-240).
+- 신규 `t10_settling_verify.sh`: 기존 결과를 재계산 없이 읽기 전용으로 검증.
+- 제안 기준(E_tot 1%, KE/|E_tot| 1%, 마지막 쌍 R90 1%·KE 5%)은 출력만 하고 적용하지 않았다.
+- 시험: 가짜 트리에서 restart/ 하위 1000 bytes 탐지, 6스냅샷 KE 표, N/A, statistics 6행·E_tot 0.0000% 드리프트, exit 0. IC KE>0 회귀 exit 0.
