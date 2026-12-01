@@ -214,3 +214,17 @@ Settling tree `/home/soulm/SWIFT-settling-build/examples/Planetary/EoSTables`에
 - 최종 결과: `EOS YAML PATH VERIFICATION PASSED`
 
 E-017의 source/destination SHA256 일치 결과와 결합해 두 EOS 파일의 복사 무결성과 정착 YAML 상대경로 접근성이 모두 확인됐다.
+
+
+## E-019 — Flask/h5py import 및 snapshot HDF5 확인 (2026-12-01)
+
+사용자가 기존 .venv에서 `universe_simulator/app.py` 진단 코드를 실행했다.
+- h5py 3.16.0, NumPy 2.5.5, Flask 3.1.3 import 성공
+- Flask app module import 성공
+- 활성 DATA_DIR: `/home/soulm/SWIFT/examples/Planetary/DemoImpact/snapshots`
+- 매칭 스냅샷: 14개
+- DemoImpact input과 DemoImpactRun2 input 모두 HDF5 open 및 `PartType0/Coordinates (118466, 3)` 확인
+- DemoImpact snapshot 0000 및 0001 모두 HDF5 open 및 Coordinates 존재 확인
+- DemoImpactRun2/snapshots 패턴 일치 파일은 0개
+
+판정: 현재 증거상 Python/h5py 설치 및 app import 문제는 재현되지 않았다. 기본 viewer 경로는 기존 DemoImpact의 14개 snapshots를 가리킨다. Run2 snapshots는 비어 있다. Flask route HTTP status/read_snapshot 결과 검사는 다음 단계다.
