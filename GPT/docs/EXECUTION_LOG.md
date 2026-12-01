@@ -1,0 +1,104 @@
+# 실행 기록 및 재실행 장부
+
+이 문서는 계산을 반복한 이유, 당시 상태, 변경 사항을 기록한다. 확인되지 않은 성공은 성공으로 기록하지 않는다.
+
+## E-001 — 원시지구 settling
+
+- 상태: 사용자 완료 보고
+- 작업 폴더: /home/soulm/SWIFT-settling-build/examples/Planetary/DemoImpactInitCond
+- 목적: 테이아와 충돌하기 전 원시지구 입자 집합의 동역학적 정착
+- 사용 빌드: settling용 fixed entropy 활성화
+- 최종 로그/HDF5 검증: 미첨부
+
+## E-002 — 테이아 settling
+
+- 상태: 사용자 완료 보고
+- 작업 폴더: 위와 동일한 settling 작업 영역
+- 목적: 원시지구와 충돌할 테이아 입자 집합의 동역학적 정착
+- 사용 빌드: settling용 fixed entropy 활성화
+- 최종 로그/HDF5 검증: 미첨부
+
+## E-003 — impact 초기조건 생성
+
+- 상태: 사용자가 초기 조건 준비 완료 보고
+- 기대 파일: demo_impact_n50.hdf5
+- 나중에 확인된 원본 위치: /home/soulm/SWIFT/examples/Planetary/DemoImpact/demo_impact_n50.hdf5
+- WoMa 설치/버전 및 생성 provenance: 현재 미검증
+
+## E-004 — 첫 충돌 실행 시도
+
+- 실행 폴더: /home/soulm/SWIFT/examples/Planetary/DemoImpactRun2
+- YAML: demo_impact_n50.yml
+- 입력 파일 설정: demo_impact_n50.hdf5
+- 결과: 실패
+- 로그 핵심 오류: errno = 2, No such file or directory
+- 원인: 상대경로 입력 파일이 실행 폴더에 존재하지 않았음
+- 계산은 입력 파일을 읽는 단계에서 중단. 정상 충돌 실행으로 간주하지 않음.
+
+## E-005 — 입력 HDF5 복사 및 검사
+
+- 원본: /home/soulm/SWIFT/examples/Planetary/DemoImpact/demo_impact_n50.hdf5
+- 대상: /home/soulm/SWIFT/examples/Planetary/DemoImpactRun2/demo_impact_n50.hdf5
+- 복사 결과: 성공, 7.7 MB
+- h5py 검사: 성공
+- 확인 그룹: Header, PartType0, RuntimePars, Units
+- Header 입자 수: 118,466
+- 물리량 전체 검증: 미완료
+
+## E-006 — 잘못된/미확인 venv 경로 활성화 시도
+
+- 시도한 경로: /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/activate
+- 결과: 파일 없음 오류
+- 주의: 이는 해당 경로를 활성화하지 못했다는 뜻이다. 모든 .venv 또는 모든 가상환경에 WoMa가 없다는 뜻은 아니다.
+
+## E-007 — 시스템 Python 패키지 진단
+
+- Python: /usr/bin/python3
+- 버전: 3.14.4
+- woma, seagen, numba, scipy: 시스템 Python에서 찾을 수 없음
+- numpy: 2.3.5
+- h5py: 3.15.1
+- 이 결과를 .venv 상태로 일반화하지 않는다.
+
+## E-008 — Flask 뷰어 연결 실패 (과거)
+
+- 대상 앱: /home/soulm/SWIFT/universe_simulator
+- 포트: 8765
+- 관찰: 포트 미수신, Flask 프로세스 없음, 브라우저 ERR_CONNECTION_REFUSED
+- 상태: 미해결
+- 이는 초기조건 입력 누락과 별개의 문제다.
+
+## 재실행 정책
+
+충돌 계산 전에 반드시 기록:
+- RUN_ID
+- 시작/종료 시각 및 exit code
+- 바이너리 절대경로와 configure 옵션
+- YAML 및 입력 HDF5 SHA256
+- Python/WoMa/SEAGen 버전과 venv 경로
+- EOS 모델·테이블
+- 출력 디렉터리, 로그 이름
+- 생성 스냅샷 수와 파일 크기
+
+기존 결과를 덮어쓰지 말고 고유 RUN_ID별 출력 폴더를 사용한다.
+
+
+## E-009 — 기존 프로젝트 .venv 및 WoMa 패키지 확인 (2026-12-01)
+
+사용자가 GPT/scripts/diagnose_python_envs.sh를 실행해 기존 가상환경을 발견했다.
+
+- venv: `/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv`
+- interpreter: `.../.venv/bin/python`
+- Python: 3.14.4
+- WoMa: 1.5.0
+- SEAGen: 1.7
+- NumPy: 2.5.5
+- Numba: 0.68.1
+- h5py: 3.16.0
+- SciPy: 1.18.1
+- Matplotlib: 3.11.2
+- Flask: 3.1.3
+
+모듈 경로와 배포판 버전 메타데이터가 venv의 site-packages 아래에서 확인됐다. 이 스크립트는 모듈을 실제 import하지 않았으므로 import 및 초기조건 생성 코드의 실행 검증은 다음 단계다.
+
+중요: 이전 시스템 Python 검사(/usr/bin/python3)에서 WoMa가 보이지 않았던 것은 별도 환경이기 때문이다. 프로젝트 .venv에 WoMa가 설치되어 있으므로 재설치하지 않는다.
