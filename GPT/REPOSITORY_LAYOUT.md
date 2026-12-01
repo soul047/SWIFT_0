@@ -29,3 +29,8 @@
 - `/home/soulm/SWIFT/universe_simulator`
 
 기존 미커밋 변경, 백업 스크립트, HDF5, .venv, settling worktree를 덮어쓰거나 삭제하지 않는다. 로컬 원격 URL/브랜치를 바꾸기 전에 `git status`, `git branch --show-current`, `git log -1 --oneline`을 확인한다.
+
+
+## 단일 경로 정책
+
+경로, 정본, YAML 상대경로, EOS/HDF5, Viewer 설정의 기준은 `GPT/docs/PATH_POLICY.md`다. 문서가 중복 규칙을 만들지 않도록 경로 변경 전 해당 정책을 갱신하고 이 문서와 일치시킨다.
