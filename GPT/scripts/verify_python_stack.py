@@ -3,7 +3,7 @@
 
 Run with the project's venv interpreter directly:
   /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python \
-    /home/soulm/SWIFT/GPT/GPT/scripts/verify_python_stack.py
+    /home/soulm/SWIFT/GPT/scripts/verify_python_stack.py
 
 This script does not install, update, or remove packages.
 """
