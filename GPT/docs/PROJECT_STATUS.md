@@ -58,7 +58,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | 단계 | 상태 | 근거 |
 |---|---|---|
 | T1 환경·바이너리 기준선 | 완료 (대체 기준 승인, 2026-12-01) | E-024/E-025/E-027, 이슈 #1 종료 |
-| T9 WoMa·초기조건 검증 | 부분 검증 (산출물 부재 확인, IC 재생성 필요) | T9_VALIDATION.md 8~10절, E-029 |
+| T9 WoMa·초기조건 검증 | 부분 검증 (정적·환경 검증 완료, 산출물 부재, IC 재생성 준비 단계) | T9_VALIDATION.md 8~11절, E-029/E-031 |
 | WoMa/SEAGen 정수압 프로파일 생성 | 과거 설치 기록 / 현재 환경 미검증 | 예전 venv 설치 메모와 최근 시스템 Python 검사 차이 |
 | 원시지구 정착 | 완료로 보고됨, 파일/로그 검증 필요 | 사용자 완료 보고 |
 | 테이아 정착 | 완료로 보고됨, 파일/로그 검증 필요 | 사용자 완료 보고 |
@@ -180,3 +180,20 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 천체별 IC, 프로파일, snapshots 디렉터리, 스냅샷 0005가 모두 없다. settling 로그 두 개는 11-30에 EOS 열기 실패로 시작 단계에서 종료됐다.
 - 충돌 IC는 공식 배포본(02bf3451, N=118,466, 400:82,979/402:35,487)이며 T2와 일치.
 - 결론: 로컬 WoMa 생성·settling은 성공 이력이 없다. T10의 정착 완료 전제는 성립하지 않는다. 다음은 make_init_cond.py 수정본 diff 확인 → IC 생성 승인 → settling.
+
+## T9 후속 검증 결과 — 2026-12-01 20:37
+
+| # | 항목 | 상태 | 요약 |
+|---|---|---|---|
+| 1 | YAML EOS 접근 | PASS | EoSTables 2종 읽기 가능, mtime 12-01 16:53 |
+| 2 | E-017 대조 | PASS | 해시 2건 일치 |
+| 3 | make_init_cond.py diff | INFO | 실질 변경은 `N = 10**6 → 10**5` 1줄, 나머지는 CRLF |
+| 4 | .bak 비교 | INFO | .bak은 `10**6` 원본 |
+| 5 | 릴리스 대조 | INFO | 6개 일치, make_init_cond.py만 수정 |
+| 6 | HDF5 검색 | INFO | target/impactor IC 없음, 충돌 스냅샷 14개 존재 |
+| 7 | venv import | PASS | 6종 OK |
+| 8 | WoMa API | PASS | 함수·시그니처 일치, MISSING 0 |
+| 9 | run.sh | INFO | 시스템 python3(venv 아님), threads 28 |
+| 10 | T10 입력 | INFO | 4종 미생성 |
+
+핵심 판단: 사용자 수정은 의도된 해상도 하향(릴리스 10**6 → 10**5)이다. EOS 접근성은 해결됐다. 남은 블로커는 run.sh가 venv가 아닌 시스템 python3를 호출하는 것과 IC 미생성이다. WoMa는 패키지 내 자체 EOS 테이블을 쓰므로 SWIFT EoSTables 복사는 불필요하다. 다음은 IC 생성 준비 보고 후 승인 대기다. T9는 Open 유지.

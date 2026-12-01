@@ -162,4 +162,70 @@ T9는 **부분 검증(Open 유지)** 상태다. 생성 경로는 복원했지만
 
 ## 11. 후속 검증 (2026-12-01)
 
-작업지시서(T9 후속)에 따라 10개 항목을 통합한 읽기 전용 스크립트 `GPT/scripts/t9_wsl_followup.sh`를 배포했다. 커밋 `8ad9dc22`, SHA-256 `a2e35b26...`이며 고정 URL과 해시 검증 절차를 사용한다(E-030). 결과가 들어오면 이 절에 항목별 PASS/FAIL/MISSING/NOT TESTED 표를 추가한다. 이번 검증에는 IC 생성과 settling 계산이 포함되지 않는다.
+작업지시서(T9 후속)에 따라 10개 항목을 통합한 읽기 전용 스크립트 `GPT/scripts/t9_wsl_followup.sh`를 배포했다. 커밋 `8ad9dc22`, SHA-256 `a2e35b26...`이며 고정 URL과 해시 검증 절차를 사용한다(E-030). 사용자가 WSL에서 실행해 exit 0으로 종료했고 로그는 `/tmp/t9_followup_20261201_203756.log`다. 이번 검증에는 IC 생성과 settling 계산이 포함되지 않는다.
+
+### 11.1 항목별 결과
+
+| # | 항목 | 상태 | 결과 요약 |
+|---|---|---|---|
+| 1 | YAML EOS 접근 | PASS | EoSTables 2종 존재, 읽기 가능. 절대경로 `/home/soulm/SWIFT-settling-build/examples/Planetary/EoSTables/`, mtime 2026-12-01 16:53 |
+| 2 | E-017 대조 | PASS | forsterite `81ca291e…`, Fe85Si15 `db28af22…` 모두 기존 검증값과 일치 |
+| 3 | make_init_cond.py diff | INFO | diff 89+/89−는 CRLF 줄바꿈 변환. 실질 변경은 1줄 `N = 10 ** 6` → `N = 10 ** 5` |
+| 4 | .bak 비교 | INFO | .bak은 릴리스 원본(`N = 10 ** 6`), 현행만 `10 ** 5` |
+| 5 | 릴리스 대조 | INFO | 6개 파일은 5a63f44eb 해시 일치. make_init_cond.py만 수정본 `adb40a8a` |
+| 6 | 누락 HDF5 검색 | INFO | target/impactor IC·프로파일 없음. 충돌 스냅샷 `demo_impact_n50_0000~0013` 14개(11-29~30)와 DemoImpactRun2 사본(8,065,968 B) 존재 |
+| 7 | venv import | PASS | woma 1.5.0, seagen 1.7, h5py 3.16.0, numpy 2.5.5, numba 0.68.1, scipy 1.18.1 IMPORT OK |
+| 8 | WoMa API 호환 | PASS | 함수 6종 존재, `impact_pos_vel_b_v_c_t` 시그니처 일치, MISSING 0 |
+| 9 | run.sh 검토 | INFO | python3 호출 4곳, `--threads=28` 2곳. 시스템 python3에는 woma 없음 |
+| 10 | T10 입력 확정 | INFO | 입력 4종 미생성 확인 |
+
+### 11.2 해석
+
+- **EOS 오류는 해소됐다.** 11-30 로그의 `../EoSTables/ANEOS_forsterite_S19.txt` 열기 실패는 당시 테이블 부재였고, 12-01 16:53 갱신 후 두 파일 모두 읽기 가능하며 해시가 E-017과 일치한다.
+- **수정본의 성격은 N 하향 1줄이다.** 릴리스 5a63f44eb는 `N = 10 ** 6`(명목 102만 입자)인데 사용자는 `10 ** 5`로 낮췄다. 이는 포크 master aeb96379e1의 값과 같다. .bak이 릴리스 원본을 보존한다. CRLF 변환은 Windows 편집기 저장 흔적으로, Python 실행에는 영향이 없다.
+- **run.sh는 그대로 실행하면 실패한다.** 시스템 python3에는 woma가 없으므로 venv 절대경로 `/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python`으로 호출해야 한다. `--threads=28`은 i7-8700(6코어/12스레드)에 과도하므로 8로 낮춘다.
+- **WoMa EOS와 SWIFT EOS는 별개다.** WoMa 1.5.0은 패키지 내부 `woma/data/`에 자체 ANEOS 테이블(포스테라이트 39,067,522 B, Fe85Si15 41,487,447 B, 총 14종)을 번들한다. glob_vars가 패키지 상대경로로 읽으므로 SWIFT `EoSTables/`와 무관하다. 단 `set_up.py`가 CWD에 빈 `data/` 디렉터리를 만들 수 있다(무해).
+
+### 11.3 판정
+
+T9의 정적·환경 검증은 완료됐다. IC 생성 실증은 지시서 6절 제안대로 T10 실행 범위에서 관리한다. T9는 완료 처리하지 않고 Open으로 유지하며, ChatGPT 교차 검토 후 판정한다.
+
+## 12. IC 생성 준비 (승인 대기)
+
+작업지시서 3절 10개 항목에 대한 준비 결과다. 실제 생성은 아직 실행하지 않았다.
+
+### 12.1 준비 항목
+
+| # | 지시 항목 | 준비 상태 | 결정·근거 |
+|---|---|---|---|
+| 1 | WoMa 1.5.0 API 호환 | 확인 | 함수 6종·시그니처 일치(11절 8번). 실제 수치 결과 동일성은 미검증 |
+| 2 | WoMa 자체 EOS 테이블 | 확인 | 패키지 `woma/data/`에 14종 번들. `glob_vars.py`가 패키지 상대경로(`this_dir/../data/`)로 읽음. 별도 `~/.woma` 불필요. 두 ANEOS 해시가 E-017과 동일 |
+| 3 | SWIFT EOS와 구분 | 확인 | SWIFT: settling 트리 `examples/Planetary/EoSTables/`(YAML 상대경로). WoMa: site-packages 내부. 서로 복사 불필요 |
+| 4 | 로컬 스크립트 사용법 | 확인 | settling 트리 수정본 `make_init_cond.py`(N=10**5, `adb40a8a`). 출력은 CWD 상대경로이므로 새 디렉터리에서 실행 |
+| 5 | 별도 실행·결과 경로 | 설계 완료 | `examples/Planetary/IC_run_<RUN_ID>/` 신규 생성. 이미 있으면 exit 3으로 거부 |
+| 6 | venv 절대경로 | 확인 | `/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python` (Python 3.14.4) |
+| 7 | 예상 메모리·시간 | 추정 | 1~3 GB, 5~20분(8스레드, i7-8700). EOS 텍스트 80 MB 파싱과 numba 첫 컴파일이 지배. 미검증 |
+| 8 | 실패 시 안전 중단 | 설계 완료 | 생성 exit≠0이면 exit 5로 즉시 중단, 부분 산출물·로그 보존. 재실행은 새 RUN_ID |
+| 9 | 생성 후 검증 | 설계 완료 | 4파일 존재·크기·그룹(Header/PartType0/Units)·N·총질량(1% 허용)·MaterialID·Entropies·Flag_Entropy_ICs. 실패 시 exit 1 |
+| 10 | SHA-256 기록 | 설계 완료 | 스크립트 2종 해시, EOS 2종 해시, 생성 후 4파일 해시를 로그와 `generate.log`에 기록 |
+
+### 12.2 실행 절차
+
+| 단계 | 내용 | 위험 |
+|---|---|---|
+| 0 | 사전 검증 `t9_ic_preflight.sh` (읽기 전용) | 없음 |
+| 1 | 승인 후 생성 `t9_ic_generate.sh <RUN_ID>` | WoMa/SEAGen 실제 계산, 새 디렉터리만 사용 |
+| 2 | 결과 검토 후 settling(T10) 별도 승인 | 장시간 계산 |
+
+### 12.3 성공 기준
+
+- 사전 검증: FAIL 0, PASS 항목에 venv import·WoMa 테이블 해시·API·스크립트 해시·N=10**5 포함.
+- 생성: exit 0, 4파일 존재, 두 IC의 총질량이 5.2975/0.7943(1e24 kg 단위)에서 1% 이내, MaterialID 400/402 존재, Entropies 존재.
+- 기록: 스크립트·EOS·산출물 SHA-256이 로그에 남고 커밋에 고정 URL로 배포됨.
+
+### 12.4 위험과 반증 조건
+
+- **WoMa 버전 차이.** API는 맞지만 1.5.0이 `<1.5` 시절과 같은 수치를 내는지는 실행 전 알 수 없다. 입자 수가 공식 118,466과 다르면 차이 원인(SEAGen collar 반올림)과 물리 적합성을 별도로 검증한다.
+- **Flag_Entropy_ICs=0.** WoMa는 항상 0을 기록한다. SWIFT는 이 경우 시작 시 u→s 변환을 수행한다(`src/engine.c:2372`). 업스트림 예제도 같은 경로이므로 FAIL로 처리하지 않고 INFO로 기록한다. 만약 settling 로그가 entropy 부재로 실패하면 후속 패치를 별도 승인 후 검토한다.
+- **자원.** EOS 텍스트 2종 80 MB를 배열로 적재하므로 수 GB 메모리가 필요할 수 있다. WSL 메모리가 부족하면 OOM으로 중단될 수 있으며, 그 경우 RUN_ID를 바꿔 재시도한다.
+- **CWD 부작용.** WoMa `set_up.py`가 실행 디렉터리에 빈 `data/`를 만든다. 산출물이 아니므로 혼동하지 않는다.

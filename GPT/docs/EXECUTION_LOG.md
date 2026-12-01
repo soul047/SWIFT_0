@@ -363,3 +363,17 @@ T9 선행 작업으로 작업지시서(추가 작업지시)에 따라 Manus 터�
 - 사전 시험: 샌드박스의 가짜 트리에서 문법 검사와 전체 실행을 수행했고 exit 0, bash 오류 없음. 각 항목이 의도한 상태(가짜 EOS 해시 불일치 → FAIL, 모듈 부재 → FAIL)로 출력되는 것을 확인했다.
 - 주의: 스크립트가 정상 종료했다는 사실은 검증 항목 통과를 뜻하지 않는다. 결과 판정은 출력의 항목별 상태로 한다.
 - 범위: IC 생성과 settling 계산은 이번 검증에서 제외한다. T9는 완료 처리하지 않고 후속 결과에 대한 교차 검토 후 판정한다.
+## E-031 — T9 후속 검증 결과 접수 (2026-12-01, Manus)
+사용자가 WSL Ubuntu에서 `t9_wsl_followup.sh`를 실행했고 exit 0으로 종료했다. 로그는 `/tmp/t9_followup_20261201_203756.log`다. 상세 표는 T9_VALIDATION.md 11절에 기록했다.
+- 1 PASS: EOS 2종 읽기 가능, 절대경로와 mtime 12-01 16:53 확인.
+- 2 PASS: EOS 해시 2건이 E-017과 일치.
+- 3 INFO: diff 전체 변경은 CRLF 때문이고 실질 변경은 `N = 10 ** 6` → `10 ** 5` 1줄.
+- 4 INFO: .bak은 `10 ** 6` 원본, 현행은 `10 ** 5`.
+- 5 INFO: make_init_cond.py만 수정(`adb40a8a`), 나머지 6개는 릴리스 일치.
+- 6 INFO: target/impactor IC·프로파일 없음. 충돌 스냅샷 14개와 Run2 사본 존재.
+- 7 PASS: venv import 6종 OK.
+- 8 PASS: WoMa 1.5.0 함수·시그니처 호환, MISSING 0.
+- 9 INFO: run.sh가 시스템 python3 사용(venv 아님), threads 28.
+- 10 INFO: T10 입력 4종 미생성.
+- 추가 확인(샌드박스): WoMa는 패키지 `woma/data/`에 자체 ANEOS 테이블 14종을 번들하며 SWIFT EoSTables와 별개다. `set_up.py`는 CWD에 빈 `data/`를 만들 수 있다.
+- 판정: T9는 Open 유지. 다음은 IC 생성 준비 보고(승인 대기)이며 생성 자체는 T10 범위다.
