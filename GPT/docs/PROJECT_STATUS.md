@@ -1,0 +1,84 @@
+# 프로젝트 현황
+
+기준일: 2026-12-01
+
+## 연구 목표
+
+SWIFT로 원시지구(proto-Earth, 0.887 M⊕)와 테이아(Theia, 0.133 M⊕)의 거대 충돌을 중력 + SPH로 계산하고, HDF5 스냅샷을 3D 뷰어에서 재생한 뒤 MP4로 제작한다.
+
+## 계산 파이프라인과 단계 구분
+
+1. WoMa/SEAGen: 정수압 평형 프로파일 및 SPH 입자 초기조건 생성.
+2. SWIFT fixed-entropy settling: 원시지구와 테이아를 별도로 동역학적 정착.
+3. Impact IC 조립 및 검증: 정착된 두 천체를 목표 충돌 기하로 배치.
+4. SWIFT impact: fixed-entropy가 꺼진 충돌용 바이너리로 실제 거대 충돌.
+5. HDF5 snapshot → Flask/Three.js 뷰어 → MP4.
+
+WoMa의 정수압 프로파일 생성과 SWIFT settling은 서로 다른 작업이며, 같은 완료 상태로 합치지 않는다.
+
+## 현재 병목
+
+### 확인된 입력 파일 누락 문제
+
+이전 충돌 실행은 실행 폴더에서 상대경로 입력 파일을 찾지 못해 중단됐다.
+
+Reading ICs from file 'demo_impact_n50.hdf5'
+errno = 2
+No such file or directory
+Error while opening file 'demo_impact_n50.hdf5'.
+
+이후 파일을 발견하고 복사했다.
+- 원본: /home/soulm/SWIFT/examples/Planetary/DemoImpact/demo_impact_n50.hdf5
+- 복사본: /home/soulm/SWIFT/examples/Planetary/DemoImpactRun2/demo_impact_n50.hdf5
+
+복사본 7.7 MB. h5py 열기 성공. 그룹: Header, PartType0, RuntimePars, Units. Header 입자 수: 118,466.
+
+### 현재 Python / WoMa 검사 결과
+
+사용자가 실행한 읽기 전용 진단 스크립트가 기존 가상환경을 발견했다.
+
+- venv: /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv
+- Python 3.14.4
+- WoMa 1.5.0
+- SEAGen 1.7
+- NumPy 2.5.5
+- Numba 0.68.1
+- h5py 3.16.0
+- SciPy 1.18.1
+- Matplotlib 3.11.2
+- Flask 3.1.3
+
+이전 /usr/bin/python3 검사에서 WoMa 등이 발견되지 않은 것은 시스템 Python에만 해당한다. .venv에는 필요한 패키지 메타데이터와 모듈 경로가 확인됐다. 진단 스크립트는 find_spec 및 import metadata를 확인했으며, 실제 import와 생성 스크립트 실행은 별도 검증 대상이다.
+
+추가 검증 스크립트: GPT/scripts/verify_python_stack.py.
+
+
+## 작업 상태
+
+| 단계 | 상태 | 근거 |
+|---|---|---|
+| WoMa/SEAGen 정수압 프로파일 생성 | 과거 설치 기록 / 현재 환경 미검증 | 예전 venv 설치 메모와 최근 시스템 Python 검사 차이 |
+| 원시지구 정착 | 완료로 보고됨, 파일/로그 검증 필요 | 사용자 완료 보고 |
+| 테이아 정착 | 완료로 보고됨, 파일/로그 검증 필요 | 사용자 완료 보고 |
+| 결합 충돌 초기조건 찾기·복사 | 완료 | 파일 원본 발견 및 DemoImpactRun2 복사 |
+| HDF5 형식 열기 | 성공 | h5py가 그룹과 Header 읽음 |
+| 천체별 질량·속도·충돌각 검증 | 미완료 | 118,466 입자라는 수만 확인 |
+| YAML/EOS/MaterialID 검증 | 미완료 | 전체 YAML 및 데이터셋 검사 필요 |
+| 실제 충돌 계산 | 미검증 | 입력 파일 복사 후 재실행 로그 없음 |
+| 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
+| Flask 서버 | 미해결 | 과거 포트 8765 미수신 |
+| 3D 재생 | 대기 | 서버 및 스냅샷 검증 필요 |
+| MP4 | 대기 | 3D 재생 검증 후 |
+
+## 주요 실행 경로
+
+- 원본 SWIFT: /home/soulm/SWIFT
+- 정착용 worktree: /home/soulm/SWIFT-settling-build
+- 정착 계산 디렉터리: /home/soulm/SWIFT-settling-build/examples/Planetary/DemoImpactInitCond
+- 기존 예제: /home/soulm/SWIFT/examples/Planetary/DemoImpact
+- 새 impact run: /home/soulm/SWIFT/examples/Planetary/DemoImpactRun2
+- viewer: /home/soulm/SWIFT/universe_simulator
+
+## 우선순위
+
+T1 Python/venv 및 SWIFT 빌드 기준선 → T9 WoMa/SEAGen 프로파일 → T10 개별 settling의 증거 확인 → T2 충돌 초기조건 물리 검증 → T3 YAML/EOS 검증 → T4 실제 충돌 → T5/T6 뷰어 → T7 MP4. T8 재현성 관리는 전 단계에 적용한다.
