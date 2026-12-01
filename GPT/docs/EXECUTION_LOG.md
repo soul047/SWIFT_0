@@ -228,3 +228,14 @@ E-017의 source/destination SHA256 일치 결과와 결합해 두 EOS 파일의 
 - DemoImpactRun2/snapshots 패턴 일치 파일은 0개
 
 판정: 현재 증거상 Python/h5py 설치 및 app import 문제는 재현되지 않았다. 기본 viewer 경로는 기존 DemoImpact의 14개 snapshots를 가리킨다. Run2 snapshots는 비어 있다. Flask route HTTP status/read_snapshot 결과 검사는 다음 단계다.
+
+
+## E-020 — Flask test client HTTP 응답 검사 통과 (2026-12-01)
+
+사용자가 프로젝트 .venv Python으로 Flask test client를 실행했다.
+- `/` → HTTP 200
+- `/health` → HTTP 200, status=ok, data_dir_exists=true
+- `/api/snapshots` → HTTP 200, 기존 DemoImpact snapshots 14개
+- `/api/snapshot/0` → HTTP 200, 파일 `demo_impact_n50_0000.hdf5`, particle count 118,466, total 118,466, positions array length 355,398
+
+판정: 현재 활성 DATA_DIR의 기존 snapshots에 대한 Flask route 및 HDF5 snapshot parsing이 test client에서 성공했다. 실제 TCP 서버 프로세스의 port 8765 LISTEN 여부는 별도 검증이므로 완료로 처리하지 않는다.
