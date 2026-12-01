@@ -335,3 +335,17 @@ T9 선행 작업으로 작업지시서(추가 작업지시)에 따라 Manus 터�
 결론: 이번 세션에서는 WSL 직접 접근이 불가능하다. 작업지시서 5절 방식 B(GitHub 스크립트 전달·로컬 실행)를 채택하고, 읽기 전용 WSL 증거 수집 스크립트 GPT/scripts/t9_wsl_evidence.sh를 작성해 커밋했다. 방식 A(Manus Studio)는 사용자가 데스크톱 앱에서 새 작업을 시작해야 하므로 별도 승인 사안으로 남긴다. 방식 C(SSH 등)는 설치하지 않았다.
 
 증거: 진단 출력은 대화 세션에 있으며, 요약은 ENVIRONMENT.md "Manus 실행 환경 식별" 절에 기록했다. 공식 문서 URL은 EXECUTION_LOG E-028과 T9_VALIDATION.md에 남긴다.
+
+## E-029 — T9 WSL 증거 수집 결과 (2026-12-01, Manus)
+
+사용자가 WSL에서 `GPT/scripts/t9_wsl_evidence.sh`를 실행해 로그 전체(`/tmp/t9_evidence_20261201_202937.log`)를 전달했다.
+
+- 호스트: soulm@minhoo, Ubuntu 26.04.1 LTS, 커널 6.18.58.1-microsoft-standard-WSL2. 사용자 WSL임이 확인됐다.
+- Git: /home/soulm/SWIFT와 /home/soulm/SWIFT-settling-build 모두 detached HEAD `5a63f44eb`(2026.04 릴리스)이고 origin은 SWIFTSIM/SWIFT(업스트림)다. SWIFT에는 plot_snapshots.py 수정과 백업·DemoImpactRun2·universe_simulator 미추적 파일이, settling에는 make_init_cond.py 수정과 .bak 파일이 있다.
+- 스크립트 해시: make_impact_init_cond.py `6fc7712f`, run.sh `84fd4664`, demo_target_n50.yml `7490f7ef`, demo_impactor_n50.yml `e40928c4`, demo_impact_n50.yml `883fbcf2`로 모두 2026.04 릴리스와 일치한다. make_init_cond.py만 `adb40a8a`로 릴리스(`91d8f0d2`)·포크 master(`4a40ff38`) 어느 쪽과도 다르다. 사용자 수정본이다.
+- 산출물: demo_target_n50.hdf5, demo_impactor_n50.hdf5, 프로파일 2종, snapshots 디렉터리와 0005 스냅샷 두 개가 모두 없다.
+- settling 로그: output_n50_t.txt(11-30 16:39), output_n50_i.txt(11-30 17:22) 둘 다 EOS 테이블 열기 실패로 [00000.0]에서 종료됐다.
+- 충돌 IC: 공식 배포본(2024-08-07, 8,065,968 B, `02bf3451...`)이며 N=118,466, MaterialID 400:82,979 / 402:35,487(70.05/29.95%), Entropies 없음. T2 기록과 일치한다.
+- 바이너리 4개는 T1 기록과 일치한다(`0b6c02127ae3`, `c69873fb3d11`, `d1b6e353e361`, `d3c3dbd557b1`).
+
+판정: 이 WSL에서 WoMa 생성과 settling은 성공한 적이 없다. 충돌 IC는 `getICs.sh`로 받은 공식 배포본이다. T10의 "정착 완료" 전제는 성립하지 않는다. T9는 부분 검증으로 유지한다.

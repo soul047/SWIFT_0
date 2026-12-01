@@ -118,3 +118,44 @@ make_impact_init_cond.py
 | 7. T10 전달 목록 | 작성 예정 | WSL 결과 후 확정 |
 
 결론: T9는 **부분 검증(Open 유지)** 상태다. WSL 증거가 들어오면 4·5·6번을 확정하고 T10 전달 목록을 완성한다.
+
+## 8. WSL 증거 결과 (2026-12-01 20:29)
+
+로그 `/tmp/t9_evidence_20261201_202937.log` 전문을 확인했다.
+
+| 항목 | 결과 | 판정 |
+|---|---|---|
+| 호스트 | soulm@minhoo, Ubuntu 26.04.1, 커널 6.18.58.1-microsoft-standard-WSL2 | 사용자 WSL 확인 |
+| 엔진 트리 | 두 트리 모두 5a63f44eb(2026.04), origin SWIFTSIM/SWIFT | 프로젝트 포크 아님 |
+| 로컬 수정 | SWIFT: plot_snapshots.py M + 백업·Run2·universe_simulator 미추적. settling: make_init_cond.py M + .bak | 사용자 수정 존재 |
+| 스크립트 | 5개는 2026.04 릴리스 일치, make_init_cond.py만 adb40a8a(수정본) | 부분 |
+| 천체 IC | demo_target_n50.hdf5, demo_impactor_n50.hdf5 없음 | 미생성 |
+| 프로파일 | demo_*_profile.hdf5 2종 없음 | 미생성 |
+| settling 산출물 | snapshots 디렉터리 자체가 없음, 0005 없음 | settling 미완료 |
+| settling 로그 | 둘 다 EOS 열기 실패로 [00000.0] 종료(11-30 16:39, 17:22) | 실패 |
+| 충돌 IC | 공식 배포본 02bf3451, N=118,466, 400:82,979 / 402:35,487, Entropies 없음 | T2와 일치 |
+| 바이너리 | 4개 모두 T1 해시 일치 | 일치 |
+
+로컬 스크립트가 2026.04 릴리스판이라는 점도 확정됐다. 2절의 두 기준 중 릴리스 기준과 일치하며, 포크 master 사본과는 다르다. 다만 make_init_cond.py만 사용자 수정본이므로, 수정 내용을 확인하기 전에는 로컬 파라미터가 3절 표와 같다고 단정할 수 없다.
+
+## 9. 판정 갱신
+
+| 완료 기준 | 상태 | 근거 |
+|---|---|---|
+| 1. WoMa/SEAGen 환경과 import | 충족 | E-010, WSL [3] woma 1.5.0/seagen 1.7 |
+| 2. 생성 스크립트와 실행 흐름 | 충족 | 스크립트·run.sh, 2026.04 릴리스 일치 |
+| 3. 천체별 물리 파라미터 | 부분 충족 | 릴리스판 기준 확정, 수정본 diff 미확인 |
+| 4. 프로파일·SPH 산출물 | 미충족 | 파일 없음 |
+| 5. 산출물 생성 이력 | 미충족 | 로그가 실패만 기록, 산출물 없음 |
+| 6. 버전·EOS·체크섬 | 충족 | 버전·스크립트 해시·EOS 테이블(E-017/E-018) |
+| 7. T10 전달 목록 | 작성 가능 | 10절 |
+
+T9는 **부분 검증(Open 유지)** 상태다. 생성 경로는 복원했지만 실제 산출물이 없다. T10은 settling 재실행 이전에 IC 생성이 선행되어야 하며, 그 전에 make_init_cond.py 수정본의 내용을 확인해야 한다.
+
+## 10. T10 전달 목록
+
+- 충돌 IC `demo_impact_n50.hdf5`는 공식 배포본이며 로컬 생성물이 아니다. T10의 settling 대상이 아니다.
+- settling을 하려면 먼저 make_init_cond.py(수정본)로 demo_target_n50.hdf5와 demo_impactor_n50.hdf5를 생성해야 한다.
+- 생성 후 fixed-entropy 빌드로 두 천체를 각각 정착시키고, 최종 스냅샷 0005가 생겼는지 확인해야 한다.
+- EOS 테이블은 E-017에서 복사·검증됐으므로 재복사는 불필요하다.
+- WoMa 1.5.0은 upstream 요구(`woma<1.5`)와 다르므로, 생성 단계에서 API 오류가 나면 버전 문제를 우선 확인한다.
