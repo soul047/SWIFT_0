@@ -15,8 +15,12 @@ T1~T10은 이전 `soul047/swift` 저장소에서 관리하던 프로젝트 이�
 - [T9 — [T9] WoMa 설치·버전·EOS 연동 및 초기 조건 생성 검증](https://github.com/soul047/SWIFT_0/issues/9) · [원문 사본](tickets/T9.md)
 - [T10 — [T10] 원시지구와 테이아의 SWIFT fixed-entropy 정착 검증](https://github.com/soul047/SWIFT_0/issues/10) · [원문 사본](tickets/T10.md)
 
+- [T11 — 실행 환경 이식성 확보: 공통 설정·PC별 프로파일 분리 및 설치 재현](https://github.com/soul047/SWIFT_0/issues/11)
+
 ## 권장 실행 순서
 
 T1 → T9 → T10 → T2 → T3 → T4 → T5 → T6 → T7
 
 T8(재실행 방지·RUN_ID·로그·백업)은 전 단계에 적용한다. 검증 근거가 없는 항목은 완료로 표시하지 않는다.
+
+T11의 공통화·문서화는 전 단계와 병행한다. 부모 PC 실제 설치 및 재현 시험은 기존 PC 완성 후 별도 승인으로 진행한다.
