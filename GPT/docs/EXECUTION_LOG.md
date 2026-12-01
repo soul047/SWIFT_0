@@ -139,3 +139,12 @@
 - config.h: `#define EOS_PLANETARY 1`
 
 판정: 두 configure 설정은 목표 역할 구분(impact fixed-entropy 비활성, settling fixed-entropy 활성)과 일치한다. 실제 바이너리의 관련 전처리 매크로/코드 포함은 추가 확인 대상으로 남긴다.
+
+
+## E-013 — 두 SWIFT 빌드의 EOS 디렉터리 및 대표 테이블 확인 (2026-12-01)
+
+사용자가 Ubuntu Bash에서 확인:
+- Impact `/home/soulm/SWIFT/examples/Planetary/EoSTables`: 디렉터리 존재. `ANEOS_forsterite_S19.txt` (38 MB), `ANEOS_Fe85Si15_S20.txt` (40 MB) 모두 존재.
+- Settling `/home/soulm/SWIFT-settling-build/examples/Planetary/EoSTables`: 디렉터리는 존재하지만 위 두 파일은 해당 경로에서 누락.
+
+판정: EOS 테이블 확인은 부분 완료. Settling YAML의 EOS 경로가 실제로 이 폴더를 가리키는지, 또는 공유/대체 테이블 경로를 참조하는지 확인하기 전에는 파일을 복사하거나 링크하지 않는다.
