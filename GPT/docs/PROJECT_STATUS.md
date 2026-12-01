@@ -221,4 +221,4 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - impactor 17,196입자: E_tot 변화 0.8800%, KE/|E_tot| 4.853e-05, 마지막 R90 -0.131%, 기본 7항목 PASS, restart 6,276,639 B.
 - IC KE=0과 첫 출력 KE 차이는 내부 속도 발생에 의한 것이며 균일 병진이 아니다. 첫 출력은 SWIFT 첫 출력 이벤트다.
 - `t10_energy_diag.sh` statistics 대응을 시간 기준으로 수정하고 11행 가짜 통계로 회귀 테스트 통과.
-- Issue #10 종료 코멘트·Close 시도는 권한 오류(GraphQL addComment)로 실패. 우회하지 않았고 이슈는 Open 유지. 다음 티켓은 T3(충돌 YAML·EOS 경로 검증).
+- Issue #10 종료 코멘트·Close 완료(soul047/SWIFT_0#10, 코멘트 7315530806). 다음 티켓은 T3(충돌 YAML·EOS 경로 검증).
