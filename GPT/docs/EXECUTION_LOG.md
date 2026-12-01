@@ -239,3 +239,27 @@ E-017의 source/destination SHA256 일치 결과와 결합해 두 EOS 파일의 
 - `/api/snapshot/0` → HTTP 200, 파일 `demo_impact_n50_0000.hdf5`, particle count 118,466, total 118,466, positions array length 355,398
 
 판정: 현재 활성 DATA_DIR의 기존 snapshots에 대한 Flask route 및 HDF5 snapshot parsing이 test client에서 성공했다. 실제 TCP 서버 프로세스의 port 8765 LISTEN 여부는 별도 검증이므로 완료로 처리하지 않는다.
+
+
+## E-021 — 실제 Flask 서버·TCP 포트·실제 HTTP 경로 통과 (2026-12-01)
+
+사용자가 로컬 WSL 터미널에서 기존 프로젝트 venv Python으로 Flask 서버를 백그라운드 실행했다.
+- 실행 파일: `/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python`
+- 앱: `/home/soulm/SWIFT/universe_simulator`
+- PID: `54501`
+- 로그: `/tmp/swift-viewer-8765.log`
+- PID 기록: `/tmp/swift-viewer-8765.pid`
+- TCP: `127.0.0.1:8765 LISTEN`
+- `/health`: HTTP 200, data_dir_exists=true
+
+실제 HTTP 클라이언트(urllib) 결과:
+- `/` → HTTP 200, HTML 3052 bytes
+- `/health` → HTTP 200, status=ok, data_dir_exists=true
+- `/api/snapshots` → HTTP 200, snapshot count 14, 첫 파일 `demo_impact_n50_0000.hdf5`
+- `/api/snapshot/0` → HTTP 200, particle count 118,466, position values 355,398
+
+최종 출력: `ALL LIVE HTTP ROUTES PASSED`.
+
+브라우저 화면에서도 `http://127.0.0.1:8765/` 접속, SWIFT 데이터 연결됨 표시, 첫 스냅샷 1/14 및 118,466개 표시가 확인됐다. 시간 재생·프레임 이동 및 장면 변화는 아직 검증하지 않았다.
+
+판정: Flask 프로세스 시작, TCP LISTEN, 실제 HTTP 네 라우트, 첫 스냅샷 HDF5 API 응답까지 성공. 외부 공개는 검증하지 않았다.
