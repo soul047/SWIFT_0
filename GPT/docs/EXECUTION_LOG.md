@@ -171,3 +171,14 @@
 해석된 경로는 `/home/soulm/SWIFT-settling-build/examples/Planetary/EoSTables/` 아래다. 현재 이 위치에서 정착용 YAML의 두 EOS 참조를 읽을 수 없다.
 
 아직 원인을 확정하지 않았다. 빈 디렉터리인지, broken symlink인지, Git 추적 파일 누락인지, 과거 실행 당시 다른 working directory/테이블 위치를 사용했는지 추가 조사한다. 파일 복사나 링크 변경은 수행하지 않았다. 과거 settling 완료 보고는 유지하며 현재 상태만으로 과거 실행 결과를 부정하지 않는다.
+
+
+## E-015 — EOS 폴더 파일 유형 및 내용 비교 (2026-12-01)
+
+사용자가 두 EoSTables 폴더의 `ls -lah` 및 `find` 결과를 제공했다.
+
+Impact tree `/home/soulm/SWIFT/examples/Planetary/EoSTables`에는 총 약 154 MB의 테이블 데이터가 있으며, ANEOS forsterite 38 MB 및 ANEOS Fe85Si15 40 MB를 포함한 다수의 EOS 일반 파일(`f`)이 존재한다.
+
+Settling tree `/home/soulm/SWIFT-settling-build/examples/Planetary/EoSTables`에는 약 12 KB의 디렉터리 엔트리와 실행 권한이 있는 `get_eos_tables.sh`만 존재한다. EOS 테이블 파일과 심볼릭 링크는 없다.
+
+다음 단계: 두 `get_eos_tables.sh`의 내용을 읽고 원본 URL, 다운로드 파일명/경로, 체크섬 검증 여부를 검토한다. 스크립트는 아직 실행하지 않았다.
