@@ -185,7 +185,9 @@ load('target');tick();
 """
 ''' % (ic_dir,)
 
-idx = src.find('if __name__ == "__main__":')
+import re as _re
+_m = _re.search(r"^\s*if\s+__name__\s*==\s*['\"]__main__['\"]\s*:", src, _re.M)
+idx = _m.start() if _m else -1
 if idx == -1:
     new = src + "\n\n" + block + "\n"
     print("WARN: __main__ 가드를 찾지 못해 파일 끝에 추가했다.")

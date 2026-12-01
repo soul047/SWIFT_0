@@ -424,3 +424,10 @@ T9 선행 작업으로 작업지시서(추가 작업지시)에 따라 Manus 터�
 - 뷰어 패치 `viewer_ic_extension.sh`(9d33c8a7…)를 WSL에서 실행: 백업 `app.py.bak_ICVIEWER_20261201_210644`, 삽입 완료, IMPORT OK routes=8.
 - 경고 1건: `__main__ 가드를 찾지 못해 파일 끝에 추가했다`. app.py의 실행 방식(가드 유무, `python app.py`인지 flask CLI인지)을 확인해야 한다. 가드가 단일 인용부호로 되어 있으면 `python app.py` 실행 시 추가 블록이 `app.run()` 뒤에 놓여 라우트가 등록되지 않는다. flask CLI(`python -m flask --app app run`)로 시작하면 import 시점에 등록되어 문제없다.
 - 다음: 서버 재시작 후 `/ic` 200과 `/api/ic/list` 응답 확인. 실패 시 블록 위치를 가드 앞으로 재배치.
+## E-038 — 뷰어 /ic 404 원인 수정 (2026-12-01, Manus)
+사용자가 WSL app.py 구조를 확인했다: 46행 `if __name__=='__main__':`, 48행 `app.run()`, 신규 라우트는 77~101행으로 그 뒤에 있었다. 가드에 공백이 없어 E-037 패치가 못 찾고 파일 끝에 추가한 것이 원인이다.
+- 조치: `viewer_ic_fix_main.sh`(a6492848…)가 가드를 정규식 `^\s*if\s+__name__\s*==\s*['\"]__main__['\"]\s*:`로 찾아 파일 끝으로 이동한다. 백업, py_compile, import, 서버 재기동, / /health /ic /api/ic/list /api/ic/particles/target /api/ic/particles/impactor HTTP 200 검증 포함.
+- 정본 `viewer_ic_extension.sh`의 가드 탐지도 정규식으로 수정했다(eee60b04…). 기존 커밋의 9d33c8a7 판은 이력으로 남긴다.
+- 로컬 시험: 가짜 app.py에서 이동·멱등성(ALREADY_LAST)·py_compile 통과.
+- 기록: tickets/T5.md, T6.md, WORKFLOW.md T11 절.
+- 상태: WSL 검증 대기. HDF5·엔진은 수정하지 않았다.
