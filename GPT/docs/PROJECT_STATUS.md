@@ -57,6 +57,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 
 | 단계 | 상태 | 근거 |
 |---|---|---|
+| T1 환경·바이너리 기준선 | 완료 (대체 기준 승인, 2026-12-01) | E-024/E-025/E-027, 이슈 #1 종료 |
 | WoMa/SEAGen 정수압 프로파일 생성 | 과거 설치 기록 / 현재 환경 미검증 | 예전 venv 설치 메모와 최근 시스템 Python 검사 차이 |
 | 원시지구 정착 | 완료로 보고됨, 파일/로그 검증 필요 | 사용자 완료 보고 |
 | 테이아 정착 | 완료로 보고됨, 파일/로그 검증 필요 | 사용자 완료 보고 |
@@ -153,3 +154,11 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - MaterialID 400(forsterite)/402(Fe85Si15), 층 질량비 70/30. 전 입자 ANEOS 압력 대조 최대오차 0.33%.
 - Entropies 데이터셋 없음(Flag_Entropy_ICs=0). 충돌 빌드는 fixed entropy가 꺼져 있어 문제 없음. T10 settling 입력으로는 사용 불가.
 - SHA-256: 사용자 WSL 사본 일치 확인(2026-12-01). 미확인: T10 settling 산출물과의 provenance 연결.
+
+## T1 종료 판정 — 2026-12-01
+
+- 판정: 완료. 사용자가 대체 기준을 승인했다(근거 E-024, E-025, E-027).
+- 엄격 기준(Settling 일반 `make -q=0`)은 Automake의 `config.h: stamp-h1` 규칙 때문에 config.status 실행마다 재발하여 재현 가능한 통과가 불가능하다.
+- 대체 기준 충족: 실제 `make -j1 V=1` 종료 0(2회), 컴파일·링크 0건, 전후 바이너리 SHA-256 일치, `--help` 0 및 SWIFT 2026.04·fixed-entropy 배너.
+- `make -q=1`은 일반화하지 않는다. 면제는 원인이 확인된 config.h/stamp-h1 규칙에만 적용한다.
+- 이슈 #1 종료. 다음 단계는 T3(YAML·EOS 경로 검증)다.
