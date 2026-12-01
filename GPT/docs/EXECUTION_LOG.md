@@ -148,3 +148,15 @@
 - Settling `/home/soulm/SWIFT-settling-build/examples/Planetary/EoSTables`: 디렉터리는 존재하지만 위 두 파일은 해당 경로에서 누락.
 
 판정: EOS 테이블 확인은 부분 완료. Settling YAML의 EOS 경로가 실제로 이 폴더를 가리키는지, 또는 공유/대체 테이블 경로를 참조하는지 확인하기 전에는 파일을 복사하거나 링크하지 않는다.
+
+
+## E-014 — Settling YAML의 EOS 상대경로 추적 (2026-12-01)
+
+사용자가 제공한 검색 결과:
+- `demo_target_n50.yml` 및 `demo_impactor_n50.yml`은 `../EoSTables/ANEOS_forsterite_S19.txt`, `../EoSTables/ANEOS_Fe85Si15_S20.txt`를 참조한다.
+- settling tree 아래 `examples/Planetary/EoSTables`에는 해당 파일이 검색되지 않았다.
+- impact tree `/home/soulm/SWIFT/examples/Planetary/EoSTables`에는 두 테이블이 존재한다.
+
+판정: settling YAML의 상대경로가 일반적인 `DemoImpactInitCond` 실행 위치를 기준으로 해석될 경우 대상 파일이 없다. 실제 이전 실행 working directory 및 로그를 확인하기 전에는 과거 settling이 실패했다고 단정하지 않는다. 파일 복사나 링크 변경은 하지 않았다.
+
+별도 관찰: `DemoImpact/demo_impact_n50.yml`의 forsterite 설정 키가 다른 YAML 및 `used_parameters.yml`의 키와 다르게 보인다. T3에서 키 이름과 실제 파서 인식 여부를 확인한다.
