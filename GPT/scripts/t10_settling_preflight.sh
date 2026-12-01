@@ -101,9 +101,11 @@ for body in target impactor; do
     fi
     info_ "run_dir_$body" "신규: $RUN_DIR"
     # 신규 디렉터리에서 YAML 상대경로가 가리킬 절대경로를 계산한다.
-    EOS1=$(readlink -f "$RUN_DIR/../EoSTables/ANEOS_forsterite_S19.txt" 2>/dev/null)
-    EOS2=$(readlink -f "$RUN_DIR/../EoSTables/ANEOS_Fe85Si15_S20.txt" 2>/dev/null)
-    IC=$(readlink -f "$RUN_DIR/../IC_run_${IC_RUN}/demo_${body}_n50.hdf5" 2>/dev/null)
+    # 실행 디렉터리는 $BASE 바로 아래에 생기므로 그 ../ 는 $BASE와 같다.
+    # (아직 없는 디렉터리를 경유하는 readlink -f 는 실패하므로 $BASE로 계산한다.)
+    EOS1=$(readlink -f "$BASE/EoSTables/ANEOS_forsterite_S19.txt" 2>/dev/null)
+    EOS2=$(readlink -f "$BASE/EoSTables/ANEOS_Fe85Si15_S20.txt" 2>/dev/null)
+    IC=$(readlink -f "$BASE/IC_run_${IC_RUN}/demo_${body}_n50.hdf5" 2>/dev/null)
     if [ -r "$EOS1" ] && [ -r "$EOS2" ]; then
         pass_ "eos_rel_$body" "../EoSTables → $EOS_DIR (읽기 가능)"
     else

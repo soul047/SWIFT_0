@@ -73,7 +73,11 @@
 
 | 용도 | 파일 | SHA-256 |
 |---|---|---|
-| 사전 검증(읽기 전용) | `GPT/scripts/t10_settling_preflight.sh` | `a85877f16eb0f12d25dfffbfeeab35ab44b2a020464d8f5b019f18031fd75790` |
+| 사전 검증(읽기 전용) | `GPT/scripts/t10_settling_preflight.sh` | `90276827e7322ac2aa62ec036550314d8237f8b7c1297423cac11f2a6787e7f2` |
 | 실행·검증 | `GPT/scripts/t10_settling_run.sh` | `d7a9d8c9d3b72c0f9c166ebb8f49263a52806c1a92182c8083985a53eac8962e` |
 
 배포는 커밋 SHA에 고정된 URL과 SHA-256 검증을 사용한다(EXECUTION_LOG E-035).
+
+## 8. 사전 검증 버그 수정 (2026-12-01, E-036)
+
+첫 실행에서 FAIL 4건이 나왔고 원인은 스크립트 쪽이었다. 아직 없는 실행 디렉터리를 경유하는 `readlink -f "$RUN_DIR/../..."`가 빈 값을 반환해 EOS·IC 상대경로 4건이 FAIL로 오판됐다. 실행 디렉터리는 `$BASE` 바로 아래에 생기므로 `$BASE/...`로 계산하도록 고쳤다. 수정본은 가짜 트리에서 PASS=13, FAIL=0으로 확인했다.

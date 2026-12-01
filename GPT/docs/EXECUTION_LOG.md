@@ -411,3 +411,11 @@ T9 선행 작업으로 작업지시서(추가 작업지시)에 따라 Manus 터�
 - 뷰어 확장: `viewer_ic_extension.sh`(9d33c8a7…). 기존 app.py의 `__main__` 가드 앞에 /ic 페이지와 /api/ic/list, /api/ic/particles/<body>를 삽입한다. 원본 HDF5는 읽기 전용. 백업·자동 복구·py_compile·import 검증 포함. 가짜 app.py로 삽입과 복구를 시험했고, 실제 앱에서는 Flask import 성공 여부를 스크립트가 확인한다.
 - 예상 시간: 천체당 1~4시간(8스레드, 미검증). 재개는 `--restart`(NOT TESTED).
 - 다음: T10 사전 검증(읽기 전용)과 뷰어 패치(독립) 실행. T10 실제 계산은 별도 승인 후.
+## E-036 — T10 사전 검증 FAIL 4건 원인 규명·수정, T11 연계 (2026-12-01, Manus)
+사용자가 `t10_settling_preflight.sh`(a85877f1…)를 실행해 PASS=9 FAIL=4 INFO=5를 받았다. 로그 전문은 전달되지 않았으나 FAIL 항목은 경로 검사 4건(EOS·IC 상대경로 ×2 천체)으로 판정했다.
+- 원인: 스크립트가 `readlink -f "$RUN_DIR/../EoSTables/..."`를 썼는데, 실행 디렉터리는 아직 존재하지 않아 `readlink -f`가 빈 값을 반환했다. 샌드박스에서 `readlink -f /tmp/readlink_test/nonexistent_dir/../somefile.txt`가 rc=1, 빈 출력임을 재현했다.
+- 수정: 실행 디렉터리는 `$BASE` 바로 아래에 생기므로 `$BASE/EoSTables/...`, `$BASE/IC_run_.../...`로 계산하도록 변경. 나머지 검사는 그대로.
+- 재시험: 가짜 트리(가짜 swift, IC HDF5, generate.log, YAML)에서 PASS=13 FAIL=0 INFO=5, exit 0.
+- 새 스크립트 SHA-256: 90276827e7322ac2aa62ec036550314d8237f8b7c1297423cac11f2a6787e7f2
+- T11 연계: ENVIRONMENT.md, PATH_POLICY.md, WORKFLOW.md에 T11 원칙(PC별 환경 분리, 경로 명시, 기존 환경 보존, 중복 티켓 금지)을 추가했다. Issue #11은 GPT가 생성했고 별도 티켓은 만들지 않는다.
+- 다음: 수정본 재실행으로 FAIL 0 확인.
