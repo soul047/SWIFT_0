@@ -431,3 +431,11 @@ T9 선행 작업으로 작업지시서(추가 작업지시)에 따라 Manus 터�
 - 로컬 시험: 가짜 app.py에서 이동·멱등성(ALREADY_LAST)·py_compile 통과.
 - 기록: tickets/T5.md, T6.md, WORKFLOW.md T11 절.
 - 상태: WSL 검증 대기. HDF5·엔진은 수정하지 않았다.
+
+## E-039 — IC 뷰어 검은 화면 원인·수정 (2026-12-01, Manus)
+사용자 보고: `/ic` UI와 HUD(원시지구 101131, 0.8850 M⊕, 400:70792/402:30339)는 표시되나 중앙 3D 영역이 검은 화면.
+- 원인: WoMa `misc/io.py`의 `save_particle_data`가 287행에서 `A2_pos += boxsize / 2.0`로 좌표를 박스 중심으로 이동한다. `make_init_cond.py`가 `boxsize=10*R_E`로 저장하므로 행성 중심은 약 (31.855, 31.855, 31.855) 단위(1e8 cm), 반경 약 6.4다. v1 뷰어는 카메라 (18,12,22)가 원점을 보고, clipping 평면 normal (1,0,0)·constant −8이 x<8을 잘라 전 입자가 화면 밖·잘림 상태가 됐다. HUD가 보인 것은 JS·fetch가 정상이라는 뜻이며 좌표계 가정이 틀린 것이다.
+- 수정: `viewer_ic_fix_render.sh`가 마커 블록 전체를 v2로 교체한다. 클라이언트에서 무게중심 제거 후 반경 R 계산, 카메라 (1.8R, 1.2R, 2.1R), near R/1000·far 100R, 단면 슬라이더 범위 [−1.05R, +1.05R]·기본값 전체, `plane.constant=−v`, 점 크기 0.006R, canvas 고정 배치.
+- 정본: `viewer_ic_extension.sh`의 블록도 v2로 갱신. `%s` 포맷은 CSS `100%`와 충돌(TypeError)하므로 `__IC_DIR__` 치환 방식으로 바꿨다.
+- 스모크 테스트(클라우드 샌드박스): 가짜 HDF5 2개(각 5,000입자, 중심 31.855, R 6.4)로 Flask 8899 기동, 클라우드 브라우저로 /ic 확인. 행성 표시, 단면 0.0에서 절반 절단, 테이아 전환, 휠 확대, 콘솔 오류 없음. 가짜 환경에서 extension 스크립트 삽입 → routes 5, v2 True.
+- 상태: WSL 배포·실제 화면 검증 대기. HDF5·SWIFT 엔진은 수정하지 않았다.
