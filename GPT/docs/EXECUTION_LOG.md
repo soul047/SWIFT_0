@@ -387,3 +387,14 @@ T9 선행 작업으로 작업지시서(추가 작업지시)에 따라 Manus 터�
 - 모의 시험: 가짜 트리에서 성공 0, 거부 3, 생성 실패 5, 잘못된 RUN_ID 2를 확인. 사전 검증 스크립트는 FAIL 환경에서 exit 1로 정상 종료.
 - Flag_Entropy_ICs=0은 WoMa 고정 동작이며 SWIFT는 `src/engine.c:2372`에서 u→s 변환을 수행한다. FAIL이 아니라 INFO로 기록한다.
 - 다음: 사용자 승인 후 사전 검증 → 생성(T10 범위).
+## E-033 — T9 IC 생성 사전 검증 통과 (2026-12-01, Manus)
+사용자가 WSL에서 `t9_ic_preflight.sh`(커밋 c065e23ac, SHA-256 db576db1…)를 실행했고 exit 0으로 종료했다. 로그는 `/tmp/t9_ic_preflight_20261201_205402.log`.
+- PASS 7 / FAIL 0 / INFO 9.
+- venv Python 3.14.4. import 6종 OK: woma 1.5.0, seagen 1.7, h5py 3.16.0, numpy 2.5.5, numba 0.68.1, scipy 1.18.1.
+- woma/data: txt 14개, npy 6개. ANEOS 2종 해시가 E-017과 일치.
+- API 시그니처: `impact_pos_vel_b_v_c_t(b, v_c, t, R_t, R_i, M_t, M_i, units_b='b', units_v_c='m/s', r_max_factor=100)`.
+- 스크립트: `adb40a8a032b…`, 89줄, CR 0, N=10**5(26행). .bak `38f9eeae6b35…`.
+- 시스템: nproc 12, MemTotal 32,064 MB, 여유 디스크 973 GB, 기존 IC_run_* 0개.
+- 해시 체인 확정: 릴리스 `91d8f0d2`(CRLF 89줄) → CRLF→LF `38f9eeae`(사용자 .bak) → N 1줄 변경 `adb40a8a`(작업본). 숨은 수정 없음.
+- 추정 보정: 메모리 32 GB로 OOM 위험 낮음. 생성 시간 3~15분 추정(미검증).
+- 다음: 생성 승인 대기. 제안 RUN_ID 20261201a.

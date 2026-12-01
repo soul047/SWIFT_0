@@ -187,7 +187,7 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 |---|---|---|---|
 | 1 | YAML EOS 접근 | PASS | EoSTables 2종 읽기 가능, mtime 12-01 16:53 |
 | 2 | E-017 대조 | PASS | 해시 2건 일치 |
-| 3 | make_init_cond.py diff | INFO | 실질 변경은 `N = 10**6 → 10**5` 1줄, 나머지는 CRLF |
+| 3 | make_init_cond.py diff | INFO | 실질 변경은 `N = 10**6 → 10**5` 1줄, 줄바꿈은 LF 정규화(릴리스가 CRLF) |
 | 4 | .bak 비교 | INFO | .bak은 `10**6` 원본 |
 | 5 | 릴리스 대조 | INFO | 6개 일치, make_init_cond.py만 수정 |
 | 6 | HDF5 검색 | INFO | target/impactor IC 없음, 충돌 스냅샷 14개 존재 |

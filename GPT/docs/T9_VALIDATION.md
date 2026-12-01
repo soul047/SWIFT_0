@@ -170,7 +170,7 @@ T9는 **부분 검증(Open 유지)** 상태다. 생성 경로는 복원했지만
 |---|---|---|---|
 | 1 | YAML EOS 접근 | PASS | EoSTables 2종 존재, 읽기 가능. 절대경로 `/home/soulm/SWIFT-settling-build/examples/Planetary/EoSTables/`, mtime 2026-12-01 16:53 |
 | 2 | E-017 대조 | PASS | forsterite `81ca291e…`, Fe85Si15 `db28af22…` 모두 기존 검증값과 일치 |
-| 3 | make_init_cond.py diff | INFO | diff 89+/89−는 CRLF 줄바꿈 변환. 실질 변경은 1줄 `N = 10 ** 6` → `N = 10 ** 5` |
+| 3 | make_init_cond.py diff | INFO | diff 89+/89−는 줄바꿈 정규화(릴리스 CRLF→작업본 LF). 실질 변경은 1줄 `N = 10 ** 6` → `N = 10 ** 5` |
 | 4 | .bak 비교 | INFO | .bak은 릴리스 원본(`N = 10 ** 6`), 현행만 `10 ** 5` |
 | 5 | 릴리스 대조 | INFO | 6개 파일은 5a63f44eb 해시 일치. make_init_cond.py만 수정본 `adb40a8a` |
 | 6 | 누락 HDF5 검색 | INFO | target/impactor IC·프로파일 없음. 충돌 스냅샷 `demo_impact_n50_0000~0013` 14개(11-29~30)와 DemoImpactRun2 사본(8,065,968 B) 존재 |
@@ -182,9 +182,19 @@ T9는 **부분 검증(Open 유지)** 상태다. 생성 경로는 복원했지만
 ### 11.2 해석
 
 - **EOS 오류는 해소됐다.** 11-30 로그의 `../EoSTables/ANEOS_forsterite_S19.txt` 열기 실패는 당시 테이블 부재였고, 12-01 16:53 갱신 후 두 파일 모두 읽기 가능하며 해시가 E-017과 일치한다.
-- **수정본의 성격은 N 하향 1줄이다.** 릴리스 5a63f44eb는 `N = 10 ** 6`(명목 102만 입자)인데 사용자는 `10 ** 5`로 낮췄다. 이는 포크 master aeb96379e1의 값과 같다. .bak이 릴리스 원본을 보존한다. CRLF 변환은 Windows 편집기 저장 흔적으로, Python 실행에는 영향이 없다.
+- **수정본의 성격은 N 하향 1줄이다.** 릴리스 5a63f44eb는 `N = 10 ** 6`(명목 102만 입자)인데 사용자는 `10 ** 5`로 낮췄다. 이는 포크 master aeb96379e1의 값과 같다. 줄바꿈은 반대 방향이다. 릴리스 원본이 CRLF(89줄)이고 작업본과 .bak이 LF다. 해시 체인으로 확인했다(11.4).
 - **run.sh는 그대로 실행하면 실패한다.** 시스템 python3에는 woma가 없으므로 venv 절대경로 `/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python`으로 호출해야 한다. `--threads=28`은 i7-8700(6코어/12스레드)에 과도하므로 8로 낮춘다.
 - **WoMa EOS와 SWIFT EOS는 별개다.** WoMa 1.5.0은 패키지 내부 `woma/data/`에 자체 ANEOS 테이블(포스테라이트 39,067,522 B, Fe85Si15 41,487,447 B, 총 14종)을 번들한다. glob_vars가 패키지 상대경로로 읽으므로 SWIFT `EoSTables/`와 무관하다. 단 `set_up.py`가 CWD에 빈 `data/` 디렉터리를 만들 수 있다(무해).
+
+### 11.4 해시 체인 (2026-12-01, 샌드박스 재구성)
+
+| 단계 | 변환 | SHA-256 |
+|---|---|---|
+| 릴리스 5a63f44eb | 원본(CRLF 89줄) | `91d8f0d2b4d0…` |
+| CRLF→LF | 줄바꿈만 제거 | `38f9eeae6b35…` (= 사용자 .bak) |
+| `N = 10**6` → `10**5` | 1줄 치환 | `adb40a8a032b…` (= 현재 작업본) |
+
+즉 작업본은 릴리스 원본에서 줄바꿈 정규화와 N 1줄 변경만 거쳤고 다른 수정은 없다. .bak은 N 변경 전 상태다.
 
 ### 11.3 판정
 
