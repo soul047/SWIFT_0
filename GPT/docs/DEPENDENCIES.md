@@ -62,7 +62,7 @@ PyPI의 WoMa 1.5.0은 Python >=3.8을 선언한다. 설명상 요구 패키지�
 실제 import 검사는 다음 명령으로 수행한다.
 
 ```bash
-/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python /home/soulm/SWIFT/GPT/GPT/scripts/verify_python_stack.py
+/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python /home/soulm/SWIFT/GPT/scripts/verify_python_stack.py
 ```
 
 **현재 판단:** WoMa는 프로젝트 .venv에 설치되어 있다. 재설치하지 않는다. 다음 작업은 실제 import와 WoMa/SEAGen 초기조건 생성 코드의 실행 검증이다.
