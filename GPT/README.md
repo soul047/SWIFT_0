@@ -73,7 +73,7 @@ WoMa의 정수압 평형 프로파일 생성과, SWIFT가 입자 집합에 대�
 
 위 결과는 모듈 경로 검색과 배포판 버전 메타데이터 확인이다. 실제 import와 프로젝트의 초기조건 생성 스크립트 실행은 별도로 검증해야 한다. 시스템 Python(/usr/bin/python3) 결과와 .venv 결과를 혼동하지 않는다.
 
-상세: docs/DEPENDENCIES.md, docs/ENVIRONMENT.md. Import 검사 도구: `scripts/verify_python_stack.py`.
+상세: docs/DEPENDENCIES.md, docs/ENVIRONMENT.md. 경로 기준: docs/PATH_POLICY.md. Import 검사 도구: `scripts/verify_python_stack.py`.
 
 ## 프로젝트 문서
 
@@ -82,6 +82,7 @@ WoMa의 정수압 평형 프로파일 생성과, SWIFT가 입자 집합에 대�
 - docs/SIMULATION_CONFIG.md — 물리 설정
 - docs/DEPENDENCIES.md — WoMa 및 의존성
 - docs/ENVIRONMENT.md — 실행 환경
+- docs/PATH_POLICY.md — 정본·로컬 경로·YAML·EOS·HDF5·Viewer 경로 규칙
 - docs/EXECUTION_LOG.md — 실행/재실행 기록
 
 ## 프로젝트 TICKET
