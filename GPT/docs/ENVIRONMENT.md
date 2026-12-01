@@ -89,3 +89,55 @@ bash GPT/scripts/diagnose_python_envs.sh
 - EOS 복사 후 SHA256을 비교한다.
 - Viewer DATA_DIR은 절대경로로 확인하며, Run2 snapshots는 생성 전까지 기존 DemoImpact snapshots와 혼합하지 않는다.
 - 로컬 origin/branch/HEAD는 별도 백업·검토 없이 변경하지 않는다.
+
+## Manus 실행 환경 식별 (2026-12-01, Manus)
+
+작업지시서(추가 작업지시: Manus 로컬 WSL 및 Manus CLI 연동 검증)에 따라 Manus 터미널에서 읽기 전용 진단을 수행했다. 명령은 GPT/scripts에 두지 않고 임시 진단으로만 실행했으며, 결과는 아래에 요약한다.
+
+### 식별 결과
+
+| 항목 | 값 |
+|---|---|
+| 사용자 | ubuntu (uid 1000, sudo 그룹) |
+| 호스트명 | 2754a50f3150 |
+| 작업 디렉터리 | /home/ubuntu |
+| OS | Ubuntu 24.04.5 LTS (Noble) |
+| 커널 | 6.18.38+ (Manus 커널, WSL 아님) |
+| WSL 여부 | 아님. /proc/version에 Microsoft 표기 없음, WSLInterop 없음, /mnt/c 없음 |
+| CPU | Intel Xeon 2.50 GHz, 6코어 |
+| 메모리 | 약 11 GiB |
+| 컨테이너 여부 | 예. /proc/1/cgroup이 /init.scope, 루트 /는 48 GiB |
+| Git | /home/ubuntu/SWIFT_0, origin soul047/SWIFT_0, upstream SWIFTSIM/SWIFT |
+| /home/soulm 접근 | 불가. 디렉터리 자체가 없음 |
+
+판정은 작업지시서의 분류 중 **B(Manus 클라우드 가상머신/컨테이너)**다. 사용자 WSL과 파일시스템을 공유하지 않는다. 경로 이름이 비슷하다는 이유로 동일 환경으로 판단하지 않는다는 원칙에 따라, 실제 접근 가능한 파일(/home/soulm 부재)을 근거로 판정했다.
+
+### 경로 대응 관계
+
+두 환경의 경로는 대응 관계가 아니라 이름만 비슷한 별개다.
+
+| 용도 | Manus 클라우드 | 사용자 WSL |
+|---|---|---|
+| 프로젝트 정본 | /home/ubuntu/SWIFT_0 (origin soul047/SWIFT_0) | /home/soulm/SWIFT (SWIFT 엔진, detached HEAD 5a63f44eb) |
+| Settling 트리 | 없음 | /home/soulm/SWIFT-settling-build |
+| 프로젝트 venv | /home/ubuntu/t2/venv (h5py·NumPy 분석 전용) | /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv |
+| settling 산출물·로그·스냅샷 | 없음 | WSL에만 존재 가능 |
+| 사용자 붙여넣기 파일 | /home/ubuntu/upload | — |
+
+### 로컬 연동 기능 조사 (공식 문서 기준)
+
+공식 문서 Manus Studio(구 Manus Desktop)와 My Computer 도움말을 확인했다.
+
+- Manus Studio는 macOS(Apple Silicon)와 Windows 10·11만 지원한다. Linux는 지원하지 않는다.
+- My Computer는 사용자 컴퓨터의 터미널에서 CLI를 실행하고, 사용자가 지정한 폴더의 파일을 읽고 쓰며, 권한 모드(Ask for approval / Approve for me / Full access)로 로컬 동작을 통제한다.
+- My Computer와 Computer Use는 웹(manus.im)에서는 사용할 수 없고 데스크톱 앱에서만 동작한다.
+- Windows에서는 두 승인 모드 사용 전에 "Enable safe modes" 일회 설정이 필요하다.
+- WSL 전용 지원은 문서에 명시되어 있지 않다. Windows 터미널에서 wsl.exe를 호출하거나 \\wsl$ 경로로 접근하는 방식은 가능성이 있으나 공식 확인된 기능이 아니므로 **미검증**으로 둔다.
+
+현재 이 세션은 웹 클라이언트이고, manus-device 목록에도 Manus Sandbox 한 대만 등록되어 있어 로컬 기기 연결이 구성되어 있지 않다. 따라서 이번 작업에서는 WSL 직접 접근이 불가능하다.
+
+### 채택 방식
+
+작업지시서 5절의 **방식 B(GitHub 기반 스크립트 전달 및 로컬 실행)**를 채택한다. Manus가 GPT/scripts에 읽기 전용 검증 스크립트를 작성·커밋·푸시하고, 사용자가 WSL에서 원시 URL로 내려받아 실행한 뒤 출력을 전달한다. 로컬 연결(방식 A)은 사용자가 Manus Studio를 설치하고 데스크톱 앱에서 작업을 시작해야 하므로, 필요해지면 별도 승인 후 진행한다. 방식 C(SSH 등)는 이번 범위에서 설치·활성화하지 않는다.
+
+보안 제한: 토큰·비밀번호 출력 금지, SSH 서버·방화벽·포트포워딩 변경 금지, 기존 SWIFT Git origin 변경 금지, 프로젝트 경로 밖 파일 수정 금지.

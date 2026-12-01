@@ -143,3 +143,12 @@ HTTP 정책:
 - 2026-12-01: 기존 .venv에서 h5py 3.16.0, NumPy 2.5.5, Flask 3.1.3 및 app import 성공.
 - 2026-12-01: Flask test client의 네 유효 경로 모두 HTTP 200. 기존 DemoImpact snapshots 14개를 사용했고 Run2 snapshots는 0개.
 - 이 정책은 기준 문서다. 실제 local remotes/branches 변경, Viewer DATA_DIR 변경, Run2 재실행은 별도 검토 후 진행한다.
+
+## Manus 환경과 WSL 경로의 관계 (2026-12-01)
+
+Manus 클라우드 환경(/home/ubuntu/SWIFT_0)과 사용자 WSL(/home/soulm/SWIFT, /home/soulm/SWIFT-settling-build)은 파일시스템을 공유하지 않는다. 경로 이름이 비슷해도 같은 파일이 아니다.
+
+- /home/soulm 경로를 참조하는 스크립트는 WSL에서만 실행한다. Manus에서 실행하면 해당 경로가 존재하지 않으므로 실패한다.
+- Manus에서 새로 설치하거나 생성한 결과를 사용자 WSL의 검증 결과로 대체하지 않는다.
+- 파일 전달은 두 경로만 사용한다. 하나는 GitHub 커밋 후 raw URL로 내려받는 방식이고, 다른 하나는 사용자가 붙여넣은 파일이 놓이는 /home/ubuntu/upload다.
+- WSL 검증 스크립트는 읽기 전용이어야 하며, 출력은 /tmp에 저장하고 프로젝트 트리는 수정하지 않는다.

@@ -1,0 +1,112 @@
+# T9 검증 기록 — WoMa 설치·버전·EOS 연동 및 초기 조건 생성 검증
+
+- 이슈: https://github.com/soul047/SWIFT_0/issues/9
+- 작성: Manus, 2026-12-01
+- 상태: 진행 중. 저장소 정적 검증 완료, WSL 증거 대기
+
+## 1. 범위와 방법
+
+작업지시서(2026-12-01)에 따라 T9를 시작했다. Manus 클라우드 환경은 사용자 WSL과 파일시스템을 공유하지 않으므로(ENVIRONMENT.md "Manus 실행 환경 식별"), 먼저 저장소에서 확인 가능한 것(스크립트, 파라미터, 생성 흐름, 버전 요구사항)을 정적 분석했다. 실제 산출물과 실행 흔적은 WSL에서 읽기 전용 스크립트 `GPT/scripts/t9_wsl_evidence.sh`로 수집한다. 이 문서는 WSL 결과가 들어오면 갱신한다.
+
+## 2. 생성 스크립트의 출처
+
+포크 `soul047/SWIFT_0`의 마지막 업스트림 커밋은 `aeb96379e1`(2026-11-27, "Merge branch 'multi-soft-force-checks-fix' into 'master'")이다. 그 위에 `soul047`의 `GPT/` 마이그레이션 커밋만 얹혀 있고 엔진 코드는 수정되지 않았다. 초기조건 관련 7개 파일은 모두 이 업스트림 커밋과 바이트 단위로 일치한다. 사용자 수정본은 확인되지 않았다.
+
+| 파일 | SHA-256 | 업스트림 aeb96379e1 |
+|---|---|---|
+| DemoImpactInitCond/make_init_cond.py | 4a40ff38ed1d6477fab41e783d639b5fcfa28ee63b45f19e4bc070c797bb6df2 | 일치 |
+| DemoImpactInitCond/make_impact_init_cond.py | 173a3edf837176364f4e42ec3708ee6cd512f67b807f3c7f76dc6e2105022e53 | 일치 |
+| DemoImpactInitCond/run.sh | 98dcc16b1ac4fc8b7625cc54d8ea25585e0636052cfff1ad35dceb02eec81a30 | 일치 |
+| DemoImpactInitCond/demo_target_n50.yml | 8c9a7dd372b216b48ae3f97b2355cbddf2f1c8939444668f2fd25d12d7d5f15e | 일치 |
+| DemoImpactInitCond/demo_impactor_n50.yml | 0f56d578b79d9dfad685882fb5334066f288a21b8b98a9f5d1fe1e9560cb8636 | 일치 |
+| DemoImpact/demo_impact_n50.yml | 554e144dc9752bf45e23fe69f026891942dd3e57a2538404cc64ba72ba950a69 | 일치 |
+| DemoImpact/getICs.sh | 34cd26e8d02251ffba26eeb476e7be7c36d3619cae7b68875f5c0d80b698a7f3 | 일치 |
+
+주의할 점이 하나 있다. 사용자 WSL의 엔진 트리는 detached HEAD `5a63f44eb`(2026-04-24, "Bump the version number to 2026.04")로, 포크 master의 엔진 기준(`aeb96379e1`)보다 오래됐다. 2026.04 릴리스 커밋의 같은 파일들은 해시가 전부 다르다. 따라서 WSL에 있는 스크립트가 저장소 사본과 같다고 가정할 수 없고, 로컬 해시를 직접 확인해야 한다. 비교 기준은 다음과 같다.
+
+- 릴리스 `5a63f44eb`: make_init_cond 91d8f0d2, make_impact_init_cond 6fc7712f, run.sh 84fd4664, demo_target_n50.yml 7490f7ef, demo_impactor_n50.yml e40928c4, demo_impact_n50.yml 883fbcf2, getICs.sh 2e7e93cf (모두 접두부)
+- 포크 master `aeb96379e1`: 4a40ff38, 173a3edf, 98dcc16b, 8c9a7dd3, 0f56d578, 554e144d, 34cd26e8
+
+## 3. 물리 파라미터 (스크립트에 하드코딩된 실제 값)
+
+`make_init_cond.py`가 두 천체를 다음과 같이 정의한다. 아래 값은 저장소 코드에서 직접 읽은 것이며 추정이 아니다.
+
+| 항목 | 원시지구(target) | 테이아(impactor) |
+|---|---|---|
+| 질량 | 0.887 M_E (M_E = 5.9724e24 kg) | 0.133 M_E |
+| 층 구성 | 핵 30% ANEOS_Fe85Si15 + 맨틀 70% ANEOS_forsterite | 동일 |
+| 열역학 | 두 층 모두 adiabatic | 동일 |
+| 표면 압력 | 1e5 Pa | 1e5 Pa |
+| 표면 온도 | 2000 K | 2000 K |
+| 반경 결정 | L2 정수압 해를 0.95–1.05 R_E 구간에서 탐색 | 0.5–0.6 R_E 구간에서 탐색 |
+| 입자 수 | 0.887 × 10^5 (명목 88,700) | 0.133 × 10^5 (명목 13,300) |
+| 난수 seed | 12345 | 23456 |
+| 박스 크기 | 10 R_E | 10 R_E |
+| 단위 변환 | 1e24 kg / 1e6 m / 1 s (SWIFT 내부단위 1e27 g / 1e8 cm / 1e8 cm/s와 동일) | 동일 |
+| Entropies 기록 | 사용 (do_entropies=True) | 사용 |
+
+충돌 초기조건(`make_impact_init_cond.py`)은 settling 스냅샷 5번을 읽어 다음 기하를 적용한다.
+
+| 항목 | 값 |
+|---|---|
+| 충돌각 | 45° (b = sin 45°) |
+| 상대속도 | 상호 탈출속도 (v_c = 1 v_esc) |
+| 최초 접촉까지 시간 | 3600 s |
+| 충돌 반경 가정 | R_t = 1.000 R_E, R_i = 0.566 R_E |
+| 프레임 | 질량중심(COM)으로 이동 |
+| 박스 크기 | 100 R_E |
+| Entropies | 기록하지 않음 |
+
+이 값들은 T2에서 측정한 충돌각 45.047°, v_rel/v_esc 1.0008, 접촉까지 3601.5 s와 일치한다. 즉 T2가 검증한 공식 배포본은 이 스크립트 체인과 같은 물리 설정을 쓴다.
+
+## 4. 생성 흐름
+
+```text
+make_init_cond.py
+  → demo_target_n50.hdf5, demo_impactor_n50.hdf5 (+ demo_*_profile.hdf5)
+run.sh
+  → settling SWIFT로 target, impactor 각각 진화
+     (time_end=10000, delta_time=2000 → 스냅샷 0, 2000, 4000, 6000, 8000, 10000 = 6개)
+  → snapshots/demo_target_n50_0005.hdf5, snapshots/demo_impactor_n50_0005.hdf5 (최종)
+make_impact_init_cond.py
+  → 두 최종 스냅샷의 입자(위치·질량·h·밀도·압력·내부에너지·MaterialID)를 읽어
+     충돌 기하로 이동·속도 부여 후 결합
+  → demo_impact_n50.hdf5 (충돌용 빌드의 입력)
+```
+
+## 5. 불일치와 위험
+
+**WoMa 버전.** upstream README는 이 예제에 `woma<1.5` 설치를 요구하지만 사용자 venv에는 1.5.0이 있다. T1에서 확인한 것은 import 성공뿐이며, 1.5.0으로 이 스크립트가 같은 결과를 내는지는 검증되지 않았다. API 변경(예: `woma.Planet`, `ParticlePlanet`, `impact_pos_vel_b_v_c_t` 인자)이 있으면 생성이 실패하거나 값이 달라질 수 있다. T9의 핵심 확인 항목이다.
+
+**입자 수.** 스크립트 명목값은 88,700 + 13,300 = 102,000인데 공식 배포본은 118,466이다(16.1% 많음). WoMa의 입자 배치가 요청 수보다 많이 만들 수는 있지만, 이 정도 차이가 버전 차이인지 다른 N 설정인지 아직 모른다. 공식 배포본은 `getICs.sh`로 내려받은 파일이므로 스크립트 산출물과 동일하다고 가정할 수 없다. WSL에 사용자 생성본이 있다면 그 입자 수로 판별할 수 있다.
+
+**run.sh의 python3.** run.sh는 `python3 make_init_cond.py`를 호출한다. WSL 시스템 python3에 woma가 없으면 venv 활성화 없이는 실패한다. 과거 settling 완료 보고가 사실이라면 venv를 활성화했거나 PATH를 조정했을 것이다. 실행 로그로 확인해야 한다.
+
+**스레드 수.** run.sh는 `--threads=28`을 쓰지만 사용자 목표는 8스레드다. 계산 결과에는 영향이 없고 성능에만 영향이 있다.
+
+## 6. WSL에서 확인할 항목
+
+`GPT/scripts/t9_wsl_evidence.sh`가 다음을 수집한다.
+
+1. 호스트·Git 상태(두 트리의 HEAD, branch, status, remote)
+2. venv Python 버전과 woma/seagen 버전
+3. DemoImpactInitCond, snapshots, DemoImpact 디렉터리 목록
+4. 천체별 IC, 프로파일, settling 스냅샷 5번, settling 로그, 충돌 IC의 크기·수정시각·SHA-256
+5. 생성 스크립트 6개의 SHA-256(2절의 두 기준과 대조)
+6. 바이너리 4개의 SHA-256(T1 기록과 대조)
+7. HDF5 입자 수, Entropies 존재, MaterialID별 입자 수
+8. settling 로그 첫 5줄·마지막 10줄
+
+## 7. 판정 (현재)
+
+| 완료 기준 | 상태 | 근거 |
+|---|---|---|
+| 1. WoMa/SEAGen 환경과 import 근거 | 충족(E-010), WSL 재확인 대기 | T1 검증 스크립트 출력 |
+| 2. 실제 생성 스크립트와 실행 흐름 | 부분 충족 | 스크립트·run.sh 정적 확인, 실행 흔적 미확인 |
+| 3. 천체별 물리 파라미터 | 충족 | 3절 표(코드 하드코딩 값) |
+| 4. 프로파일·SPH 산출물 | 미확인 | WSL 파일 필요 |
+| 5. 산출물 생성 이력 또는 재현 경로 | 부분 충족 | 흐름 복원 완료, 실제 파일 연결 미확인 |
+| 6. 버전·EOS·체크섬 | 부분 충족 | 버전 확인, 파일 체크섬 WSL 필요 |
+| 7. T10 전달 목록 | 작성 예정 | WSL 결과 후 확정 |
+
+결론: T9는 **부분 검증(Open 유지)** 상태다. WSL 증거가 들어오면 4·5·6번을 확정하고 T10 전달 목록을 완성한다.

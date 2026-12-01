@@ -315,3 +315,23 @@ Entropies 데이터셋 부재, Flag_Entropy_ICs=0. 충돌 빌드에는 영향 �
 사용자 승인으로 T1을 대체 기준으로 종료한다. 엄격 기준(Settling 일반 make -q=0)은 Automake 1.18.1의 `config.h: stamp-h1` 규칙 때문에 config.status 실행마다 재발하여 재현 가능한 통과가 불가능하다. order-only 의존성 실험은 실제 헤더 변경이 같은 실행의 오브젝트 갱신에 반영되지 않아 폐기했다(E-025).
 승인 기준: 실제 `make -j1 V=1` 종료 0(Settling 2회), 컴파일·링크 0건, 실행 전후 바이너리 SHA-256 일치, `--help` 종료 0과 SWIFT 2026.04·fixed-entropy 배너 확인. 근거는 E-024, E-025이며 증거 보관은 /home/soulm/SWIFT-build-backups/T1-settling-header-audit.Iu6x6WjF(SHA256SUMS 포함)다.
 `make -q=1`을 일반화하지 않는다. 이 면제는 원인이 확인된 config.h/stamp-h1 규칙에만 한정한다. 이슈 #1을 종료하고 다음 단계 T3로 넘어간다. T2는 사용자 WSL 사본 해시 일치 확인으로 확정됐다(E-026 갱신).
+
+## E-028 — Manus CLI 환경 식별 및 로컬 연동 기능 조사 (2026-12-01, Manus)
+
+T9 선행 작업으로 작업지시서(추가 작업지시)에 따라 Manus 터미널 환경을 읽기 전용으로 식별했다.
+
+- 호스트명 2754a50f3150, Ubuntu 24.04.5, 커널 6.18.38+, 사용자 ubuntu, CPU Xeon 2.50 GHz 6코어, 메모리 약 11 GiB, 루트 48 GiB.
+- WSL 표지 없음(/proc/version에 Microsoft 없음, WSLInterop 없음, /mnt/c 없음). /proc/1/cgroup은 /init.scope로 컨테이너임을 보여준다.
+- /home/soulm, /home/soulm/SWIFT, /home/soulm/SWIFT-settling-build 모두 접근 불가(존재하지 않음).
+- 판정: 작업지시서 분류 B(Manus 클라우드 컨테이너). 사용자 WSL과 파일시스템을 공유하지 않는다.
+
+연동 기능 조사(공식 문서 manus.im/docs/features/desktop, help.manus.im My Computer 문서):
+
+- Manus Studio(구 Manus Desktop)는 Windows 10·11과 macOS Apple Silicon만 지원하고 Linux는 지원하지 않는다. My Computer는 터미널 실행, 지정 폴더 접근, 권한 모드(Ask/Approve for me/Full access)를 제공한다.
+- My Computer는 웹(manus.im)에서 사용할 수 없고 데스크톱 앱에서만 동작한다.
+- WSL 전용 지원은 문서에 없다. wsl.exe 호출이나 \\wsl$ 경로 접근은 가능성이 있으나 미검증이다.
+- manus-device list_devices 결과 등록된 기기는 Manus Sandbox 한 대뿐이며 로컬 데스크톱 기기는 없다. 현재 세션은 웹 클라이언트다.
+
+결론: 이번 세션에서는 WSL 직접 접근이 불가능하다. 작업지시서 5절 방식 B(GitHub 스크립트 전달·로컬 실행)를 채택하고, 읽기 전용 WSL 증거 수집 스크립트 GPT/scripts/t9_wsl_evidence.sh를 작성해 커밋했다. 방식 A(Manus Studio)는 사용자가 데스크톱 앱에서 새 작업을 시작해야 하므로 별도 승인 사안으로 남긴다. 방식 C(SSH 등)는 설치하지 않았다.
+
+증거: 진단 출력은 대화 세션에 있으며, 요약은 ENVIRONMENT.md "Manus 실행 환경 식별" 절에 기록했다. 공식 문서 URL은 EXECUTION_LOG E-028과 T9_VALIDATION.md에 남긴다.
