@@ -76,3 +76,16 @@ bash GPT/scripts/diagnose_python_envs.sh
 ```
 
 이 스크립트가 검색한 가상환경 각각의 결과를 보고 기존 .venv를 재사용할지 결정한다.
+
+
+## 단일 경로 정책
+
+경로 설정의 단일 기준 문서는 [PATH_POLICY.md](PATH_POLICY.md)다. 경로 변경, 실행 위치 변경, EOS 복사, viewer DATA_DIR 전환 전에 이 문서를 먼저 확인한다.
+
+핵심:
+- 공식 원본과 개인 포크 정본을 구분한다.
+- 로컬 Impact tree와 Settling tree를 별도 경로로 취급한다.
+- SWIFT YAML의 상대경로는 실제 실행 CWD 기준으로 검사한다.
+- EOS 복사 후 SHA256을 비교한다.
+- Viewer DATA_DIR은 절대경로로 확인하며, Run2 snapshots는 생성 전까지 기존 DemoImpact snapshots와 혼합하지 않는다.
+- 로컬 origin/branch/HEAD는 별도 백업·검토 없이 변경하지 않는다.
