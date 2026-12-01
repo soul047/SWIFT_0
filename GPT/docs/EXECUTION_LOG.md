@@ -484,3 +484,14 @@ v2(`t10_settling_run.sh` e0bf5393…, `t10_settling_preflight.sh` 7c8d339d…)�
 - `GPT/scripts/t10_energy_diag.sh`: statistics 행을 인덱스 대신 시간(`Header/Time`, 없으면 `k*2000`)으로 스냅샷에 대응하도록 수정. 11행 가짜 통계·6스냅샷 회귀 테스트에서 snapshot 3 → t=6000 대응 확인. SHA-256 `1eef0d6dec5fb47dd4140b335810752989c939d16de29b5590ad01705fbaa38c`.
 - 문서: T10_PLAN 13절(승인 기준·결과·restart 경로 정리), T10 티켓 체크·종료 판정, PROJECT_STATUS T10 완료 반영.
 - 마지막 두 스냅샷 R90 1%·KE 5% 기준은 제안으로만 남김. 재개 시험은 NOT TESTED.
+
+## E-045 — T3 impact YAML·EOS 실제 WSL 사전검증 통과 및 종료 (2026-12-02, Manus)
+T3 스크립트 수정본(SHA-256 a4fa8f02…, 커밋 f9161eb0…)을 WSL에서 실행했다. 로그 `/tmp/t3_impact_preflight_20261202_003709.log`.
+- 결과: PASS=34 FAIL=0 WARN=1 INFO=23 exit 0. WARN은 사용자가 보존 중인 추적 변경 6개(plot_snapshots.py 계열, DemoImpactRun2/, universe_simulator/) 때문이며 검증 실패가 아니다.
+- Git: HEAD 5a63f44eb581a1b43e40f382c96ffe441867c435, detached HEAD.
+- YAML: DemoImpactRun2/demo_impact_n50.yml, 33키. time_end=54000, basename=demo_impact_n50, time_first=0, delta_time=2000, subdir=snapshots → 스냅샷 28개 예상. Statistics delta_time=1000. Restarts enable=0.
+- HDF5: demo_impact_n50.hdf5 8,065,968 B, 118,466입자. 필수 단수 데이터셋 7종 존재(복수형 Density/Densities, SmoothingLengths, InternalEnergies는 추가 필드로 무시). MaterialID 400 x 82,979, 402 x 35,487.
+- EOS: forsterite 39,067,522 B sha256 81ca291e96262aea8f1006233a01764f96bac703d37533c65b27d7ed4013f1c7; Fe85Si15 41,487,447 B sha256 db28af227d7f9f8be58dac5f55581122966a8a05ee7caee035a2a02c91cf44a4. 둘 다 version_date=20220714, 격자 860x744/836x813, 토큰 수 2,560,967/2,720,324로 구조 충족. 두 YAML EOS 키 모두 파서 소스에서 인식.
+- 바이너리: /home/soulm/SWIFT/swift 1,712,160 B sha256 0b6c02127ae3bd52d7e129c6b0d3e290565fcff574ba08fae9d61d404869e19d, 실행 권한 있음. config.h: EOS_PLANETARY=1, PLANETARY_FIXED_ENTROPY 미정의. 바이너리에 ANEOS forsterite EoS 문자열 존재.
+- 출력: snapshots/ 존재·쓰기 가능, statistics.txt 미생성·부모 쓰기 가능, restart 출력 없음 예상.
+- 판정: T3 완료 기준 충족, Issue #3 Closed. T4는 별도 승인 전까지 실행 금지. 기존 snapshots 내용은 미확인이며 T4는 새 출력 디렉터리 사용 권장.

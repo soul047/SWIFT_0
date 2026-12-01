@@ -222,3 +222,9 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - IC KE=0과 첫 출력 KE 차이는 내부 속도 발생에 의한 것이며 균일 병진이 아니다. 첫 출력은 SWIFT 첫 출력 이벤트다.
 - `t10_energy_diag.sh` statistics 대응을 시간 기준으로 수정하고 11행 가짜 통계로 회귀 테스트 통과.
 - Issue #10 종료 코멘트·Close 완료(soul047/SWIFT_0#10, 코멘트 7315530806). 다음 티켓은 T3(충돌 YAML·EOS 경로 검증).
+
+## T3 완료 — 2026-12-02
+- 실제 WSL 사전검증: PASS=34, FAIL=0, WARN=1(보존 중인 기존 변경 6개), INFO=23, exit 0.
+- YAML 33키, time_end 54000, 스냅샷 28개 예상, Restarts 비활성. 입력 HDF5 118,466입자, MaterialID 400/402 = 82,979/35,487.
+- EOS 두 파일 SHA-256 `81ca291e…`/`db28af22…`, version_date 20220714, 토큰 구조 충족. 빌드 `EOS_PLANETARY=1`, `PLANETARY_FIXED_ENTROPY` 비활성.
+- 판정: T3 완료·Issue #3 Closed. T4 실제 충돌은 별도 승인 전까지 금지. T4 전 새 출력 디렉터리 사용 권장(기존 snapshots 내용 미확인).
