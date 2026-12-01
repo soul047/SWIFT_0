@@ -121,3 +121,21 @@
 - `/home/soulm/SWIFT-settling-build/swift`: 존재, 실행 권한 있음 (`-rwxr-xr-x`), 1.7 MB, 수정 시각 Nov 30 16:29
 
 판정: 두 바이너리 경로 및 실행 권한 확인 완료. 빌드 옵션과 planetary hydro/EOS/fixed-entropy 설정은 아직 미검증.
+
+
+## E-012 — SWIFT Planetary 및 fixed-entropy configure 설정 확인 (2026-12-01)
+
+사용자 제공 `config.log`, `config.status`, `config.h` 출력 확인.
+
+### 충돌용 `/home/soulm/SWIFT`
+- configure 옵션: `--with-hydro=planetary --with-equation-of-state=planetary --with-hdf5 --with-gsl --with-metis`
+- config.status의 ac_cs_config에도 같은 옵션 기록
+- config.h: `#define EOS_PLANETARY 1`
+- fixed-entropy 옵션은 없음
+
+### 정착용 `/home/soulm/SWIFT-settling-build`
+- configure 옵션: 위 옵션에 `--enable-planetary-fixed-entropy` 추가
+- config.status의 ac_cs_config에도 같은 옵션 기록
+- config.h: `#define EOS_PLANETARY 1`
+
+판정: 두 configure 설정은 목표 역할 구분(impact fixed-entropy 비활성, settling fixed-entropy 활성)과 일치한다. 실제 바이너리의 관련 전처리 매크로/코드 포함은 추가 확인 대상으로 남긴다.
