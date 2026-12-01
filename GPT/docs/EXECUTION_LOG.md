@@ -377,3 +377,13 @@ T9 선행 작업으로 작업지시서(추가 작업지시)에 따라 Manus 터�
 - 10 INFO: T10 입력 4종 미생성.
 - 추가 확인(샌드박스): WoMa는 패키지 `woma/data/`에 자체 ANEOS 테이블 14종을 번들하며 SWIFT EoSTables와 별개다. `set_up.py`는 CWD에 빈 `data/`를 만들 수 있다.
 - 판정: T9는 Open 유지. 다음은 IC 생성 준비 보고(승인 대기)이며 생성 자체는 T10 범위다.
+## E-032 — T9 IC 생성 사전검증·실행 스크립트 고정 배포 (2026-12-01, Manus)
+작업지시서 3절 10개 항목의 준비를 완료하고 스크립트 2종을 배포했다. 실제 생성은 실행하지 않았으며 사용자 승인 대기다.
+- 파일: `GPT/scripts/t9_ic_preflight.sh`(읽기 전용), `GPT/scripts/t9_ic_generate.sh`(실행)
+- 커밋: `c065e23ac5f67dbc51b1264b5a48b1e4ef6ceda8`
+- SHA-256: preflight `db576db16ab99dc53cf46f04f6cc53709ae030d8268639613f704eaf54bbcdb7`, generate `6b47b3fdd64da652c78026dfe3b1d55b72136cba737271f8ef153d7108a4b854`
+- 사전 검증 항목: venv Python, 6모듈 import, `woma/data` 테이블 14+6종과 ANEOS 해시 2종, WoMa API 시그니처, 스크립트 해시·N·CRLF, 출력 경로·덮어쓰기 방지, CPU·메모리·디스크, 시스템 python3 참고.
+- 생성 스크립트: RUN_ID 인자, `IC_run_<RUN_ID>` 신규 생성(존재 시 exit 3), 스레드 8, `generate.log`, 생성 실패 exit 5, 검증 실패 exit 1, 통과 0. 검증은 4파일 그룹·N·총질량 1%·MaterialID·Entropies·Flag_Entropy_ICs.
+- 모의 시험: 가짜 트리에서 성공 0, 거부 3, 생성 실패 5, 잘못된 RUN_ID 2를 확인. 사전 검증 스크립트는 FAIL 환경에서 exit 1로 정상 종료.
+- Flag_Entropy_ICs=0은 WoMa 고정 동작이며 SWIFT는 `src/engine.c:2372`에서 u→s 변환을 수행한다. FAIL이 아니라 INFO로 기록한다.
+- 다음: 사용자 승인 후 사전 검증 → 생성(T10 범위).
