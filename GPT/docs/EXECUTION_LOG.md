@@ -475,3 +475,12 @@ v2(`t10_settling_run.sh` e0bf5393…, `t10_settling_preflight.sh` 7c8d339d…)�
 - HDF5 E_int 2.19731e-05, E_grav -0.00019615 = statistics 최종행과 일치.
 비교: E_tot 드리프트 target 0.262%, impactor 0.880%. 둘 다 제안 1% 이내. KE는 둘 다 |E_tot|의 0.04% 이하.
 물리 판정: 두 천체 모두 정착 중 뚜렷한 불안정성 없음. impactor의 0.88%는 여유가 작아 1% 기준은 유지하되 재개·재실행 시 감시 항목으로 둔다.
+## E-044 — T10 승인 기준 적용 및 종료 처리 (2026-12-02, Manus)
+사용자가 2026-12-02 T10 대체 검증 기준을 승인했고, 이를 정본에 반영하고 Issue #10을 종료했다.
+- 공식 기준: 1) 기존 KE 상대 증가 10% 유지 2) IC KE=0이면 N/A 3) 이 경우 `|ΔE_tot|/|E_tot0| < 1%`를 대체 에너지 합격 기준 4) `KE/|E_tot|`은 보조 진단(독립 합격 기준 아님) 5) 나머지 기존 항목·Restart 파일 존재 조건 유지 6) 예외는 T10에만.
+- target: 101,131입자, E_tot -0.00017372 → -0.000174175(0.2619%), 최종 KE/|E_tot| 1.209e-05, 마지막 R90 -0.091%, 기본 7항목 PASS, restart/swift_000000.rst 33,135,839 B.
+- impactor: 17,196입자, E_tot -5.65708e-06 → -5.70686e-06(0.8800%), 최종 KE/|E_tot| 4.853e-05, 마지막 R90 -0.131%, 기본 7항목 PASS, restart/swift_000000.rst 6,276,639 B.
+- IC KE=0: WoMa가 모든 속도를 0으로 생성. snapshot 0000 KE는 target 2.57212e-09, impactor 5.74613e-10이며 statistics t=0과 일치. 질량중심 속도가 내부 상대속도 RMS보다 매우 작아 균일 병진이 아닌 내부 속도 발생으로 판정. 첫 출력은 IC 원본 시점이 아닌 SWIFT 첫 출력 이벤트다.
+- `GPT/scripts/t10_energy_diag.sh`: statistics 행을 인덱스 대신 시간(`Header/Time`, 없으면 `k*2000`)으로 스냅샷에 대응하도록 수정. 11행 가짜 통계·6스냅샷 회귀 테스트에서 snapshot 3 → t=6000 대응 확인. SHA-256 `1eef0d6dec5fb47dd4140b335810752989c939d16de29b5590ad01705fbaa38c`.
+- 문서: T10_PLAN 13절(승인 기준·결과·restart 경로 정리), T10 티켓 체크·종료 판정, PROJECT_STATUS T10 완료 반영.
+- 마지막 두 스냅샷 R90 1%·KE 5% 기준은 제안으로만 남김. 재개 시험은 NOT TESTED.

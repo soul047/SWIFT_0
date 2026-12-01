@@ -1,7 +1,7 @@
 # T10 settling 실행 계획 — 자체 생성 IC (RUN_ID 20261201a)
 
 - 작성: Manus, 2026-12-01
-- 상태: v2 검토 반영 완료(2026-12-01), 사용자 승인 대기
+- 상태: **완료(2026-12-02)** — 사용자 승인 기준 적용, 실제 계산·검증·종료 판정 완료
 - 입력: `/home/soulm/SWIFT-settling-build/examples/Planetary/IC_run_20261201a/`의 자체 생성 IC 4종
 - 빌드: 기존 fixed-entropy settling 바이너리 `/home/soulm/SWIFT-settling-build/swift` 유지, 재빌드 없음
 
@@ -14,7 +14,7 @@
 | YAML | 원본을 복사한 뒤 블록 범위 인식 Python 편집기로 `InitialConditions:file_name` 1회 교체, `Restarts` 블록만 enable/onexit/delta_hours 설정 |
 | EOS 경로 | 원본 `../EoSTables/...` 유지. 실행 디렉터리가 `examples/Planetary/` 바로 아래라 원본과 동일한 상대관계 |
 | 스레드 | `--threads=8` |
-| restart | `enable: 1`, `onexit: 1`, `delta_hours: 0.5` (Restarts 블록 내부에만, 파일 `restart_000000.rst` 형식) |
+| restart | `enable: 1`, `onexit: 1`, `delta_hours: 0.5` (Restarts 블록 내부에만, 실제 파일 `restart/swift_000000.rst`) |
 | 로그 | 각 디렉터리 `run.log` |
 | 덮어쓰기 | 디렉터리 존재 시 exit 3으로 거부. 기존 HDF5·로그·소스·바이너리 불변 |
 
@@ -63,7 +63,7 @@
 | 재개 실패 | 새 RUN_ID로 처음부터 재실행. 기존 디렉터리·로그는 보존 |
 | 디스크·OOM 중단 | 로그 마지막 20줄 확인 후 RUN_ID를 바꿔 재시도 |
 
-`--restart`는 인자 없는 플래그이며 YAML은 위치 인자로 준다(README 103행). restart 파일명은 `src/restart.c:69`의 `%s/%s_%06d.rst` 규칙을 따르므로 `<run dir>/restart_000000.rst`로 예상한다. 실제 재개 시험은 아직 하지 않았다(NOT TESTED).
+`--restart`는 인자 없는 플래그이며 YAML은 위치 인자로 준다(README 103행). restart 파일명은 `src/restart.c:69`의 `%s/%s_%06d.rst` 규칙을 따르므로 실제 경로는 `<run dir>/restart/swift_000000.rst`로 확인됐다(target 33,135,839 B, impactor 6,276,639 B). 실제 재개 시험은 하지 않았다(NOT TESTED).
 
 ## 6. 성공 기준
 
@@ -77,6 +77,7 @@
 |---|---|---|
 | 사전 검증(읽기 전용) | `GPT/scripts/t10_settling_preflight.sh` | `7c8d339dcb9f11b9f6784a7b189408b8f4a3be0ac22dcaefa2b17f79b41ed1f5` |
 | 실행·검증 | `GPT/scripts/t10_settling_run.sh` | `b194ccacbb54a77a3141725f49ed8b711332150c5719ea3b464d1078fa64d673` |
+| 에너지 진단(시간 기준 대응) | `GPT/scripts/t10_energy_diag.sh` | `1eef0d6dec5fb47dd4140b335810752989c939d16de29b5590ad01705fbaa38c` |
 | 기존 결과 검증(읽기 전용) | `GPT/scripts/t10_settling_verify.sh` | `001e0922ac783ce9cc3728484effdbd75487c05c0bb8b10696c3fdab45279866` |
 
 배포는 커밋 SHA에 고정된 URL과 SHA-256 검증을 사용한다(EXECUTION_LOG E-035).
@@ -162,3 +163,31 @@
 
 - 두 천체 모두 제안 기준을 통과한다. 다만 impactor E_tot 0.880%는 1% 여유가 0.12%p뿐이므로 재개·재실행 시 감시한다.
 - 기준 적용은 사용자 승인 후 v4에서 한다.
+
+## 13. T10 종료 판정 — 승인 기준 적용 (2026-12-02)
+
+사용자가 승인한 판정 기준과 실제 결과다. 이 예외는 T10에만 적용한다.
+
+| # | 기준 | 판정 |
+|---|---|---|
+| 1 | 기존 KE 상대 증가 10% 기준 유지 | 유지(삭제·완화 없음) |
+| 2 | IC KE=0이면 상대 증가율 N/A | 적용 — 두 천체 모두 N/A |
+| 3 | 이 경우 `\|ΔE_tot\|/\|E_tot0\| < 1%`가 대체 에너지 합격 기준 | target 0.2619% PASS, impactor 0.8800% PASS |
+| 4 | `KE/\|E_tot\|`은 보조 진단, 독립 합격 기준 아님 | 기록만 함 |
+| 5 | 나머지 기존 항목·Restart 파일 존재 조건 유지 | 7개 기본 검증 모두 PASS, restart 존재 |
+| 6 | 예외는 T10에만 | 명시 |
+
+| 항목 | 원시지구(target) | 테이아(impactor) |
+|---|---:|---:|
+| 입자 수 | 101,131 | 17,196 |
+| SWIFT exit | 0 | 0 |
+| 스냅샷 | 6 | 6 |
+| E_tot 변화율 | 0.2619% | 0.8800% |
+| 최종 KE/\|E_tot\| | 1.209e-05 | 4.853e-05 |
+| 마지막 R90 변화 | -0.091% | -0.131% |
+| Restart | `restart/swift_000000.rst` 33,135,839 B | `restart/swift_000000.rst` 6,276,639 B |
+| 기본 검증 7항목 | PASS | PASS |
+
+첫 출력의 KE: WoMa IC는 모든 속도가 0(KE=0)이지만 snapshot 0000의 KE는 target 2.57212e-09, impactor 5.74613e-10이며 statistics t=0과 정확히 일치한다. 질량중심 속도는 내부 상대속도 RMS보다 매우 작으므로 균일 병진이 아닌 내부 속도 발생으로 판정한다. 첫 출력은 IC 원본 시점이 아니라 SWIFT의 첫 출력 이벤트다.
+
+마지막 두 스냅샷의 R90 1%·KE 5% 기준은 승인되지 않았으므로 **제안 사항으로만** 남긴다. `t10_energy_diag.sh`는 statistics 행을 인덱스가 아니라 시간(`Header/Time`, 없으면 `k*2000`)으로 스냅샷에 대응하도록 수정했고, 11행 가짜 통계로 회귀 테스트했다.

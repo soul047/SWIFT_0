@@ -116,24 +116,35 @@ for body in ("target", "impactor"):
         if data.ndim == 1:
             data = data[None, :]
         stats = data
-    print("\n  -- %s" % body)
-    print("  %-6s %-12s %-12s %-12s %-12s %-12s %-12s %-10s" %
-          ("snap", "KE_abs", "KE_rel", "E_int", "E_grav", "E_tot_hdf5", "E_tot_stat", "KE/|Etot|"))
+    def snap_time(sp, k):
+        try:
+            with h5py.File(sp, "r") as f:
+                if "Header" in f and "Time" in f["Header"].attrs:
+                    return float(f["Header"].attrs["Time"])
+        except Exception:
+            pass
+        return float(k * 2000)  # fallback: YAML Snapshots:delta_time
+
+    print("\n  -- %s (stats 행은 시간 기준 대응)" % body)
+    print("  %-6s %-10s %-10s %-12s %-12s %-12s %-12s %-12s %-10s" %
+          ("snap", "t_snap", "t_stat", "KE_abs", "KE_rel", "E_int", "E_grav", "E_tot_hdf5", "KE/|Etot|"))
     e0 = None
     for k, sp in enumerate(snaps):
         v = vstats(sp)
         etot = v["ke_rel"] + (v["E_int"] or 0.0) + (v["E_grav"] or 0.0)
         if e0 is None:
             e0 = etot
+        ts = snap_time(sp, k)
         est = float("nan")
-        if stats is not None:
-            row = stats[k] if k < len(stats) else None
-            if row is not None and row.shape[0] >= 17:
-                est = row[13] + row[14] + row[15]
+        tmatch = float("nan")
+        if stats is not None and stats.shape[1] >= 17:
+            j = int(np.argmin(np.abs(stats[:, 1] - ts)))
+            tmatch = float(stats[j, 1])
+            est = stats[j, 13] + stats[j, 14] + stats[j, 15]
         ratio = v["ke_rel"] / abs(etot) if etot else float("nan")
-        print("  %-6d %-12.6g %-12.6g %-12.6g %-12.6g %-12.6g %-12.6g %-10.3g" %
-              (k, v["ke_abs"], v["ke_rel"], v["E_int"] or 0.0, v["E_grav"] or 0.0,
-               etot, est, ratio))
+        print("  %-6d %-10.4g %-10.4g %-12.6g %-12.6g %-12.6g %-12.6g %-12.6g %-10.3g" %
+              (k, ts, tmatch, v["ke_abs"], v["ke_rel"], v["E_int"] or 0.0,
+               v["E_grav"] or 0.0, etot, ratio))
     if e0:
         print("  E_tot_hdf5 상대 변화(최종-초기): %+.4f%%" % (100 * (etot - e0) / abs(e0)))
 
