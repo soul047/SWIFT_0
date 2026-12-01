@@ -82,3 +82,18 @@ Error while opening file 'demo_impact_n50.hdf5'.
 ## 우선순위
 
 T1 Python/venv 및 SWIFT 빌드 기준선 → T9 WoMa/SEAGen 프로파일 → T10 개별 settling의 증거 확인 → T2 충돌 초기조건 물리 검증 → T3 YAML/EOS 검증 → T4 실제 충돌 → T5/T6 뷰어 → T7 MP4. T8 재현성 관리는 전 단계에 적용한다.
+
+
+## T1 Viewer 진단 추가 결과 — 2026-12-01
+
+- 기존 .venv에서 h5py 3.16.0, NumPy 2.5.5, Flask 3.1.3 import 성공
+- universe_simulator/app.py import 성공
+- Viewer 기본 DATA_DIR은 기존 DemoImpact/snapshots이며 패턴 일치 스냅샷 14개
+- DemoImpact 입력과 Run2 입력에서 Coordinates (118466, 3) 확인
+- DemoImpact snapshot 0000/0001에서 Coordinates 확인
+- Flask test client: /, /health, /api/snapshots, /api/snapshot/0 모두 HTTP 200
+- /api/snapshot/0은 118,466 particles, position 355,398 values 반환
+- DemoImpactRun2/snapshots는 현재 패턴 일치 파일 0개
+- Flask test client 성공은 실제 서버 프로세스 또는 TCP port 8765 LISTEN 성공을 뜻하지 않는다. 실제 서버 기동 및 포트 검사는 미완료.
+
+자세한 경로 규칙: PATH_POLICY.md.
