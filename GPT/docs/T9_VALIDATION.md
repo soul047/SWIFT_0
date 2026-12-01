@@ -84,6 +84,14 @@ make_impact_init_cond.py
 
 **스레드 수.** run.sh는 `--threads=28`을 쓰지만 사용자 목표는 8스레드다. 계산 결과에는 영향이 없고 성능에만 영향이 있다.
 
+**settling 로그의 EOS 열기 실패 (2026-12-01 WSL 확인).** 사용자가 WSL에서 `t9_wsl_evidence.sh`를 실행해 [9]절을 전달했다. `output_n50_t.txt`와 `output_n50_i.txt`의 마지막 줄이 모두 다음과 같다.
+
+```text
+[00000.0] ./src/./equation_of_state/planetary/sesame.h:load_table_SESAME():179: Failed to open the SESAME EoS file '../EoSTables/ANEOS_forsterite_S19.txt'
+```
+
+시각 [00000.0]은 SWIFT 시작 단계이므로 이 실행은 계산을 시작하지 못하고 종료됐다. 원인은 E-013~E-016에서 확인된 settling 트리의 EOS 테이블 누락과 일치한다. 이후 E-017에서 impact 트리 원본을 복사하고 E-018에서 상대경로 읽기 성공을 확인했지만, 그 뒤 settling을 다시 실행했는지는 아직 모른다. `run.sh`는 `tee`로 로그를 덮어쓰므로 두 파일의 현재 내용은 마지막 실행 결과다. 따라서 마지막 실행이 실패했다면 settling 산출물이 없다는 뜻이고, T10의 전제가 바뀐다. 스냅샷 0005 파일의 존재 여부와 수정시각으로 판정해야 한다. 이 판정 전까지 E-001/E-002의 "완료 보고"는 로그로 확인되지 않은 상태로 둔다.
+
 ## 6. WSL에서 확인할 항목
 
 `GPT/scripts/t9_wsl_evidence.sh`가 다음을 수집한다.
