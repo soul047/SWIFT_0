@@ -152,4 +152,4 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 충돌각 45.05°, 상대속도/탈출속도 1.0008, 접촉까지 3601.5 s (목표 3600 s).
 - MaterialID 400(forsterite)/402(Fe85Si15), 층 질량비 70/30. 전 입자 ANEOS 압력 대조 최대오차 0.33%.
 - Entropies 데이터셋 없음(Flag_Entropy_ICs=0). 충돌 빌드는 fixed entropy가 꺼져 있어 문제 없음. T10 settling 입력으로는 사용 불가.
-- 미확인: 사용자 WSL 사본의 SHA-256 일치 여부, T10 settling 산출물과의 provenance 연결.
+- SHA-256: 사용자 WSL 사본 일치 확인(2026-12-01). 미확인: T10 settling 산출물과의 provenance 연결.
