@@ -48,7 +48,7 @@
 
 실행:
 ```bash
-/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python /home/soulm/SWIFT/GPT/GPT/scripts/verify_python_stack.py
+/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python /home/soulm/SWIFT/GPT/scripts/verify_python_stack.py
 ```
 
 시스템 Python(/usr/bin/python3)의 패키지 상태와 이 .venv의 패키지 상태를 혼동하지 않는다.
