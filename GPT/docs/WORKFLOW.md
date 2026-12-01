@@ -90,3 +90,8 @@ bash GPT/scripts/diagnose_python_envs.sh
 ```
 
 시스템 Python이 아닌 검색된 각 venv 인터프리터를 직접 호출하므로, .venv 상태를 별도로 확인할 수 있다.
+
+
+## 경로 기준 문서
+
+실행 전 파일 경로·CWD·YAML 상대경로·EOS·HDF5·snapshot 출력 경로를 확인하는 규칙은 [PATH_POLICY.md](PATH_POLICY.md)를 단일 기준으로 사용한다. 기존 경로를 임의로 바꾸거나 서로 다른 run의 데이터를 섞지 않는다.
