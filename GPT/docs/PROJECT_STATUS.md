@@ -66,8 +66,8 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | YAML/EOS/MaterialID 검증 | 미완료 | 전체 YAML 및 데이터셋 검사 필요 |
 | 실제 충돌 계산 | 미검증 | 입력 파일 복사 후 재실행 로그 없음 |
 | 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
-| Flask 서버 | 미해결 | 과거 포트 8765 미수신 |
-| 3D 재생 | 대기 | 서버 및 스냅샷 검증 필요 |
+| Flask 서버 | 로컬 기동 및 HTTP 검사 성공 | PID 54501, 127.0.0.1:8765 LISTEN, 네 라우트 HTTP 200 |
+| 3D 뷰어 화면 | 브라우저 로드 확인, 동작 검증 대기 | 1/14, 118,466 particles 표시. 시간 재생 및 프레임 간 변화는 미검증 |
 | MP4 | 대기 | 3D 재생 검증 후 |
 
 ## 주요 실행 경로
@@ -97,3 +97,15 @@ T1 Python/venv 및 SWIFT 빌드 기준선 → T9 WoMa/SEAGen 프로파일 → T1
 - Flask test client 성공은 실제 서버 프로세스 또는 TCP port 8765 LISTEN 성공을 뜻하지 않는다. 실제 서버 기동 및 포트 검사는 미완료.
 
 자세한 경로 규칙: PATH_POLICY.md.
+
+
+## Flask 서버 실제 실행 결과 — 2026-12-01
+
+- PID 54501이 127.0.0.1:8765에서 LISTEN 확인
+- /, /health, /api/snapshots, /api/snapshot/0 실제 HTTP 요청 모두 200
+- 기존 DemoImpact snapshots 14개, 첫 snapshot은 118,466 particles 및 355,398 position values
+- 브라우저에서 로컬 Viewer 페이지와 SWIFT 데이터 연결 상태 표시 확인
+- 시간 재생, 프레임 변경, 카메라/마우스 조작의 동작 및 실제 렌더링 성능은 아직 미검증
+- 외부 네트워크 공개는 미수행. 현재 로컬 전용 127.0.0.1 바인딩을 유지한다.
+
+실행 경로 정책: PATH_POLICY.md. 상세 실행 기록: EXECUTION_LOG.md E-021.
