@@ -112,3 +112,12 @@
 - 최종 출력: `All requested imports succeeded.`
 - 판정: 기존 프로젝트 .venv에서 8개 모듈의 실제 import 성공
 - 범위 제한: WoMa/SEAGen 초기조건 생성 기능, SWIFT 바이너리 빌드 옵션, EOS 테이블의 실제 연동은 아직 검증하지 않음
+
+
+## E-011 — SWIFT 실행 파일 존재·실행 권한 확인 (2026-12-01)
+
+사용자가 Ubuntu Bash에서 확인:
+- `/home/soulm/SWIFT/swift`: 존재, 실행 권한 있음 (`-rwxr-xr-x`), 1.7 MB, 수정 시각 Nov 29 20:09
+- `/home/soulm/SWIFT-settling-build/swift`: 존재, 실행 권한 있음 (`-rwxr-xr-x`), 1.7 MB, 수정 시각 Nov 30 16:29
+
+판정: 두 바이너리 경로 및 실행 권한 확인 완료. 빌드 옵션과 planetary hydro/EOS/fixed-entropy 설정은 아직 미검증.
