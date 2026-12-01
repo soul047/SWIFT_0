@@ -137,3 +137,10 @@ T1 Python/venv 및 SWIFT 빌드 기준선 → T9 WoMa/SEAGen 프로파일 → T1
 Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. stamp-h1이 config.h보다 약 2.2ms 최신; 헤더 존재 확인 규칙이 실제 파일을 갱신하지 않음. src 최신 검사와 config.h를 오래된 것으로 간주한 개별 진단 쿼리는 0. 일반 make -q 1은 실제 컴파일 실패 증거가 아님. 기존 파일 변경 0개 보고. T1 최신 상태 기준 부분 충족, open 유지. 생성 헤더 규칙 변경이나 재빌드는 별도 승인 후 판단.
 
 바이너리 SHA256 접두부: Impact swift 0b6c02127ae3, swift_mpi c69873fb3d11; Settling swift d1b6e353e361, swift_mpi d3c3dbd557b1. 모두 755. 영구 보관 및 SHA256 검증 보고: /home/soulm/SWIFT-build-backups/T1-impact-codex.OS54oAjU 및 /home/soulm/SWIFT-build-backups/T1-settling-codex.doB0iwve. 원본 로컬 로그는 ChatGPT가 직접 열지 못했으며 사용자 전달 보고서에 근거한다.
+
+
+## E-025 — Automake 생성 헤더 의존성 감사 (2026-12-01)
+
+사용자 전달 Codex 보고서 기준: Automake 1.18.1 기본 AC_CONFIG_HEADERS([config.h]) 생성 규칙에서 config.h: stamp-h1 의존성이 발생한다. config.status는 동일 내용 헤더를 보존하고 stamp를 기록한다. Settling stamp가 약 2.2ms 최신이어서 일반 make -q=1이지만 실제 make -j1 V=1은 두 차례 모두 0, 컴파일·링크 각각 0건. Impact와 Settling 규칙 동일. 임시 환경의 order-only 의존성 실험은 실제 헤더 변경 시 동일 실행에서 오브젝트 갱신 누락을 보여 적용하지 않았다. 생성 파일 및 소스 수정 없음. 양쪽 Git 상태, 설정, 바이너리 체크섬 전후 일치. Settling swift/swift_mpi --help=0, SWIFT 2026.04 및 fixed-entropy 옵션 재확인. 감사 증거: /home/soulm/SWIFT-build-backups/T1-settling-header-audit.Iu6x6WjF (SHA256 검증 보고). 원본 로컬 로그는 ChatGPT 직접 확인 불가.
+
+권장 완료 기준 보완: 일반 make -q=0 또는 원인이 확인된 헤더 존재 확인 규칙에 한하여 실제 반복 make=0, 컴파일·링크 0건, 설정 및 바이너리 체크섬 일치, 실행 정보 검증을 함께 만족하면 증분 빌드 검증 통과로 인정. make -q=1 일반화 금지. 기존 엄격 기준 변경은 사용자 승인 대기; T1 open 유지. 실제 물리 계산은 T10/T4에서 별도 검증.
