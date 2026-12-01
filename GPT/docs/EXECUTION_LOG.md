@@ -160,3 +160,14 @@
 판정: settling YAML의 상대경로가 일반적인 `DemoImpactInitCond` 실행 위치를 기준으로 해석될 경우 대상 파일이 없다. 실제 이전 실행 working directory 및 로그를 확인하기 전에는 과거 settling이 실패했다고 단정하지 않는다. 파일 복사나 링크 변경은 하지 않았다.
 
 별도 관찰: `DemoImpact/demo_impact_n50.yml`의 forsterite 설정 키가 다른 YAML 및 `used_parameters.yml`의 키와 다르게 보인다. T3에서 키 이름과 실제 파서 인식 여부를 확인한다.
+
+
+## E-014 보완 — Settling YAML의 EOS 상대경로 실제 접근 실패 (2026-12-01)
+
+사용자가 정착 계산 디렉터리 `/home/soulm/SWIFT-settling-build/examples/Planetary/DemoImpactInitCond`에서 아래 두 파일을 검사했다.
+- `../EoSTables/ANEOS_forsterite_S19.txt`: `READABLE: NO`
+- `../EoSTables/ANEOS_Fe85Si15_S20.txt`: `READABLE: NO`
+
+해석된 경로는 `/home/soulm/SWIFT-settling-build/examples/Planetary/EoSTables/` 아래다. 현재 이 위치에서 정착용 YAML의 두 EOS 참조를 읽을 수 없다.
+
+아직 원인을 확정하지 않았다. 빈 디렉터리인지, broken symlink인지, Git 추적 파일 누락인지, 과거 실행 당시 다른 working directory/테이블 위치를 사용했는지 추가 조사한다. 파일 복사나 링크 변경은 수행하지 않았다. 과거 settling 완료 보고는 유지하며 현재 상태만으로 과거 실행 결과를 부정하지 않는다.
