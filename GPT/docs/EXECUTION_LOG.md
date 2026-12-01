@@ -404,3 +404,10 @@ T9 선행 작업으로 작업지시서(추가 작업지시)에 따라 Manus 터�
 - 공식 배포본 118,466 대비 −139(−0.117%). SEAGen collar 반올림에 따른 차이이며 물리적 동일성은 주장하지 않는다.
 - 두 천체 모두 MaterialID 400/402와 Entropies가 있다. HDF5 4종 생성, SHA-256 확보(값은 T10 사전 검증에서 재계산).
 - T9 완료 기준 7항목 충족. 판정: 완료. GitHub Issue #9 종료(gh issue close 성공, 20:59 KST).
+## E-035 — T10 settling 준비·뷰어 IC 확장 배포 (2026-12-01, Manus)
+원격 master에 T11 커밋(481b12338)이 먼저 올라와 푸시가 거부됐다. 충돌이 없어 리베이스로 통합했고, 기록 커밋은 0144dad29다.
+- T10 계획 문서: `GPT/docs/T10_PLAN.md`. 입력은 IC_run_20261201a, 실행 디렉터리는 `settling_run_<IC_RUN>_<body>` 2개, YAML 사본에서 IC 경로만 상대경로로 교체, threads 8, restarts enable=1·onexit=1·delta_hours=0.5, 검증 지표 8종(입자 수·질량·R90·압력 중앙값·운동에너지·축비·NaN·Entropies).
+- 스크립트: `t10_settling_preflight.sh`(a85877f1…, 읽기 전용), `t10_settling_run.sh`(d7a9d8c9…). bash -n 통과, 검증 블록은 가짜 HDF5로 PASS/FAIL 경로를 시험했다.
+- 뷰어 확장: `viewer_ic_extension.sh`(9d33c8a7…). 기존 app.py의 `__main__` 가드 앞에 /ic 페이지와 /api/ic/list, /api/ic/particles/<body>를 삽입한다. 원본 HDF5는 읽기 전용. 백업·자동 복구·py_compile·import 검증 포함. 가짜 app.py로 삽입과 복구를 시험했고, 실제 앱에서는 Flask import 성공 여부를 스크립트가 확인한다.
+- 예상 시간: 천체당 1~4시간(8스레드, 미검증). 재개는 `--restart`(NOT TESTED).
+- 다음: T10 사전 검증(읽기 전용)과 뷰어 패치(독립) 실행. T10 실제 계산은 별도 승인 후.
