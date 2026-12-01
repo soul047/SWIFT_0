@@ -203,3 +203,14 @@ Settling tree `/home/soulm/SWIFT-settling-build/examples/Planetary/EoSTables`에
 - `ANEOS_Fe85Si15_S20.txt`: 양쪽 SHA256 `db28af227d7f9f8be58dac5f55581122966a8a05ee7caee035a2a02c91cf44a4`; `IDENTICAL`.
 
 최종 출력 `EOS COPY AND VERIFICATION COMPLETE`. 따라서 두 settling EOS 파일은 impact 원본과 바이트 단위로 동일하다. YAML 기준 상대경로에서 실제 읽기 테스트는 다음 단계다.
+
+
+## E-018 — Settling YAML 상대경로 EOS 읽기 검사 통과 (2026-12-01)
+
+사용자가 `/home/soulm/SWIFT-settling-build/examples/Planetary/DemoImpactInitCond`에서 YAML이 지정한 상대경로를 검사했다.
+
+- `../EoSTables/ANEOS_forsterite_S19.txt`: `READABLE: YES`, 실제 경로 확인, 약 38 MB
+- `../EoSTables/ANEOS_Fe85Si15_S20.txt`: `READABLE: YES`, 실제 경로 확인, 약 40 MB
+- 최종 결과: `EOS YAML PATH VERIFICATION PASSED`
+
+E-017의 source/destination SHA256 일치 결과와 결합해 두 EOS 파일의 복사 무결성과 정착 YAML 상대경로 접근성이 모두 확인됐다.
