@@ -182,3 +182,14 @@ Impact tree `/home/soulm/SWIFT/examples/Planetary/EoSTables`에는 총 약 154 M
 Settling tree `/home/soulm/SWIFT-settling-build/examples/Planetary/EoSTables`에는 약 12 KB의 디렉터리 엔트리와 실행 권한이 있는 `get_eos_tables.sh`만 존재한다. EOS 테이블 파일과 심볼릭 링크는 없다.
 
 다음 단계: 두 `get_eos_tables.sh`의 내용을 읽고 원본 URL, 다운로드 파일명/경로, 체크섬 검증 여부를 검토한다. 스크립트는 아직 실행하지 않았다.
+
+
+## E-016 — EOS 다운로드 스크립트 비교 (2026-12-01)
+
+사용자가 두 `get_eos_tables.sh` 파일을 비교했다.
+- Impact SHA256: `aa84863e12a682da477570665ccf1aea8ec092ae37b9aa021ec8766499f7a362`
+- Settling SHA256: `aa84863e12a682da477570665ccf1aea8ec092ae37b9aa021ec8766499f7a362`
+- 본문 동일. 공식 `virgodb.cosma.dur.ac.uk/swift-webstorage/EoS/`의 14개 테이블을 wget으로 현재 working directory에 저장.
+- 체크섬 검증 또는 `set -e` 기반 실패 중단은 스크립트에 없음.
+
+실행은 보류했다. 이미 impact EOS 폴더에 필요한 ANEOS 테이블 두 개가 있으므로, settling EOS 폴더에 두 파일만 비덮어쓰기 복사한 뒤 source/destination SHA256 비교로 byte-identical 여부를 검증한다.
