@@ -419,3 +419,8 @@ T9 선행 작업으로 작업지시서(추가 작업지시)에 따라 Manus 터�
 - 새 스크립트 SHA-256: 90276827e7322ac2aa62ec036550314d8237f8b7c1297423cac11f2a6787e7f2
 - T11 연계: ENVIRONMENT.md, PATH_POLICY.md, WORKFLOW.md에 T11 원칙(PC별 환경 분리, 경로 명시, 기존 환경 보존, 중복 티켓 금지)을 추가했다. Issue #11은 GPT가 생성했고 별도 티켓은 만들지 않는다.
 - 다음: 수정본 재실행으로 FAIL 0 확인.
+## E-037 — T10 사전 검증 최종 통과, 뷰어 패치 적용 (2026-12-01, Manus)
+- 사용자가 수정본 `t10_settling_preflight.sh`(90276827…)를 재실행: PASS=13 FAIL=0 INFO=5, exit 0. 로그 `/tmp/t10_settling_preflight_20261201_210633.log`. T10 실행 준비 완료(승인 대기).
+- 뷰어 패치 `viewer_ic_extension.sh`(9d33c8a7…)를 WSL에서 실행: 백업 `app.py.bak_ICVIEWER_20261201_210644`, 삽입 완료, IMPORT OK routes=8.
+- 경고 1건: `__main__ 가드를 찾지 못해 파일 끝에 추가했다`. app.py의 실행 방식(가드 유무, `python app.py`인지 flask CLI인지)을 확인해야 한다. 가드가 단일 인용부호로 되어 있으면 `python app.py` 실행 시 추가 블록이 `app.run()` 뒤에 놓여 라우트가 등록되지 않는다. flask CLI(`python -m flask --app app run`)로 시작하면 import 시점에 등록되어 문제없다.
+- 다음: 서버 재시작 후 `/ic` 200과 `/api/ic/list` 응답 확인. 실패 시 블록 위치를 가드 앞으로 재배치.
