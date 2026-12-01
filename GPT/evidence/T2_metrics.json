@@ -1,0 +1,71 @@
+{
+  "N_total": 118466,
+  "N_target": 101340,
+  "N_impactor": 17126,
+  "M_target_Mearth": 0.8855159148559671,
+  "M_impactor_Mearth": 0.13278274185333822,
+  "M_total_Mearth": 1.0182986567093055,
+  "R90_target_RE": 0.9342040868230972,
+  "R90_impactor_RE": 0.5378714507092942,
+  "separation_RE": 4.684759050160306,
+  "v_rel_kms": 5.219605681499404,
+  "v_esc_at_d_kms": 5.215337960671614,
+  "h_ang": 63689745642.61757,
+  "b_contact_km": 7060.562591257631,
+  "b_over_Rcontact": 0.7076849252126475,
+  "q_perihelion_km": 4996.653709353373,
+  "impact_angle_deg": 45.04686529702803,
+  "v_contact_kms": 9.020491613724667,
+  "spin_target": 9135983.469807357,
+  "spin_impactor": 60344.650425700536,
+  "vdisp_target": 5.1504152760511085e-11,
+  "vdisp_impactor": 7.416182030973461e-11,
+  "com_total_m": [
+    146.66213886960375,
+    33.002855059785446,
+    8.955629663247267
+  ],
+  "momentum_total": [
+    -1.3360029037001924e+23,
+    5.087510072013145e+22,
+    0.0
+  ],
+  "frac_material": {
+    "target": {
+      "400": 0.7005272969979549,
+      "402": 0.29947270300204504
+    },
+    "impactor": {
+      "400": 0.7000357740613647,
+      "402": 0.2999642259386353
+    }
+  },
+  "rho_max_gcc": 12.275137938559055,
+  "rho_min_gcc": 3.079785732552409,
+  "P_max_GPa": 316.58251486987865,
+  "P_min_GPa": 0.8034162224390684,
+  "u_max_MJkg": 9.688022146292496,
+  "u_min_MJkg": 1.143784402302117,
+  "flag_entropy": 0,
+  "has_entropies": false,
+  "file": {
+    "name": "demo_impact_n50.hdf5",
+    "bytes": 8065968,
+    "sha256": "02bf3451c0979661f7562083aa7970d79eefa472ce74775e4c6d47ca9e2a0f39"
+  },
+  "eos_check": {
+    "400": {
+      "n": 82979,
+      "median_rel": 5.679e-05,
+      "p99": 0.001806,
+      "max": 0.003293
+    },
+    "402": {
+      "n": 35487,
+      "median_rel": 8.921e-06,
+      "p99": 0.000165,
+      "max": 0.0004067
+    }
+  },
+  "split_method": "max jump in x between consecutive particles (index 101339)"
+}

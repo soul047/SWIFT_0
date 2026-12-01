@@ -62,8 +62,8 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | 테이아 정착 | 완료로 보고됨, 파일/로그 검증 필요 | 사용자 완료 보고 |
 | 결합 충돌 초기조건 찾기·복사 | 완료 | 파일 원본 발견 및 DemoImpactRun2 복사 |
 | HDF5 형식 열기 | 성공 | h5py가 그룹과 Header 읽음 |
-| 천체별 질량·속도·충돌각 검증 | 미완료 | 118,466 입자라는 수만 확인 |
-| YAML/EOS/MaterialID 검증 | 미완료 | 전체 YAML 및 데이터셋 검사 필요 |
+| 천체별 질량·속도·충돌각 검증 | 통과 (T2) | 0.8855/0.1328 M⊕, 45.05°, 접촉까지 3601.5 s — GPT/docs/T2_VALIDATION.md |
+| YAML/EOS/MaterialID 검증 | MaterialID·EOS 통과, YAML 경로는 T3 | ID 400/402, 전 입자 압력오차 ≤0.33%; YAML/EOS 경로 검증은 T3 |
 | 실제 충돌 계산 | 미검증 | 입력 파일 복사 후 재실행 로그 없음 |
 | 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
 | Flask 서버 | 로컬 기동 및 HTTP 검사 성공 | PID 54501, 127.0.0.1:8765 LISTEN, 네 라우트 HTTP 200 |
@@ -144,3 +144,12 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 사용자 전달 Codex 보고서 기준: Automake 1.18.1 기본 AC_CONFIG_HEADERS([config.h]) 생성 규칙에서 config.h: stamp-h1 의존성이 발생한다. config.status는 동일 내용 헤더를 보존하고 stamp를 기록한다. Settling stamp가 약 2.2ms 최신이어서 일반 make -q=1이지만 실제 make -j1 V=1은 두 차례 모두 0, 컴파일·링크 각각 0건. Impact와 Settling 규칙 동일. 임시 환경의 order-only 의존성 실험은 실제 헤더 변경 시 동일 실행에서 오브젝트 갱신 누락을 보여 적용하지 않았다. 생성 파일 및 소스 수정 없음. 양쪽 Git 상태, 설정, 바이너리 체크섬 전후 일치. Settling swift/swift_mpi --help=0, SWIFT 2026.04 및 fixed-entropy 옵션 재확인. 감사 증거: /home/soulm/SWIFT-build-backups/T1-settling-header-audit.Iu6x6WjF (SHA256 검증 보고). 원본 로컬 로그는 ChatGPT 직접 확인 불가.
 
 권장 완료 기준 보완: 일반 make -q=0 또는 원인이 확인된 헤더 존재 확인 규칙에 한하여 실제 반복 make=0, 컴파일·링크 0건, 설정 및 바이너리 체크섬 일치, 실행 정보 검증을 함께 만족하면 증분 빌드 검증 통과로 인정. make -q=1 일반화 금지. 기존 엄격 기준 변경은 사용자 승인 대기; T1 open 유지. 실제 물리 계산은 T10/T4에서 별도 검증.
+
+## T2 충돌 초기조건 물리 검증 결과 — 2026-12-01
+
+- 판정: 통과. 상세 수치와 계산식은 [T2_VALIDATION.md](T2_VALIDATION.md).
+- 표적 0.8855 M⊕, 충돌체 0.1328 M⊕ (목표 0.887/0.133 대비 −0.17%).
+- 충돌각 45.05°, 상대속도/탈출속도 1.0008, 접촉까지 3601.5 s (목표 3600 s).
+- MaterialID 400(forsterite)/402(Fe85Si15), 층 질량비 70/30. 전 입자 ANEOS 압력 대조 최대오차 0.33%.
+- Entropies 데이터셋 없음(Flag_Entropy_ICs=0). 충돌 빌드는 fixed entropy가 꺼져 있어 문제 없음. T10 settling 입력으로는 사용 불가.
+- 미확인: 사용자 WSL 사본의 SHA-256 일치 여부, T10 settling 산출물과의 provenance 연결.
