@@ -213,9 +213,16 @@ if "MaterialIDs" in grp:
     except Exception as e:
         emit("FAIL","materials","MaterialID 읽기 실패: %s"%e)
 # EOS tables
+sesp=os.path.join(tree,"src/equation_of_state/planetary/sesame.h")
+sesraw=open(sesp,encoding="utf-8",errors="replace").read() if os.path.isfile(sesp) else ""
+def exp_ver(name):
+    if not sesraw: return None
+    m=re.search(r'set_'+re.escape(name)+r'\s*\([^)]*\)\s*\{[^}]*?version_date\s*=\s*(\d+)',sesraw,re.S)
+    return int(m.group(1)) if m else None
 for sec,k,v in [l.rstrip("\n").split("\t",2) for l in open(dump)]:
     if k.endswith("_table_file") and v:
         path=rel(v)
+        base=os.path.basename(path)
         if not (os.path.isfile(path) and os.access(path,os.R_OK)):
             emit("FAIL","eos","EOS 없음/읽기 불가: %s"%path); continue
         size=os.path.getsize(path)
@@ -226,18 +233,51 @@ for sec,k,v in [l.rstrip("\n").split("\t",2) for l in open(dump)]:
         emit("INFO","eos","%s: %d B sha256=%s"%(path,size,h.hexdigest()))
         try:
             lines=open(path,encoding="utf-8",errors="replace").read().splitlines()
-            if len(lines)<13:
-                emit("FAIL","eos","%s: 줄 수 %d < 13 (SESAME 헤더 부족)"%(path,len(lines))); continue
-            nums=lines[12].split()
-            if len(nums)<3 or not all(re.fullmatch(r"-?\d+",x) for x in nums[:3]):
-                emit("FAIL","eos","%s: 13행이 version_date num_rho num_T 형식 아님: %r"%(path,lines[12][:80])); continue
-            ver,nr,nt=int(nums[0]),int(nums[1]),int(nums[2])
-            expect=13+nr+nt+4*nr*nt
-            emit("INFO","eos","%s: version_date=%d num_rho=%d num_T=%d 기대줄수=%d 실제=%d"%(os.path.basename(path),ver,nr,nt,expect,len(lines)))
-            if len(lines)>=expect: emit("PASS","eos","%s: SESAME 테이블 구조 충족"%os.path.basename(path))
-            else: emit("FAIL","eos","%s: 줄 수 부족(손상 의심)"%os.path.basename(path))
+            name=k[len("planetary_"):-len("_table_file")] if k.startswith("planetary_") and k.endswith("_table_file") else k
+            if len(lines)<12:
+                emit("FAIL","eos","%s: 헤더 12행 부족 (실제 %d행)"%(base,len(lines))); continue
+            toks="\n".join(lines[12:]).split()
+            if len(toks)<3:
+                emit("FAIL","eos","%s: version_date/num_rho/num_T 토큰 부족 (확보 %d개)"%(base,len(toks))); continue
+            def as_int(t):
+                try: return int(t)
+                except Exception: return None
+            ver=as_int(toks[0])
+            if ver is None:
+                emit("FAIL","eos","%s: version_date가 정수가 아님: %r"%(base,toks[0])); continue
+            nr=as_int(toks[1]) if len(toks)>1 else None
+            if nr is None:
+                emit("FAIL","eos","%s: num_rho 누락/정수 아님 (version_date=%d, 토큰=%r)"%(base,ver,toks[1:3])); continue
+            nt=as_int(toks[2]) if len(toks)>2 else None
+            if nt is None:
+                emit("FAIL","eos","%s: num_T 누락/정수 아님 (version_date=%d num_rho=%d, 토큰=%r)"%(base,ver,nr,toks[2:4])); continue
+            if nr<=0 or nt<=0:
+                emit("FAIL","eos","%s: 격자 크기가 0 또는 음수 (num_rho=%d num_T=%d, 양수 필요)"%(base,nr,nt)); continue
+            need=3+nr+nt+4*nr*nt
+            have=len(toks)
+            if have<3+nr:
+                emit("FAIL","eos","%s: 밀도 배열 부족 (필요 %d, 확보 %d)"%(base,nr,have-3)); continue
+            if have<3+nr+nt:
+                emit("FAIL","eos","%s: 온도 배열 부족 (필요 %d, 확보 %d)"%(base,nt,have-3-nr)); continue
+            if have<need:
+                emit("FAIL","eos","%s: 에너지·압력·음속·엔트로피 데이터 부족 (필요 %d, 확보 %d, 부족 %d)"%(base,need,have,need-have)); continue
+            bad=None
+            for i,t in enumerate(toks[:need]):
+                try: float(t)
+                except Exception: bad=(i,t); break
+            if bad:
+                emit("FAIL","eos","%s: 필수 데이터 영역에 숫자 아닌 토큰 (위치 %d: %r)"%(base,bad[0],bad[1])); continue
+            ev=exp_ver(name)
+            if ev is None:
+                emit("INFO","eos","%s: 기대 version_date를 소스에서 확인 못함 (파일값 %d)"%(base,ver))
+            elif ev==0:
+                emit("INFO","eos","%s: 소스 기대 version_date=0(검사 생략), 파일값 %d"%(base,ver))
+            elif ver!=ev:
+                emit("FAIL","eos","%s: 버전 날짜 불일치: 파일 %d, 기대 %d"%(base,ver,ev)); continue
+            extra=have-need
+            emit("PASS","eos","%s: SESAME 토큰 구조 충족 (version_date=%d num_rho=%d num_T=%d 토큰=%d%s)"%(base,ver,nr,nt,have,", 추가 %d개 무시"%extra if extra>0 else ""))
         except Exception as e:
-            emit("FAIL","eos","%s: 테이블 파싱 실패 %s"%(path,e))
+            emit("FAIL","eos","%s: 테이블 파싱 실패 %s"%(base,e))
 # YAML EoS keys vs parser source
 hdrp=os.path.join(tree,"src/equation_of_state/planetary/equation_of_state.h")
 if not os.path.isfile(hdrp):
