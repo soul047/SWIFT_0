@@ -263,3 +263,19 @@ E-017의 source/destination SHA256 일치 결과와 결합해 두 EOS 파일의 
 브라우저 화면에서도 `http://127.0.0.1:8765/` 접속, SWIFT 데이터 연결됨 표시, 첫 스냅샷 1/14 및 118,466개 표시가 확인됐다. 시간 재생·프레임 이동 및 장면 변화는 아직 검증하지 않았다.
 
 판정: Flask 프로세스 시작, TCP LISTEN, 실제 HTTP 네 라우트, 첫 스냅샷 HDF5 API 응답까지 성공. 외부 공개는 검증하지 않았다.
+
+## E-022 — Impact SWIFT 재빌드 성공 (2026-12-01)
+
+기존 바이너리 네 개를 `/home/soulm/SWIFT-build-backups/20261201-172524`에 백업하고 모두 `cmp`로 검증했다.
+- SWIFT/swift: BACKUP VERIFIED
+- SWIFT/swift_mpi: BACKUP VERIFIED
+- SWIFT-settling-build/swift: BACKUP VERIFIED
+- SWIFT-settling-build/swift_mpi: BACKUP VERIFIED
+
+Impact 디렉터리에서 `make -j8` 실행 성공.
+- 결과: `BUILD SUCCESS`
+- `swift`: 2026-12-01 17:27:17, 1,712,160 bytes
+- `swift_mpi`: 2026-12-01 17:27:24, 2,401,816 bytes
+- 빌드 옵션 의도: EOS_PLANETARY 활성, PLANETARY_FIXED_ENTROPY 비활성
+
+후속 확인 사항: `make -q`로 최신 여부 재검증 및 실행 파일의 버전/빌드 기능 확인. Settling build는 별도 단계로 미실행.
