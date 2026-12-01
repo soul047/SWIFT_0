@@ -439,3 +439,10 @@ T9 선행 작업으로 작업지시서(추가 작업지시)에 따라 Manus 터�
 - 정본: `viewer_ic_extension.sh`의 블록도 v2로 갱신. `%s` 포맷은 CSS `100%`와 충돌(TypeError)하므로 `__IC_DIR__` 치환 방식으로 바꿨다.
 - 스모크 테스트(클라우드 샌드박스): 가짜 HDF5 2개(각 5,000입자, 중심 31.855, R 6.4)로 Flask 8899 기동, 클라우드 브라우저로 /ic 확인. 행성 표시, 단면 0.0에서 절반 절단, 테이아 전환, 휠 확대, 콘솔 오류 없음. 가짜 환경에서 extension 스크립트 삽입 → routes 5, v2 True.
 - 상태: WSL 배포·실제 화면 검증 대기. HDF5·SWIFT 엔진은 수정하지 않았다.
+
+## E-040 — T10 실행 스크립트 v2 검토, IC 뷰어 최종 확인 (2026-12-01, Manus)
+사용자가 WSL에서 IC 뷰어(원시지구 101,131입자·0.8850 M⊕, 테이아 17,196입자) 렌더링을 확인했다. 검은 화면은 E-039에서 해결됐고, 서버 재기동 문제는 app.py에 `if __name__ == "__main__": app.run(host="127.0.0.1", port=8765, debug=False)`가 없어서였으며 사용자가 추가해 정상 동작했다.
+T10 실행 스크립트 검토 결과 v1의 문제: ①디렉터리가 IC_RUN 기준이라 RUN_ID 재실행 불가, ②`enable: 0`·`enable: 1` 전역 sed 치환이 다른 모듈 설정을 건드릴 위험, ③`onexit` 줄이 원본 YAML에 없어 조용히 미적용, ④restart·스냅샷 경로 미확인, ⑤검증 exit code 미기록, ⑥최종 스냅샷 단일 비교.
+v2(`t10_settling_run.sh` e0bf5393…, `t10_settling_preflight.sh` 7c8d339d…)가 위 6가지를 고쳤다. 블록 범위 Python 편집기, YAML 원본 SHA 사전·사후 비교, 7종 YAML assert, 6줄 diff 제한, snapshots/·루트 find 탐색, `*.rst` 보고, `swift_exit_code=`/`검증 exit_code=` 기록, 최근 3개 스냅샷 추세(INFO).
+가짜 트리 테스트: RUN_ID 20261201b/c/f 별도 디렉터리, YAML PASS 7종·diff 6줄, 가짜 `StructureFinding: enable: 0` 블록이 0으로 유지, 재실행 exit 3, 정상 경로 exit 0(두 천체 7게이트 PASS).
+합격 임계값은 변경하지 않았다. 추세 기준(R90 1%, KE 5%)은 제안 상태로 남긴다. 실제 SWIFT 실행은 승인 전까지 하지 않는다.

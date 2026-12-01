@@ -5,7 +5,7 @@
 # 목적: RUN_ID 20261201a 자체 생성 IC로 fixed-entropy settling을 실행하기 전에
 #       바이너리, IC 체크섬, EOS 상대경로, 신규 실행 디렉터리 관계, 자원을 검증한다.
 #
-# 실행: bash t10_settling_preflight.sh
+# 실행: bash t10_settling_preflight.sh [RUN_ID]   (기본 RUN_ID=IC_RUN)
 # 종료 코드: 0 = FAIL 없음, 1 = FAIL 있음
 #
 # 작성: Manus, 2026-12-01
@@ -13,6 +13,7 @@
 set -u
 
 IC_RUN="20261201a"
+RUN_ID="${1:-$IC_RUN}"
 SWIFT="/home/soulm/SWIFT-settling-build/swift"
 SETTLING="/home/soulm/SWIFT-settling-build/examples/Planetary"
 SRC_YML_DIR="$SETTLING/DemoImpactInitCond"
@@ -94,7 +95,7 @@ fi
 
 head_ 4 "EOS 상대경로와 신규 실행 디렉터리 관계"
 for body in target impactor; do
-    RUN_DIR="$BASE/settling_run_${IC_RUN}_${body}"
+    RUN_DIR="$BASE/settling_run_${RUN_ID}_${body}"
     if [ -e "$RUN_DIR" ]; then
         fail_ "run_dir_$body" "이미 존재: $RUN_DIR (덮어쓰지 않음)"
         continue
