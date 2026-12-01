@@ -193,3 +193,13 @@ Settling tree `/home/soulm/SWIFT-settling-build/examples/Planetary/EoSTables`에
 - 체크섬 검증 또는 `set -e` 기반 실패 중단은 스크립트에 없음.
 
 실행은 보류했다. 이미 impact EOS 폴더에 필요한 ANEOS 테이블 두 개가 있으므로, settling EOS 폴더에 두 파일만 비덮어쓰기 복사한 뒤 source/destination SHA256 비교로 byte-identical 여부를 검증한다.
+
+
+## E-017 — ANEOS EOS 파일 복구 및 SHA256 일치 확인 (2026-12-01)
+
+사용자가 Impact EoSTables에서 Settling EoSTables로 아래 파일을 복사한 뒤 SHA256과 `cmp`를 비교했다.
+
+- `ANEOS_forsterite_S19.txt`: 양쪽 SHA256 `81ca291e96262aea8f1006233a01764f96bac703d37533c65b27d7ed4013f1c7`; `IDENTICAL`.
+- `ANEOS_Fe85Si15_S20.txt`: 양쪽 SHA256 `db28af227d7f9f8be58dac5f55581122966a8a05ee7caee035a2a02c91cf44a4`; `IDENTICAL`.
+
+최종 출력 `EOS COPY AND VERIFICATION COMPLETE`. 따라서 두 settling EOS 파일은 impact 원본과 바이트 단위로 동일하다. YAML 기준 상대경로에서 실제 읽기 테스트는 다음 단계다.
