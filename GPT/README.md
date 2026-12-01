@@ -73,7 +73,7 @@ WoMa의 정수압 평형 프로파일 생성과, SWIFT가 입자 집합에 대�
 
 위 결과는 모듈 경로 검색과 배포판 버전 메타데이터 확인이다. 실제 import와 프로젝트의 초기조건 생성 스크립트 실행은 별도로 검증해야 한다. 시스템 Python(/usr/bin/python3) 결과와 .venv 결과를 혼동하지 않는다.
 
-상세: docs/DEPENDENCIES.md, docs/ENVIRONMENT.md. Import 검사 도구: GPT/scripts/verify_python_stack.py.
+상세: docs/DEPENDENCIES.md, docs/ENVIRONMENT.md. Import 검사 도구: `scripts/verify_python_stack.py`.
 
 ## 프로젝트 문서
 
@@ -84,18 +84,22 @@ WoMa의 정수압 평형 프로파일 생성과, SWIFT가 입자 집합에 대�
 - docs/ENVIRONMENT.md — 실행 환경
 - docs/EXECUTION_LOG.md — 실행/재실행 기록
 
-## GitHub Issues
+## 프로젝트 TICKET
 
-- #1 환경 및 Python 가상환경 검증
-- #2 원시지구–테이아 결합 초기조건 검증
-- #3 충돌 YAML/EOS 검증
-- #4 실제 거대 충돌 계산
-- #5 Flask 서버
-- #6 3D 뷰어 재생
-- #7 MP4 제작
-- #8 재현성·백업
-- #9 WoMa/SEAGen 행성 초기 모델 생성
-- #10 두 천체의 SWIFT settling 검증
+현재 이 포크에서는 GitHub Issues 기능이 비활성화되어 있어 T1~T10을 Markdown으로 보존한다.
+
+전체 색인: [TICKETS.md](TICKETS.md)
+
+- [T1 환경·바이너리 기준선](tickets/T1.md)
+- [T2 충돌 초기조건 물리 검증](tickets/T2.md)
+- [T3 YAML/EOS 검증](tickets/T3.md)
+- [T4 실제 충돌 계산](tickets/T4.md)
+- [T5 Flask 서버](tickets/T5.md)
+- [T6 3D 뷰어](tickets/T6.md)
+- [T7 MP4 제작](tickets/T7.md)
+- [T8 재현성·백업](tickets/T8.md)
+- [T9 WoMa/SEAGen](tickets/T9.md)
+- [T10 SWIFT settling](tickets/T10.md)
 
 ## 안전 규칙
 
