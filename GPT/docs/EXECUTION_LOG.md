@@ -102,3 +102,13 @@
 모듈 경로와 배포판 버전 메타데이터가 venv의 site-packages 아래에서 확인됐다. 이 스크립트는 모듈을 실제 import하지 않았으므로 import 및 초기조건 생성 코드의 실행 검증은 다음 단계다.
 
 중요: 이전 시스템 Python 검사(/usr/bin/python3)에서 WoMa가 보이지 않았던 것은 별도 환경이기 때문이다. 프로젝트 .venv에 WoMa가 설치되어 있으므로 재설치하지 않는다.
+
+
+## E-010 — 기존 .venv Python 패키지 실제 import 검사 통과 (2026-12-01)
+
+- 실행 interpreter: `/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python`
+- 검사 스크립트: `/tmp/verify_python_stack.py` (새 정본 `GPT/scripts/verify_python_stack.py`에서 다운로드)
+- 사용자 실행 결과: WoMa, SEAGen, NumPy, Numba, h5py, SciPy, Matplotlib, Flask 전체 `IMPORT OK`
+- 최종 출력: `All requested imports succeeded.`
+- 판정: 기존 프로젝트 .venv에서 8개 모듈의 실제 import 성공
+- 범위 제한: WoMa/SEAGen 초기조건 생성 기능, SWIFT 바이너리 빌드 옵션, EOS 테이블의 실제 연동은 아직 검증하지 않음
