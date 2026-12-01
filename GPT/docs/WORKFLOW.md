@@ -54,7 +54,7 @@ WoMa는 질량, 조성, 층 구조, EOS, 열역학 관계 등을 바탕으로 �
 2026-12-01 진단에서 WoMa 1.5.0, SEAGen 1.7, NumPy 2.5.5, Numba 0.68.1, h5py 3.16.0, SciPy 1.18.1, Matplotlib 3.11.2, Flask 3.1.3이 해당 venv에서 발견되었다. 진단은 모듈 경로와 package metadata를 확인한 것이므로, 실제 import 테스트는 다음과 같이 수행한다.
 
 ```bash
-/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python /home/soulm/SWIFT/GPT/GPT/scripts/verify_python_stack.py
+/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python /home/soulm/SWIFT/GPT/scripts/verify_python_stack.py
 ```
 
 venv의 Python을 절대경로로 직접 호출하므로 `source bin/activate`는 필요하지 않다. 기존 venv를 재설치하거나 덮어쓰지 않는다.
