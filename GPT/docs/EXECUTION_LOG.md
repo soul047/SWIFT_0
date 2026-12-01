@@ -279,3 +279,13 @@ Impact 디렉터리에서 `make -j8` 실행 성공.
 - 빌드 옵션 의도: EOS_PLANETARY 활성, PLANETARY_FIXED_ENTROPY 비활성
 
 후속 확인 사항: `make -q`로 최신 여부 재검증 및 실행 파일의 버전/빌드 기능 확인. Settling build는 별도 단계로 미실행.
+
+## E-023 — Codex Impact 재빌드 및 Make 최신 상태 검증 (2026-12-01)
+
+사용자가 전달한 Codex 실행 보고서 기준:
+- `/home/soulm/SWIFT`, detached HEAD `5a63f44eb`, 공식 origin 유지.
+- `make -j1 V=1` 종료 코드 0, `make -q` 전 1 → 후 0. config.h의 앞선 touch에 따른 정상 재컴파일 요구 해소. 소스 수정 불필요.
+- swift 1,712,160 bytes (17:54:20 KST), swift_mpi 2,401,816 bytes (17:54:59 KST), 실행 권한 755. EOS_PLANETARY=1, PLANETARY_FIXED_ENTROPY 비활성화 설정 재확인.
+- 빌드 산출물 850개 갱신; LTO 직렬 처리 경고 2건, 빌드 성공. 기존 추적 파일 diff, 미추적 파일 크기·시각 및 설정 파일 체크섬 전후 일치 보고. Settling 바이너리 2개는 기존 백업과 일치.
+- 원래 4개 백업 보존. 직전 Impact 바이너리 추가 백업 및 cmp 검증 위치: `/tmp/SWIFT-impact-codex.yeVuG9Ho/` (임시 경로). build.log, build.exit, changed-files.txt, make-query.exit도 이 위치에 있다고 보고됨.
+- 판정: Impact 컴파일·링크·Make 최신 상태 통과. 원본 WSL 로그는 ChatGPT에서 직접 열지 못했으므로 사용자 전달 보고서에 근거한다. 실행 바이너리의 실제 기능 출력 및 Settling 최종 빌드 검증은 남아 있다. 물리 계산은 아직 승인하지 않는다. 임시 로그/백업은 지속 보관 위치에 복사·검증할 필요가 있다.
