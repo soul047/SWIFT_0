@@ -109,3 +109,12 @@ T1 Python/venv 및 SWIFT 빌드 기준선 → T9 WoMa/SEAGen 프로파일 → T1
 - 외부 네트워크 공개는 미수행. 현재 로컬 전용 127.0.0.1 바인딩을 유지한다.
 
 실행 경로 정책: PATH_POLICY.md. 상세 실행 기록: EXECUTION_LOG.md E-021.
+
+## SWIFT 바이너리 재빌드 기록 — 2026-12-01
+
+- 기존 Impact/Settling `swift` 및 `swift_mpi` 4개 바이너리를 `/home/soulm/SWIFT-build-backups/20261201-172524`에 백업하고 `cmp`로 검증했다.
+- Impact `/home/soulm/SWIFT`에서 `make -j8` 실행: `BUILD SUCCESS`.
+- 재생성된 `swift`: 1,712,160 bytes (2026-12-01 17:27:17).
+- 재생성된 `swift_mpi`: 2,401,816 bytes (2026-12-01 17:27:24).
+- Impact config: `EOS_PLANETARY=1`, `PLANETARY_FIXED_ENTROPY` 미정의.
+- Settling 재빌드는 미실행. `make -q` 및 최종 binary feature 검증은 남아 있다.
