@@ -376,3 +376,10 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 스냅샷 mtime 0000 2026-12-02 19:50:30 / 0013 21:25:05 / 0024 22:53:49, 브라우저 확인 01:06 이전이므로 쓰기 없음.
 - SHA 기준선: 0000 `e26ce6f8...`, 0013 `8e4ac0e9...`, 0024 `255feafc...`.
 - T6 완료. T7 MP4 제작 준비. T4 CONDITIONAL PASS 상태 승계.
+
+## T7 준비 — 2026-12-03 (Manus)
+
+- T6 완료에 따라 T7 MP4 제작 준비 착수. 계획: `GPT/docs/T7_PLAN.md`.
+- 우선 기존 viewer 녹화(WebM) → FFmpeg H.264 MP4 경로를 검토. 제안 1280×720, 30 fps, 1×, 출력 `DemoImpactRun4/T7_collision.mp4`.
+- 다음: ffmpeg/ffprobe 설치, viewer 녹화 코드, 서버 health 읽기 전용 확인. 패키지 설치는 별도 승인.
+- T4 CONDITIONAL PASS 라벨 유지.
