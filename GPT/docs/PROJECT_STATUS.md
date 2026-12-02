@@ -69,8 +69,8 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | T4 결합 HDF5 생성·독립 검증 | 완료 (2026-12-02, R99/B=45°/v_c=1.0 v_esc/t=3600 s) | `DemoImpactRun3/t4_combined_r99.hdf5`, STEP 4 PASS=42 FAIL=0 WARN=2 |
 | T4 YAML 생성 | 확정 (2026-12-02, E-059 판) | 2,229 B, SHA `cea49271...`; 이전판·실패 로그 보존 |
 | T4 SWIFT 충돌 계산 | 완료: Engineering PASS / Scientific FAIL (2026-12-02 16:25–18:57) | `T4_FINAL_REPORT.md`, 25 snapshots, 2,045개/1.5975% 경계 제거, 결합 56.9% |
-| T4 과학 검증 | FAIL (엄격, 결합 물질 0.9091% 인공 손실) / CONDITIONAL PASS (v1.0 시연) | T4-2 큰 박스(4배) 별도 승인 필요 |
-| T4-2 BoxSize 4배 | 준비 완료, 읽기 전용 사전검증 대기 (실행 전) | `T4B_PLAN.md`, `t4b_preflight.sh`, 254.84 code/254,840 km, 합성 21/21 PASS |
+| T4 과학 검증 | T4-1 FAIL (결합 0.9091%) / T4-2 CONDITIONAL (결합 0.07756%, 비결합 89.05%) | T4-1은 엄격 FAIL, T4-2는 90% 문턱에 0.95%p 미달 |
+| T4-2 BoxSize 4배 | 완료: Engineering PASS / Scientific CONDITIONAL (2026-12-02 19:50–22:53) | `T4B_FINAL_REPORT.md`, 25 snapshots, 제거 909개/0.7083%, bound loss 0.07756% (잠정 목표 0.2% 달성), PASS=23 FAIL=0 WARN=0 |
 | 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
 | Flask 서버 | 로컬 기동 및 HTTP 검사 성공 | PID 54501, 127.0.0.1:8765 LISTEN, 네 라우트 HTTP 200 |
 | 3D 뷰어 화면 | 브라우저 로드 확인, 동작 검증 대기 | 1/14, 118,466 particles 표시. 시간 재생 및 프레임 간 변화는 미검증 |
@@ -326,3 +326,15 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 2026-12-02 19:49 T4-2 YAML 생성 PASS: `t4_impact_r99_box4.yml`, SHA-256 `11553465...`, 39/39 PASS, 34키·EOS·결합 SHA 검증. `swift` 미실행. 다음은 실제 충돌 계산 (E-064).
 - 2026-12-02 22:53 T4-2 SWIFT 완료: SWIFT_EXIT=0, t=86,400 s, step 18,161, 벽시계 약 3시간 03분. 최종 입자 117,418개, 제거 909개(T4-1 2,045개 대비 55.6% 감소). 입력 SHA 불변. 다음은 최종 검증 (E-065).
 - 2026-12-03 00:05 T4-2 최종 검증: Engineering PASS / Scientific CONDITIONAL, PASS=23 FAIL=0 WARN=0. T4-1 Scientific FAIL에서 개선. 정확한 bound loss·질량·에너지 수치는 JSON 추출 후 보고서에 기록 (E-066).
+
+## T4-2 최종 결과 — 2026-12-03 (Manus)
+
+- 최종 검증: **Engineering PASS / Scientific CONDITIONAL**, PASS=23 FAIL=0 WARN=0. JSON `/tmp/t4b_final_verify.json`.
+- 제거 909개, 질량 0.043046350 code(전체의 0.7083%). MaterialID 400: 902 / 402: 7. 비결합 89.051%, 결합 10.949%, 외향 100%.
+- 전체 대비 결합 손실 **0.07756%** → 잠정 목표 0.2% 이하 달성(2.58배 여유). 단, 공식 승인 기준은 아니다.
+- 최종 117,418개, 질량 6.034023886 code(99.29%). T4-1은 98.40%.
+- 에너지: E_tot -1.79873896e-4 → -1.80280869e-4(-0.2263%), 제거 에너지 4.939143e-7, 잔차 -8.69413e-8(**-0.0483%**). 질량 잔차 상대 1.85e-11.
+- Scientific CONDITIONAL 원인: 비결합 89.051%가 90% 문턱에 0.9489%p 미달. 제거 질량 0.7083%는 1% 이하이므로 질량 조건은 해당 없음.
+- T4-1 대비: 제거 2,045→909개(-55.6%), 결합 손실 0.9090%→0.07756%(11.7배 감소), 최종 질량 98.40%→99.29%, 에너지 잔차 -0.106%→-0.0483%.
+- T4-1 결합 손실 보정 최종 질량 99.31%와 T4-2 실제 99.29%는 0.02%p 이내로 일치. 4배 박스가 손실을 거의 포화시켰음을 시사.
+- 상세 보고서: `GPT/docs/T4B_FINAL_REPORT.md`. **T4 완료 처리 없음** — 사용자 승인 대기.
