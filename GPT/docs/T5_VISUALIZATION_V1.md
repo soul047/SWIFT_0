@@ -187,10 +187,10 @@ impactor  ParticleID 101131..118326  17,196개
 ```bash
 cd /home/soulm && \
 curl -fsSL -o /tmp/t5_apply_visualization.py \
-  https://raw.githubusercontent.com/soul047/SWIFT_0/__COMMIT__/GPT/scripts/t5_apply_visualization.py && \
+  https://raw.githubusercontent.com/soul047/SWIFT_0/f8a9f20035d6e616fa3e5eb48b13fe4ae58b3284/GPT/scripts/t5_apply_visualization.py && \
 echo "43a60a82749bcc28b2d629910110c9a73488952901536f46d61cbc9470529b46  /tmp/t5_apply_visualization.py" | sha256sum -c - && \
 /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python \
-  /tmp/t5_apply_visualization.py --commit __COMMIT__
+  /tmp/t5_apply_visualization.py --commit f8a9f20035d6e616fa3e5eb48b13fe4ae58b3284
 ```
 
 성공 예상 출력:
@@ -241,7 +241,7 @@ curl -s http://127.0.0.1:8765/health
 ```bash
 cd /home/soulm && \
 curl -fsSL -o /tmp/t5_verify_viewer.py \
-  https://raw.githubusercontent.com/soul047/SWIFT_0/__COMMIT__/GPT/scripts/t5_verify_viewer.py && \
+  https://raw.githubusercontent.com/soul047/SWIFT_0/f8a9f20035d6e616fa3e5eb48b13fe4ae58b3284/GPT/scripts/t5_verify_viewer.py && \
 echo "42e3bbb608b7c1823ca1fb0153642d63ea80f0cac0092a9436250e5758b4e463  /tmp/t5_verify_viewer.py" | sha256sum -c - && \
 /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python \
   /tmp/t5_verify_viewer.py --base http://127.0.0.1:8765
@@ -288,7 +288,7 @@ echo "42e3bbb608b7c1823ca1fb0153642d63ea80f0cac0092a9436250e5758b4e463  /tmp/t5_
 
 ## 11. Git
 
-- 커밋: `__COMMIT__`
+- 커밋: `f8a9f20035d6e616fa3e5eb48b13fe4ae58b3284`
 - 주요 파일: `GPT/viewer/t5/*`, `GPT/scripts/t5_apply_visualization.py`, `GPT/scripts/t5_verify_viewer.py`, 이 문서, `GPT/docs/assets/T5_*.png`
 - 기존 사용자 변경 파일(`DemoImpact/plot_snapshots.py` 및 백업, `DemoImpactRun2/3/4`)은 커밋하지 않는다.
 
