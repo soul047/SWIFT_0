@@ -847,3 +847,11 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `GPT/scripts/t5_verify_viewer.py`: 재시작 후 25개 스냅샷, 입자 수 118,327/118,220/117,418, 좌표 불변, MaterialID/Origin, HDF5/YAML SHA 검증.
 - 사용자 적용 명령과 재시작 명령은 `GPT/docs/T5_VISUALIZATION_V1.md` 8절. 재시작 전 승인 필요.
 - 실제 T4-2 화면·25개 검증은 아직 수행하지 않았다. T4 Scientific CONDITIONAL PASS 승계.
+
+## E-086 — T5 v1 WSL 적용 PASS (2026-12-03, Manus)
+- 사용자 실행: `t5_apply_visualization.py --commit f8a9f200...` (WSL venv python).
+- 결과: `checks=13 failures=0`, `STATUS=PASS`, `server_restarted=False`, `restart_required=True`.
+- 백업 접미사 `.bak_T5VIS_20261203_014424`. app.py T5 블록 삽입, static 3파일 교체, style 추가, `py_compile`/`import app` PASS.
+- HDF5/YAML SHA-256 5개 전부 unchanged. T4-2 산출물·YAML·SWIFT 계산 변경 없음.
+- 기존 서버는 아직 old app.py로 실행 중. 재시작 전 브라우저 새로고침 시 레거시 positions-only 모드로 표시됨.
+- 다음: 사용자 재시작 승인 후 T5 env로 재기동, `/api/snapshot/meta`·`/full` 확인, `t5_verify_viewer.py` 실행.

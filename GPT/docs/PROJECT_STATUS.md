@@ -390,3 +390,7 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 기존 `/api/snapshot/<index>`, 재생·일시정지·시간 이동·녹화·OrbitControls 유지. 새 `/api/snapshot/<index>/full`, `/api/snapshot/meta` 추가.
 - HDF5·YAML·SWIFT 계산 변경 없음. WSL 서버 재시작은 아직 하지 않음. 적용·검증 명령은 `GPT/docs/T5_VISUALIZATION_V1.md`.
 - 실제 T4-2 25개 스냅샷 검증은 재시작 후 `GPT/scripts/t5_verify_viewer.py`로 수행. T4 CONDITIONAL PASS 승계.
+## T5 v1 WSL 적용 — 2026-12-03 01:44 (Manus)
+- 적용 스크립트 **PASS**: checks=13 failures=0, backup `.bak_T5VIS_20261203_014424`.
+- app.py T5 블록 삽입, static 3파일 교체, style 추가, import OK. HDF5/YAML SHA 5개 unchanged.
+- 기존 서버는 아직 old app.py. 재시작 전 새로고침은 레거시 모드. 재시작 승인 대기.
