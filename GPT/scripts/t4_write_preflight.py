@@ -376,7 +376,10 @@ def main(argv=None) -> int:
         "after": after,
     }
     for key in ("target", "impactor"):
-        if report["inputs_sha_unchanged"][key]:
+        if not report["inputs"][key].get("exists"):
+            report["inputs_sha_unchanged"][key] = False
+            checks.fail("input_sha", f"{key} 입력이 없어 불변성을 확인할 수 없음")
+        elif report["inputs_sha_unchanged"][key]:
             checks.ok("input_sha", f"{key} 사전·사후 동일")
         else:
             checks.fail("input_sha", f"{key} 사전·사후 불일치")
