@@ -773,3 +773,9 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `/api/snapshots`: `count=25`, `data_dir=/home/soulm/SWIFT/examples/Planetary/DemoImpactRun4/snapshots`, 파일 `t4_impact_r99_box4_0000.hdf5`–`0024.hdf5`.
 - 새 로그 `/tmp/swift-viewer-8765-t6.log`; 기존 `/tmp/swift-viewer-8765.log`는 보존.
 - 다음: `/api/snapshot/0`, `/api/snapshot/12`, `/api/snapshot/24`의 total/count/positions/유한값 검증.
+
+## E-075 — T6 API 입자 수 PASS, 단위 스케일 이상 및 패치 준비 (2026-12-03, Manus)
+- API: [0] total=118327/count=118327/positions=354981, [12] 118220/354660, [24] 117418/352254. 모두 finite=True.
+- min/max가 0.0000으로 출력된 원인: viewer `read_snapshot()`이 `Unit length in cgs (U_L)`을 `/Header`에서만 찾는다. T4 결합 HDF5는 `/Units` 그룹에 단위를 저장하므로 viewer가 1.0으로 폴백해 좌표가 약 1e-8배로 축소됐다.
+- 패치 스크립트 `GPT/scripts/t6_fix_snapshot_units.py`: `/Header` → `/Units` 순으로 단위를 읽고, 없으면 1.0. app.py 백업·정확히 1회 교체·py_compile·import 검증. 합성 app.py 시험 PASS, 재실행 시 교체 거부 확인.
+- HDF5·SWIFT·T4 원본은 수정하지 않는다. 서버 재기동 후 좌표 스케일을 재검증한다.
