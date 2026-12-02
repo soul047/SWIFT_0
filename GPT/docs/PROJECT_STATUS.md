@@ -360,3 +360,11 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 원본 HDF5 mtime: target 2026-12-01 23:26:39, impactor 23:27:56. 브라우저 확인(2026-12-03 00:41) 이전이므로 T5 중 쓰기 없음.
 - HDF5 SHA-256 기준선: target `594d18919ea0cae8e5809b5ea18517a693f4377b479c5901b16ec3e5a29306ae`, impactor `cc6c255ecdedc26827d4e15fe2a264ed06891822f19ad0713894e1e6f7062080`.
 - T5 완료. 다음은 T6 충돌 스냅샷 재생 준비. T5/T6 산출물은 T4의 CONDITIONAL PASS 상태를 승계한다.
+
+## T6 충돌 재생 — 2026-12-03 (Manus)
+
+- 서버 데이터 디렉터리를 `DemoImpactRun4/snapshots`로 전환하고 `SWIFT_SNAPSHOT_PATTERN='t4_impact_r99_box4_*.hdf5'`로 재기동.
+- viewer 단위 조회 버그 수정: `/Header`에 없으면 `/Units`의 `Unit length in cgs (U_L)`을 읽도록 패치. 백업 `app.py.bak_T6UNIT_20261203_010333`.
+- `/api/snapshots` 25개, `/api/snapshot/0·12·24` 입자 수 118,327/118,220/117,418, 좌표 범위 -20.2~19.4 Earth radii 확인.
+- 브라우저 `/`에서 14/25 프레임, 118,205개 입자, 파란색·하얀색 충돌 애니메이션 정상. 시각 품질은 T7에서 개선 여지.
+- T6 기능 PASS. 마지막 스냅샷 mtime/SHA 기준선 기록 후 완료 처리.
