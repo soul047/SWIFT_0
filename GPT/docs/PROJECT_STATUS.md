@@ -68,9 +68,12 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | YAML/EOS/MaterialID 검증 | MaterialID·EOS 통과, YAML 경로는 T3 | ID 400/402, 전 입자 압력오차 ≤0.33%; YAML/EOS 경로 검증은 T3 |
 | T4 결합 HDF5 생성·독립 검증 | 완료 (2026-12-02, R99/B=45°/v_c=1.0 v_esc/t=3600 s) | `DemoImpactRun3/t4_combined_r99.hdf5`, STEP 4 PASS=42 FAIL=0 WARN=2 |
 | T4 YAML 생성 | 확정 (2026-12-02, E-059 판) | 2,229 B, SHA `cea49271...`; 이전판·실패 로그 보존 |
-| T4 SWIFT 충돌 계산 | 완료: Engineering PASS / Scientific FAIL (2026-12-02 16:25–18:57) | `T4_FINAL_REPORT.md`, 25 snapshots, 2,045개/1.5975% 경계 제거, 결합 56.9% |
-| T4 과학 검증 | T4-1 FAIL (결합 0.9091%) / T4-2 CONDITIONAL (결합 0.07756%, 비결합 89.05%) | T4-1은 엄격 FAIL, T4-2는 90% 문턱에 0.95%p 미달 |
-| T4-2 BoxSize 4배 | 완료: Engineering PASS / Scientific CONDITIONAL (2026-12-02 19:50–22:53) | `T4B_FINAL_REPORT.md`, 25 snapshots, 제거 909개/0.7083%, bound loss 0.07756% (잠정 목표 0.2% 달성), PASS=23 FAIL=0 WARN=0 |
+| T4-1 SWIFT 충돌 계산 | 완료: **Engineering PASS / Scientific FAIL** (2026-12-02 16:25–18:57) | `T4_FINAL_REPORT.md`, 25 snapshots, 2,045개/1.5975% 경계 제거, 결합 56.9% |
+| T4 과학 검증 | T4-1 FAIL (결합 0.9091%) / T4-2 **CONDITIONAL PASS** (결합 0.07756%, 비결합 89.051%) | 90% 기준 미완화. T4-2는 90%에 0.949%p 미달 |
+| T4-2 BoxSize 4배 | 완료: **Engineering PASS / Scientific CONDITIONAL PASS** (2026-12-02 19:50–22:53) | `T4B_FINAL_REPORT.md`, 25 snapshots, 제거 909개/0.7083%, bound loss 0.07756% (잠정 목표 0.2% 달성), PASS=23 FAIL=0 WARN=0 |
+| **T4 전체** | **CONDITIONAL PASS로 마감 (2026-12-03 00:25, A안 승인)** | T4-2를 v1.0 기준 충돌 결과로 채택. T4-1은 FAIL로 보존 |
+| T4-3 (5배 박스) | v1.0 필수 작업 제외, 후속 민감도 실험으로 이관 | 별도 승인 전 실행 금지 |
+| T5 준비 | 착수 (2026-12-03) | `T5_PLAN.md`, Flask/IC 뷰어 읽기 전용 검증 계획. T4의 조건부 과학 상태 승계 |
 | 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
 | Flask 서버 | 로컬 기동 및 HTTP 검사 성공 | PID 54501, 127.0.0.1:8765 LISTEN, 네 라우트 HTTP 200 |
 | 3D 뷰어 화면 | 브라우저 로드 확인, 동작 검증 대기 | 1/14, 118,466 particles 표시. 시간 재생 및 프레임 간 변화는 미검증 |
@@ -338,3 +341,13 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - T4-1 대비: 제거 2,045→909개(-55.6%), 결합 손실 0.9090%→0.07756%(11.7배 감소), 최종 질량 98.40%→99.29%, 에너지 잔차 -0.106%→-0.0483%.
 - T4-1 결합 손실 보정 최종 질량 99.31%와 T4-2 실제 99.29%는 0.02%p 이내로 일치. 4배 박스가 손실을 거의 포화시켰음을 시사.
 - 상세 보고서: `GPT/docs/T4B_FINAL_REPORT.md`. **T4 완료 처리 없음** — 사용자 승인 대기.
+
+## T4 마감 및 T5 준비 — 2026-12-03 (Manus)
+
+- 사용자 A안 승인(00:25): T4-2를 SWIFT_0 v1.0 기준 충돌 결과로 채택하고 T4를 **CONDITIONAL PASS**로 마감.
+- 공식 기록: T4-1 Engineering PASS / Scientific FAIL, T4-2 Engineering PASS / Scientific CONDITIONAL PASS, T4 전체 CONDITIONAL PASS.
+- 90% 비결합 기준은 완화하지 않음. T4-2 비결합 89.051%로 0.949%p 미달, 엄격 Scientific은 CONDITIONAL 유지.
+- 핵심 결과: bound loss 0.07756%, 에너지 잔차 -0.0483%, 최종 질량 99.29%. T4-1 결합 보정 99.31%와 0.02%p 이내 수렴.
+- T4-3(5배 박스)은 v1.0 필수 제외, 후속 민감도 실험으로 이관. 별도 승인 전 실행 금지.
+- T4-2 산출물 보존 매니페스트 `GPT/docs/T4B_ARTIFACT_MANIFEST.md`, T5 준비 계획 `GPT/docs/T5_PLAN.md` 작성.
+- T5는 준비 단계다. 읽기 전용 사전검증 전에는 서버 기동·HDF5 수정·SWIFT 계산을 하지 않는다. T5 이후도 T4의 조건부 과학 상태를 승계한다.

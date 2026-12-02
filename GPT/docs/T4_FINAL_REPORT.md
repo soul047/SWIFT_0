@@ -4,6 +4,8 @@
 실행: `DemoImpactRun3`, 2026-12-02 16:25:51–18:57:50 (2시간 31분 59초)
 검증 도구: `GPT/scripts/t4_final_verify.py` (커밋 `80424c19`, SHA-256 `f6c04f794a4c8aafcafa3cb4b9880a707444c4f81614ab56d9bc7f68cdeca27e`)
 
+> **T4-2 채택 공지 (2026-12-03):** 사용자는 T4-2를 SWIFT_0 v1.0의 기준 충돌 결과로 채택했다. 이 보고서가 다루는 T4-1의 공식 기록은 **Engineering PASS / Scientific FAIL**이다. T4-2는 Engineering PASS / Scientific CONDITIONAL PASS이며, T4 전체는 **CONDITIONAL PASS**로 마감한다. 상세와 수렴 비교는 `T4B_FINAL_REPORT.md`에 기록했다.
+
 ## 1. 결론
 
 **Engineering PASS.** SWIFT는 종료 코드 0으로 t=86,400초까지 완주했고, 25개 스냅샷(3,600초 간격), restart 1개, statistics 145행을 남겼다. 입력 3종의 SHA-256은 변하지 않았고, 입자·질량·MaterialID 수지는 잔차 0 또는 10⁻¹⁰ 수준으로 닫혔으며, 제거 물질을 포함한 에너지 수지는 0.106% 오차로 맞는다.
