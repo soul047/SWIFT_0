@@ -67,6 +67,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | 천체별 질량·속도·충돌각 검증 | 통과 (T2) | 0.8855/0.1328 M⊕, 45.05°, 접촉까지 3601.5 s — GPT/docs/T2_VALIDATION.md |
 | YAML/EOS/MaterialID 검증 | MaterialID·EOS 통과, YAML 경로는 T3 | ID 400/402, 전 입자 압력오차 ≤0.33%; YAML/EOS 경로 검증은 T3 |
 | T4 결합 HDF5 생성·독립 검증 | 완료 (2026-12-02, R99/B=45°/v_c=1.0 v_esc/t=3600 s) | `DemoImpactRun3/t4_combined_r99.hdf5`, STEP 4 PASS=42 FAIL=0 WARN=2 |
+| T4 YAML 확정 전 사전점검 | 도구 준비 완료, WSL 실행 대기 (2026-12-02) | `T4_YAML_PREFLIGHT.md`, 합성 회귀 PASS=62 FAIL=0, 실제 WSL 미실행 |
 | T4 SWIFT 충돌 계산 | 미실행, 별도 승인 필요 | T4 YAML 확정·실행 승인 전 금지. T4는 CONDITIONAL PASS 유지 |
 | 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
 | Flask 서버 | 로컬 기동 및 HTTP 검사 성공 | PID 54501, 127.0.0.1:8765 LISTEN, 네 라우트 HTTP 200 |
@@ -279,3 +280,11 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - STEP 4 독립 검증 **PASS=42 FAIL=0 WARN=2 INFO=4, status=PASS**. 10개 항목 전부 PASS. 내부 KE 출력 2.374816875e-09 vs 입력 2.374816860e-09 (rel 6.329e-09). COM-box centre 3.468e-13, momentum norm 1.570e-12 code.
 - WARN 2건: `RuntimePars/PeriodicBoundariesOn` 없음, `ProgenitorParticleIDs` 전역 중복 17,196개(원본 ID 보존 설계). T4 YAML에서 `periodic: 0`을 명시하고 SWIFT Planetary IC 리더의 `Flag_Entropy_ICs=0`/Entropies 우선순위와 Progenitor ID 취급을 실행 전 확인해야 한다.
 - 상세: `GPT/docs/T4_COMBINED_IC_BUILD.md`. **T4는 CONDITIONAL PASS 유지.** T4 YAML 최종 확정·SWIFT 충돌 계산·T4 완료·T5 이후 착수는 별도 승인 전 금지. 결합 HDF5는 Git에 추가하지 않았다.
+
+## T4 YAML 확정 전 읽기 전용 사전점검 — 2026-12-02 (Manus)
+- 스크립트 `GPT/scripts/t4_yaml_preflight.py` 커밋 `9371d21144c3b6dbe412dfb7b1e3aae318f69a6c`, SHA-256 `5f520c6e82f7f13b908af9ea6c88864fbe4844a390b344477f15cac3079b6f73`. YAML 초안을 메모리에서만 `r99`로 치환하고, YAML 파일을 쓰지 않으며 `swift`를 실행하지 않는다.
+- 검사: `file_name`↔`t4_combined_r99.hdf5`, `periodic: 0`, Units 5종과 `U_t=U_L/UnitVelocity`, HDF5 크기·SHA-256·N·총질량·Header·필수 필드·ID, EOS 두 파일 SHA-256, `swift`/`config.h`, SWIFT 소스의 periodic·entropy·Progenitor 처리, 출력 경로 충돌.
+- 소스 확인: `swift.c` 1106–1107행이 YAML `InitialConditions:periodic`을 직접 읽음. impact 빌드는 `PLANETARY_FIXED_ENTROPY` 미정의라 `Entropies`를 읽지 않고 `InternalEnergy`를 사용하며, `Flag_Entropy_ICs=0`이면 `space_convert_quantities()`로 entropy를 계산. `ProgenitorParticleIDs`는 출력 전용이라 입력 전역 중복을 요구하지 않음.
+- 가짜 합성 HDF5 회귀(실제 T4 결과 아님): **PASS=62 FAIL=0 WARN=5 INFO=6, status=PASS, exit 0**. 부정 회귀(잘못된 파일명·기존 snapshots/statistics/YAML): **FAIL=4, status=FAIL, exit 1**. YAML 파일은 생성되지 않았다.
+- 실제 WSL 실행은 아직 하지 않았다. 다음 명령은 `T4_YAML_PREFLIGHT.md` 7절의 고정 커밋 URL·SHA-256 검증 명령이다.
+- **T4는 CONDITIONAL PASS 유지.** YAML 최종 확정, SWIFT 충돌 계산, T4 완료, T5 이후 착수는 별도 승인 전 금지.

@@ -597,3 +597,14 @@ R99 확정 전 마지막 읽기 전용 감사를 WSL에서 완료하고 실제 J
 - 잔여 위험: `Flag_Entropy_ICs=0`과 `Entropies` 공존 시 SWIFT Planetary IC 리더의 우선순위, RuntimePars 부재, Progenitor ID 중복, `--accept-unconfirmed` legacy 문구, 실제 SWIFT 미실행. 모두 T4 YAML 확정·실행 전 확인 항목.
 - 재현 명령·상세 표·위험: `GPT/docs/T4_COMBINED_IC_BUILD.md` 신규. `T4.md`, `PROJECT_STATUS.md`, `T4_ACTUAL_DRYRUN.md`에 연결.
 - 판정: **STEP 3·4 PASS, T4는 CONDITIONAL PASS 유지.** T4 YAML 최종 확정, SWIFT 충돌 계산, T4 완료, T5 이후 착수는 별도 승인 전 금지. HDF5는 Git에 추가하지 않았다.
+
+## E-055 — T4 YAML 확정 전 읽기 전용 사전점검 도구 (2026-12-02, Manus)
+사용자 요청 "그 다음 명령어"에 대해 T4 YAML 확정 전 단계로 읽기 전용 대조 점검을 준비했다. 이번 작업은 YAML 파일 생성·수정, 결합 HDF5 수정, `swift` 실행을 포함하지 않는다. T4는 CONDITIONAL PASS를 유지한다.
+- 스크립트 `GPT/scripts/t4_yaml_preflight.py`, 커밋 `9371d21144c3b6dbe412dfb7b1e3aae318f69a6c`, SHA-256 `5f520c6e82f7f13b908af9ea6c88864fbe4844a390b344477f15cac3079b6f73`. YAML 초안을 메모리에서만 `r99`로 치환하며, 임시 YAML 파일도 만들지 않는다. JSON 보고서 외에는 쓰지 않는다.
+- 검사 범위: YAML 구문·중복 키·공식 Demo YAML 대비 키/값 차이, `InitialConditions.file_name`과 실제 결합 HDF5 일치, `periodic: 0`, Units 5종과 `U_t=U_L/UnitVelocity` 유도, HDF5 크기·SHA-256·N·총질량·Header·필수 필드·ParticleID/MaterialID, EOS 두 파일 SHA-256, `swift`/`config.h`의 impact 빌드 여부, SWIFT 소스의 periodic·entropy·Progenitor 처리, 출력 경로 충돌.
+- SWIFT 소스 확인: `swift.c` 1106–1107행이 `InitialConditions:periodic`을 YAML에서 직접 읽으므로 HDF5 `RuntimePars` 부재는 문제가 아니다. `src/hydro/Planetary/hydro_io.h`는 `PLANETARY_FIXED_ENTROPY` 미정의 시 `Entropies`를 읽지 않고 `InternalEnergy`를 필수로 읽는다. `src/engine.c` 2372행은 `Flag_Entropy_ICs=0`일 때 `space_convert_quantities()`로 InternalEnergy→entropy 변환을 수행한다. `src/particle_splitting.h`의 `ProgenitorParticleIDs`는 출력 전용이므로 입력 전역 중복을 요구하지 않는다.
+- 가짜 합성 HDF5 회귀(실제 T4 결과 아님): N=118,327, 총질량 6.07707 code, BoxSize 63.71, Units 1e8/1e27/1 s, MaterialID 400:82,843/402:35,484, ParticleID 0..118,326, Progenitor 중복 17,196. 정상 **PASS=62 FAIL=0 WARN=5 INFO=6, status=PASS, exit 0**. WARN 5건은 제안 값 4건(time_end 86400, snapshot 3600 s, statistics 600 s, restart 1/1 h/onexit)과 Progenitor 중복이다. YAML 파일은 생성되지 않았다.
+- 부정 회귀: 잘못된 `file_name`, 기존 `snapshots/dummy.hdf5`, `statistics.txt`, 제안 YAML을 넣어 **FAIL=4, status=FAIL, exit 1**을 확인했다. 검사기가 충돌을 검출하고 YAML을 만들지 않았다.
+- 실제 WSL 실행은 아직 하지 않았다. 이 기록의 PASS 수치는 검사기 회귀 결과이며 실제 T4 WSL PASS 수치가 아니다.
+- 문서 `GPT/docs/T4_YAML_PREFLIGHT.md`에 입력·검사표·소스 근거·회귀 결과·WSL 명령·성공 기준·실패 대응을 기록했다. WSL 명령은 커밋 `9371d2114`의 고정 URL과 초안/스크립트 SHA-256 검증을 포함한다.
+- 다음 승인: (1) `t4_impact_r99.yml` 실제 생성, (2) `time_end=86400`·snapshot 3600 s·statistics 600 s·restart 1/1 h/onexit 제안 값 채택, (3) `/home/soulm/SWIFT/swift -t 8 -f t4_impact_r99.yml` 실행, (4) T4 완료·T5 이후 착수. `swift`는 이번 단계에서 실행하지 않았다.
