@@ -1,6 +1,6 @@
 # 프로젝트 현황
 
-기준일: 2026-12-01
+기준일: 2026-12-02
 
 ## 연구 목표
 
@@ -66,7 +66,8 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | HDF5 형식 열기 | 성공 | h5py가 그룹과 Header 읽음 |
 | 천체별 질량·속도·충돌각 검증 | 통과 (T2) | 0.8855/0.1328 M⊕, 45.05°, 접촉까지 3601.5 s — GPT/docs/T2_VALIDATION.md |
 | YAML/EOS/MaterialID 검증 | MaterialID·EOS 통과, YAML 경로는 T3 | ID 400/402, 전 입자 압력오차 ≤0.33%; YAML/EOS 경로 검증은 T3 |
-| 실제 충돌 계산 | 미검증 | 입력 파일 복사 후 재실행 로그 없음 |
+| T4 결합 HDF5 생성·독립 검증 | 완료 (2026-12-02, R99/B=45°/v_c=1.0 v_esc/t=3600 s) | `DemoImpactRun3/t4_combined_r99.hdf5`, STEP 4 PASS=42 FAIL=0 WARN=2 |
+| T4 SWIFT 충돌 계산 | 미실행, 별도 승인 필요 | T4 YAML 확정·실행 승인 전 금지. T4는 CONDITIONAL PASS 유지 |
 | 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
 | Flask 서버 | 로컬 기동 및 HTTP 검사 성공 | PID 54501, 127.0.0.1:8765 LISTEN, 네 라우트 HTTP 200 |
 | 3D 뷰어 화면 | 브라우저 로드 확인, 동작 검증 대기 | 1/14, 118,466 particles 표시. 시간 재생 및 프레임 간 변화는 미검증 |
@@ -270,3 +271,11 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 22.64 km 겹침 lens 질량 상한은 target 1.1–1.6e19 kg, impactor 1.1–1.2e19 kg으로 총질량의 10^-6–10^-5 수준. SPH h의 7.2–7.5%.
 - R99 vs Rmax: 접촉거리 +22.638 km(+0.2356%), 접촉시간 +0.0019 s, 접촉각 ≈0, 접촉속도비 +1.3e−6.
 - 판정: **A. R99 공식 기준 채택 권고.** T4는 CONDITIONAL PASS 유지. 실제 결합 HDF5 생성·T4 YAML 확정·SWIFT 충돌 계산·T4 완료·T5 이후 착수는 사용자 별도 승인 전 금지.
+
+## T4 R99 실제 결합 HDF5 생성·독립 검증 — 2026-12-02 (Manus)
+- 사용자가 R99를 T4 공식 반경으로 채택하고 실제 결합 HDF5 생성·독립 검증까지 승인했다. 적용 조건은 R99, B=45°, v_c=1.0 v_esc, t=3600 s, T10 final settling 입력이다.
+- STEP 1 사전점검 **PASS=19 FAIL=0 WARN=4**, `DemoImpactRun3` 새로 선택. STEP 2 실제 DRY-RUN **PASS=38 FAIL=0 WARN=3**, 결합 HDF5 미생성, 입력 SHA 불변. 접촉 b/rc=0.707098901, B=44.999361497°, t=3599.969436 s.
+- STEP 3 실제 생성: `/home/soulm/SWIFT/examples/Planetary/DemoImpactRun3/t4_combined_r99.hdf5`, **5,586,659 B**, SHA-256 `af570fdfad9d41cfe698ffd48221209d5ea9a62dd24c922ff3b9ed363f99ef28`. N=118,327, 총질량 6.07707027991637 code, MaterialID 400:82,843/402:35,484, ParticleID target 0..101130 보존·impactor 101131..118326 재부여·전역 중복 0, BoxSize 63.71. 입력 SHA-256 전후 동일.
+- STEP 4 독립 검증 **PASS=42 FAIL=0 WARN=2 INFO=4, status=PASS**. 10개 항목 전부 PASS. 내부 KE 출력 2.374816875e-09 vs 입력 2.374816860e-09 (rel 6.329e-09). COM-box centre 3.468e-13, momentum norm 1.570e-12 code.
+- WARN 2건: `RuntimePars/PeriodicBoundariesOn` 없음, `ProgenitorParticleIDs` 전역 중복 17,196개(원본 ID 보존 설계). T4 YAML에서 `periodic: 0`을 명시하고 SWIFT Planetary IC 리더의 `Flag_Entropy_ICs=0`/Entropies 우선순위와 Progenitor ID 취급을 실행 전 확인해야 한다.
+- 상세: `GPT/docs/T4_COMBINED_IC_BUILD.md`. **T4는 CONDITIONAL PASS 유지.** T4 YAML 최종 확정·SWIFT 충돌 계산·T4 완료·T5 이후 착수는 별도 승인 전 금지. 결합 HDF5는 Git에 추가하지 않았다.

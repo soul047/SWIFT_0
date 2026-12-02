@@ -1,8 +1,8 @@
 # T4 실제 T10 데이터 DRY-RUN 절차 및 FAIL 원인 분석
 
 - 작성: Manus (2026-12-02)
-- 상태: **수정본 실제 WSL DRY-RUN 통과 (PASS=38, FAIL=0, WARN=3)** — 1차 FAIL=1의 원인을 독립 재현해 수정했고, 수정본을 실제 T10 데이터로 재실행했다. 실제 결합 HDF5와 SWIFT 계산은 여전히 하지 않았다.
-- 원칙: 읽기 전용 검사 + DRY-RUN만. `--write` 금지, 실제 결합 HDF5 생성 금지, SWIFT 실행 금지.
+- 상태: **수정본 실제 WSL DRY-RUN 통과 (PASS=38, FAIL=0, WARN=3)** — 1차 FAIL=1의 원인을 독립 재현해 수정했고, 수정본을 실제 T10 데이터로 재실행했다. 이후 2026-12-02 사용자 승인에 따라 R99 결합 HDF5를 실제 생성·독립 검증했다(11.8절).
+- 원칙: 이 문서의 1~11.7절은 DRY-RUN 시점의 읽기 전용 기록이다. 실제 `--write`와 결합 HDF5 생성은 11.8절의 별도 승인 범위에서만 수행했고, SWIFT 충돌 계산은 여전히 하지 않았다.
 - 관련: T4_CONVERSION_PLAN.md, T4.md, EXECUTION_LOG.md E-048
 
 ## 1. 1차 실제 WSL DRY-RUN 결과
@@ -273,3 +273,17 @@ R99 확정 전 외곽 1% 입자와 SmoothingLength를 조사하는 읽기 전용
 - Low-density candidate 0, SplitCounts nonzero 0. 외곽 1%는 저밀도 fluff/collar가 아니라 bound·고밀도 외곽 껍질이다.
 - 22.64 km 겹침의 lens 질량 상한은 target 1.1–1.6e19 kg, impactor 1.1–1.2e19 kg으로 총질량의 10^-6–10^-5 수준이다.
 - 판정: **A. R99 공식 기준 채택 권고.** T4는 CONDITIONAL PASS 유지. 실제 결합 HDF5 생성·SWIFT 충돌 계산은 사용자 별도 승인.
+
+### 11.8 실제 결합 HDF5 생성·독립 검증 연결
+11.5의 “실제 결합 HDF5 생성 미승인”은 당시 DRY-RUN 시점의 기록이다. 이후 2026-12-02 14:54 사용자 승인에 따라 R99, B=45°, v_c=1.0 v_esc, t=3600 s로 실제 결합 HDF5를 생성하고 독립 검증했다.
+
+- 출력: `/home/soulm/SWIFT/examples/Planetary/DemoImpactRun3/t4_combined_r99.hdf5`
+- 크기: 5,586,659 B
+- SHA-256: `af570fdfad9d41cfe698ffd48221209d5ea9a62dd24c922ff3b9ed363f99ef28`
+- STEP 3: `WRITTEN`, N=118,327, 총질량 6.07707027991637 code
+- STEP 4: **PASS=42 FAIL=0 WARN=2, status=PASS**
+- 입력 SHA-256 전후 동일
+- WARN: `RuntimePars/PeriodicBoundariesOn` 없음, `ProgenitorParticleIDs` 전역 중복 17,196개(설계상 보존)
+- 상세: [T4_COMBINED_IC_BUILD.md](T4_COMBINED_IC_BUILD.md)
+
+T4는 여전히 **CONDITIONAL PASS**다. T4 YAML 확정, SWIFT 충돌 계산, T4 완료, T5 이후 착수는 별도 승인 전 금지다.
