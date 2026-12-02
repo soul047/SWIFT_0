@@ -2,7 +2,7 @@
 
 - 작성: Manus
 - 작성일: 2026-12-02
-- 상태: **검사 도구 준비 완료, 실제 WSL 실행 대기**
+- 상태: **실제 WSL 1차 실행 완료, 파생 키 오탐 1건 수정 후 재실행 대기**
 - 범위: T4 YAML 초안을 메모리에서만 `r99`로 치환해 공식 Demo YAML·실제 결합 HDF5·EOS·바이너리·SWIFT 소스와 대조한다.
 - 금지 준수: YAML 파일 생성·수정 없음, 결합 HDF5 수정 없음, `swift` 실행 없음, T4 완료 처리 없음.
 
@@ -36,7 +36,7 @@ T4 YAML을 실제 실행용 파일로 확정하기 전에 다음 네 가지를 �
 
 | 영역 | 검사 내용 | 판정 |
 |---|---|---|
-| YAML 구문 | 중복 키, 파싱 오류, 공식 YAML과 키 집합 비교 | 오류·중복·누락은 FAIL |
+| YAML 구문 | 중복 키, 파싱 오류, 공식 YAML과 키 집합 비교 | 오류·중복·필수 누락은 FAIL, 파생 키 누락은 INFO |
 | YAML 차이 | 공식 Demo와 다른 값 분류 | 물리 키 변경은 FAIL, 제안 값은 WARN |
 | IC 경로 | `InitialConditions.file_name` == 실제 HDF5 파일명 | FAIL |
 | periodic | `InitialConditions.periodic: 0` | FAIL |
@@ -75,6 +75,12 @@ const int periodic =
 
 `src/particle_splitting.h`의 `ProgenitorParticleIDs`는 `io_make_output_field`로만 정의되고, `io_make_input_field`로 읽히지 않는다. 즉 SWIFT가 초기조건에서 이 값의 전역 고유성을 요구하지 않는다. 원본 target ID를 보존한 설계는 유지하되, 검사기는 중복 개수를 WARN으로 계속 보고한다.
 
+### 4.4 `SPH.delta_neighbours` — 실제 WSL에서 발견된 파생 키
+
+실제 WSL 공식 YAML `/home/soulm/SWIFT/examples/Planetary/DemoImpact/demo_impact_n50.yml`은 스칼라 키가 33개이며, 저장소의 같은 파일(32개)에 없는 `SPH.delta_neighbours`를 포함한다.
+
+그러나 `src/hydro_properties.c`는 이 값을 YAML에서 읽지 않는다. `SPH:resolution_eta`와 `SPH:h_tolerance`에서 `target_neighbours`와 `delta_neighbours`를 파생 계산한다. 따라서 T4 초안에 이 키가 없는 것은 결함이 아니다. 검사기는 이 키를 `YAML derived keys` INFO로 분리하고, 필수 키 누락 FAIL에서 제외한다.
+
 ## 5. 가짜 데이터 회귀 테스트
 
 실제 T4 HDF5가 아닌 **합성 HDF5**로 검사기 로직만 시험했다. 합성 파일은 N=118,327, 총질량 6.07707 code, BoxSize 63.71, Units 1e8/1e27/1 s, MaterialID 400:82,843/402:35,484, ParticleID 0..118,326, `ProgenitorParticleIDs` 17,196개 중복을 갖도록 만들었다. EOS는 샌드박스의 실제 T3 테이블 복사본을 심볼릭 링크했다. 이 값들은 **검사기 시험이며 실제 T4 WSL 결과가 아니다.**
@@ -82,7 +88,7 @@ const int periodic =
 정상 회귀:
 
 ```text
-PASS=62 FAIL=0 WARN=5 INFO=6
+PASS=62 FAIL=0 WARN=5 INFO=7
 STATUS=PASS
 proposed_yaml=/tmp/t4_yaml_test/DemoImpactRun3/t4_impact_r99.yml (written=False)
 EXIT=0
@@ -104,21 +110,35 @@ FAIL | IC file_name ↔ combined filename
 FAIL | snapshots dir empty
 FAIL | statistics.txt absent
 FAIL | proposed YAML absent
-PASS=58 FAIL=4 WARN=5 INFO=6
+PASS=58 FAIL=4 WARN=5 INFO=7
 STATUS=FAIL
 EXIT=1
 ```
 
 검사기는 실패를 정상적으로 검출했고, YAML 파일을 만들지 않았다.
 
+### 5.1 실제 WSL 1차 실행 결과와 오탐 수정
+
+사용자가 2026-12-02 15:30에 실제 WSL에서 실행한 1차 결과는 다음과 같다.
+
+```text
+PASS=61 FAIL=1 WARN=5 INFO=6
+STATUS=FAIL
+FAIL | YAML missing keys | SPH.delta_neighbours
+```
+
+나머지 항목은 모두 PASS였다. 결합 HDF5 SHA-256 `af570f...`, N=118,327, 총질량 6.07707027991637, `Flag_Entropy_ICs=0`, EOS 두 파일 SHA-256, `swift` 1,712,160 B, `config.h` impact 설정, 제안 YAML 부재가 실제 WSL에서 확인됐다.
+
+FAIL 원인은 검사기가 공식 WSL YAML의 파생 키 `SPH.delta_neighbours`를 필수 키로 오인한 것이다. 4.4절 근거에 따라 검사기를 수정했고, 같은 조건의 합성 회귀에서 `PASS=62 FAIL=0 WARN=5 INFO=7, STATUS=PASS`를 확인했다. 실제 WSL 재실행은 아직 하지 않았다.
+
 ## 6. 정상 회귀에서 확인된 주요 값
 
 | 항목 | 결과 |
 |---|---|
 | `<RUN_ID>` 치환 | 5개, 메모리에서만 `r99` |
-| 공식 YAML 키 | 32개 |
+| 공식 YAML 키 | WSL 33개(저장소 사본 32개), 차이는 파생 키 `SPH.delta_neighbours` |
 | 초안 키 | 34개 (`Restarts.delta_hours`, `Restarts.onexit` 추가) |
-| 누락 키 | 없음 |
+| 누락 키 | 필수 없음. `SPH.delta_neighbours`는 SWIFT 파생 계산이므로 INFO |
 | IC 파일명 | `t4_combined_r99.hdf5` 일치 |
 | periodic | 0 |
 | Units | U_M=1e27, U_L=1e8, U_I=1, U_T=1 |
@@ -141,17 +161,17 @@ EXIT=1
 검사기 정본:
 
 - 경로: `GPT/scripts/t4_yaml_preflight.py`
-- 커밋: `9371d21144c3b6dbe412dfb7b1e3aae318f69a6c`
-- SHA-256: `5f520c6e82f7f13b908af9ea6c88864fbe4844a390b344477f15cac3079b6f73`
+- 커밋: `6e021c6f6faf941468d9222a9f896353b6012ef3`
+- SHA-256: `0debee1a041b2f6ebac9bac9f50f1345f1a07383130ce24c9a07ccc0bdd17a9a`
 
 ```bash
 cd /home/soulm && \
 curl -fsSL -o /tmp/t4_yaml_draft.txt \
-  https://raw.githubusercontent.com/soul047/SWIFT_0/9371d21144c3b6dbe412dfb7b1e3aae318f69a6c/GPT/docs/T4_YAML_DRAFT.yml.txt && \
+  https://raw.githubusercontent.com/soul047/SWIFT_0/6e021c6f6faf941468d9222a9f896353b6012ef3/GPT/docs/T4_YAML_DRAFT.yml.txt && \
 echo "1a7d006dbfbddce75905c706e82c2eac41068d4a8d5ca46fb7492866e27902d5  /tmp/t4_yaml_draft.txt" | sha256sum -c - && \
 curl -fsSL -o /tmp/t4_yaml_preflight.py \
-  https://raw.githubusercontent.com/soul047/SWIFT_0/9371d21144c3b6dbe412dfb7b1e3aae318f69a6c/GPT/scripts/t4_yaml_preflight.py && \
-echo "5f520c6e82f7f13b908af9ea6c88864fbe4844a390b344477f15cac3079b6f73  /tmp/t4_yaml_preflight.py" | sha256sum -c - && \
+  https://raw.githubusercontent.com/soul047/SWIFT_0/6e021c6f6faf941468d9222a9f896353b6012ef3/GPT/scripts/t4_yaml_preflight.py && \
+echo "0debee1a041b2f6ebac9bac9f50f1345f1a07383130ce24c9a07ccc0bdd17a9a  /tmp/t4_yaml_preflight.py" | sha256sum -c - && \
 /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python \
   /tmp/t4_yaml_preflight.py \
   --official-yaml /home/soulm/SWIFT/examples/Planetary/DemoImpact/demo_impact_n50.yml \
@@ -172,7 +192,7 @@ echo "5f520c6e82f7f13b908af9ea6c88864fbe4844a390b344477f15cac3079b6f73  /tmp/t4_
 
 1. 두 SHA-256 검증이 `OK`.
 2. 스크립트 종료 코드 0.
-3. 요약이 `FAIL=0`, `STATUS=PASS`.
+3. 요약이 `PASS=62`, `FAIL=0`, `WARN=5`, `INFO=7`, `STATUS=PASS` (환경 차이로 ±1 가능).
 4. `IC file_name ↔ combined filename` PASS.
 5. `combined SHA-256` PASS.
 6. `Units UnitMass_in_cgs`, `UnitLength_in_cgs`, `UnitTime consistency` PASS.
@@ -190,7 +210,7 @@ echo "5f520c6e82f7f13b908af9ea6c88864fbe4844a390b344477f15cac3079b6f73  /tmp/t4_
 - `Restarts.enable`: 1 제안
 - `ProgenitorParticleIDs` 중복 17,196개
 
-예상 INFO는 공식 YAML 대비 `file_name`·`Snapshots.basename` 변경, HDF5 `Entropies` 존재, `RuntimePars` 없음, EOS 헤더 등이다. 실제 개수는 실행 환경에 따라 달라질 수 있다.
+예상 INFO는 `SPH.delta_neighbours` 파생 키, 공식 YAML 대비 `file_name`·`Snapshots.basename` 변경, HDF5 `Entropies` 존재, `RuntimePars` 없음, EOS 헤더 등이다. 실제 개수는 실행 환경에 따라 달라질 수 있다.
 
 ## 9. 실패 시 대응
 
