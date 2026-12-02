@@ -681,3 +681,11 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - 읽기 전용 사전검증 `GPT/scripts/t4b_preflight.sh` 추가: T4-1 combined/YAML/binary SHA, T10 입력 SHA, snapshot 25개, 새 RUN_DIR 부재를 확인하고 빌더 DRY-RUN과 감사를 실행한 뒤 모든 SHA를 재확인한다. `--write`·`swift` 없음. 합성 환경 시험 **PASS=21 FAIL=0**.
 - 계획 `GPT/docs/T4B_PLAN.md`: 고정 조건, BoxSize 확대 방식, 산출물 경로, 검증 항목, 예상 비용(2.5–3.0시간), 잠정 목표(bound loss ≤0.2%, 미승인), 매니페스트 템플릿.
 - 다음: 사용자가 WSL에서 `t4b_preflight.sh`를 실행해 실제 T10 입력의 DRY-RUN 결과를 보고하면, 결합 HDF5 생성·YAML·실행 승인 여부를 판단한다. T4는 계속 미완료.
+
+## E-062 — T4-2 빌드·YAML·실행·최종검증 도구 준비 (2026-12-02, Manus)
+사전검증 PASS(21/21) 이후 실제 실행에 쓸 도구 4개를 추가했다. 실제 결합 HDF5 생성과 SWIFT 실행은 아직 하지 않았다.
+- `t4b_build_combined.sh`: 새 `DemoImpactRun4` 생성, `--box-size-code 254.84`로 결합 HDF5 작성, `t4_validate_combined.py`로 독립 검증, 입력·T4-1 SHA 재확인, `t4b_manifest.json` 작성. 합성 시험 **PASS=15 FAIL=0**.
+- `t4b_write_yaml.sh`: 고정 초안(66ba7cb6, SHA `1a7d006d...`)에서 RUN_ID `r99_box4` YAML 생성, 34키·28개 라인·EOS 경로·결합 SHA 검증, `t4b_yaml_manifest.json` 작성. 합성 시험 **PASS=39 FAIL=0**, YAML 2,291 B.
+- `t4b_run_swift.sh`: 매니페스트 SHA 확인 후 `swift --hydro --self-gravity --threads=8 t4_impact_r99_box4.yml` 실행. 시작 전 snapshots/restart/log/PID/statistics 부재와 디스크 5 GB 확인, 시작 후 입력 SHA 재확인. 가짜 swift로 **PASS=16 FAIL=0**.
+- `t4_final_verify.py`: `--tag`, `--yaml-sha`, `--combined-sha`, `--binary`, `--binary-sha` 인자 추가. 기본 tag `r99`이면 T4-1 동작 그대로. T4-2는 `--tag r99_box4`로 실행.
+- 실제 T4-2 산출물은 아직 없다. 다음은 사용자가 `t4b_build_combined.sh`를 실행해 결합 HDF5를 생성하는 단계다.

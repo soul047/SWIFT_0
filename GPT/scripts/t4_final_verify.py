@@ -206,14 +206,19 @@ def main():
     ap.add_argument("--run-dir", required=True)
     ap.add_argument("--json-out", default="")
     ap.add_argument("--expect-snapshots", type=int, default=25)
+    ap.add_argument("--tag", default="r99", help="file tag: r99 for T4-1, r99_box4 for T4-2")
+    ap.add_argument("--yaml-sha", default=YAML_SHA)
+    ap.add_argument("--combined-sha", default=COMBINED_SHA)
+    ap.add_argument("--binary-sha", default=BINARY_SHA)
+    ap.add_argument("--binary", default="/home/soulm/SWIFT/swift")
     args = ap.parse_args()
 
     run = args.run_dir
     log = os.path.join(run, "swift_run.log")
     stats_path = os.path.join(run, "statistics.txt")
-    yaml_path = os.path.join(run, "t4_impact_r99.yml")
-    combined = os.path.join(run, "t4_combined_r99.hdf5")
-    binary = "/home/soulm/SWIFT/swift"
+    yaml_path = os.path.join(run, f"t4_impact_{args.tag}.yml")
+    combined = os.path.join(run, f"t4_combined_{args.tag}.hdf5")
+    binary = args.binary
 
     report = {"run_dir": run, "checks": [], "pass": 0, "fail": 0, "warn": 0}
 
@@ -235,9 +240,9 @@ def main():
 
     # ---- inputs --------------------------------------------------------
     for name, path, expect in [
-        ("YAML", yaml_path, YAML_SHA),
-        ("combined HDF5", combined, COMBINED_SHA),
-        ("swift binary", binary, BINARY_SHA),
+        ("YAML", yaml_path, args.yaml_sha),
+        ("combined HDF5", combined, args.combined_sha),
+        ("swift binary", binary, args.binary_sha),
     ]:
         if os.path.exists(path):
             got = sha256(path)
@@ -255,7 +260,7 @@ def main():
     # ---- snapshots -----------------------------------------------------
     snap_dir = os.path.join(run, "snapshots")
     snaps = sorted(
-        [f for f in os.listdir(snap_dir) if re.match(r"t4_impact_r99_\d{4}\.hdf5$", f)]
+        [f for f in os.listdir(snap_dir) if re.match(rf"t4_impact_{re.escape(args.tag)}_\d{{4}}\.hdf5$", f)]
     ) if os.path.isdir(snap_dir) else []
     headers = [read_header(os.path.join(snap_dir, f)) for f in snaps]
     times = [h["time"] for h in headers]
