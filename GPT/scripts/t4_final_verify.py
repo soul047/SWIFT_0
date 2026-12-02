@@ -53,7 +53,7 @@ def read_header(path):
         if len(box) == 1:
             box *= 3
         return {
-            "time": float(h["Time"]),
+            "time": float(np.atleast_1d(h["Time"])[0]),
             "box": box,
             "n": int(np.sum(h["NumPart_Total"])),
         }
