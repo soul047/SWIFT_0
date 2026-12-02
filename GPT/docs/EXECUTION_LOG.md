@@ -660,3 +660,14 @@ R99 확정 전 마지막 읽기 전용 감사를 WSL에서 완료하고 실제 J
 - 영향: SWIFT가 YAML을 읽기 전에 종료됐다. snapshots·restart·statistics는 생성되지 않았고 입력 SHA는 그대로였다. 실패 로그 8,053 B가 남았다.
 - 수정: 생성·실행 스크립트 명령을 `swift --hydro --self-gravity --threads=8 t4_impact_r99.yml`로 바꿨다. YAML 머리말도 같은 명령으로 바꾸므로 새 SHA는 `cea49271295e7c195daa0c41836e7324a4266dd69bf72042976c12007ef6e7a2`(2,229 B)다. 가짜 swift로 인자 전달을 확인했다.
 - WSL 처리: 현재 YAML(`ea9efff1...`)과 실패 로그는 삭제하지 않고 `t4_impact_r99.selfgrav_fix.bak_20261202`, `swift_run_failed_20261202_160353.log`로 보존한 뒤 재생성·재실행한다.
+
+## E-060 — T4 R99 충돌 계산 완료: Engineering PASS / Scientific FAIL (2026-12-02, Manus)
+16:25:51부터 정본 스크립트(커밋 `4af4717c`, SHA `84fa544a...`)와 YAML v3(2,229 B, SHA `cea49271...`)로 포그라운드 실행했다. `/tmp`에 남아 있던 구버전 실행 스크립트(커밋 `83d52f34`, SHA `3319d21d...`, 모드 플래그 없음)는 정본으로 교체했고, YAML v2는 `selfgrav_fix.bak_20261202`, 16:03 실패 로그는 `swift_run_failed_20261202_160353.log`로 보존했다.
+- 결과: **SWIFT_EXIT=0**, `main: done. Bye.`, 최종 step 18,103, t=86,400 s, 벽시계 2시간 31분 59초. 스냅샷 25개(0000–0024, 3,600초), restart `swift_000000.rst` 37,984,159 B(+`.prev`), statistics 145행, 로그 3,881,370 B.
+- 검증: `GPT/scripts/t4_final_verify.py`(커밋 `80424c19`, SHA `f6c04f79...`)로 **PASS=22 FAIL=0 WARN=1**. `Header/Time` 1원소 배열 TypeError를 수정한 판이다.
+- 질량 수지: 118,327 = 116,282 + 2,045; 6.077070280 = 5.979987 + 0.097083763 code, 잔차 -1.18e-9(상대 -1.94e-10). MaterialID 400: 82,843 = 81,208 + 1,635, 402: 35,484 = 35,074 + 410, 잔차 0.
+- 제거 입자: 2,045개(중복 0), 1.5975% 질량. 이탈면 x_min 1,300 / y_max 661 / y_min 52 / x_max 23 / z_max 6 / z_min 3, 시각 6,747–86,152 s. 운동량 [-3.3214e-4, +4.2624e-5, +1.0212e-6] code(크기 3.349e-4), KE 9.906e-7, E_int 7.154e-7, E_pot(근사) -9.975e-7.
+- 탈출 판정: 외향 98.66%, 비결합 43.10%(전체의 0.6885%), 결합 56.90%(전체의 **0.9091%**). 결합 물질이 박스(63,710 km) 때문에 인위적으로 제거됐다.
+- 에너지: E_tot -1.798739e-4 → -1.803922e-4 code(-0.288%), 제거 에너지 7.085e-7, 잔차 -1.901e-7 code = **-0.106%**.
+- 판정: **Engineering PASS, Scientific Validation FAIL(엄격)/CONDITIONAL PASS(v1.0)**. 최종 잔존 5.979987 code(초기 98.40%), 결합 물질 귀환 시 6.035232 code(99.31%)로 약 0.9% 과소. T4는 완료 처리하지 않는다.
+- 보고서: `GPT/docs/T4_FINAL_REPORT.md`. T4-2 권고: BoxSize 4배(254,840 km), 별도 RUN_DIR, 별도 승인.
