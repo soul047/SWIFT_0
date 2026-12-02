@@ -2,7 +2,7 @@
 
 - 작성: Manus
 - 작성일: 2026-12-02
-- 상태: **실제 WSL 1차 실행 완료, 파생 키 오탐 1건 수정 후 재실행 대기**
+- 상태: **실제 WSL 2차 실행 PASS (2026-12-02 15:42). YAML 실제 생성 승인 대기**
 - 범위: T4 YAML 초안을 메모리에서만 `r99`로 치환해 공식 Demo YAML·실제 결합 HDF5·EOS·바이너리·SWIFT 소스와 대조한다.
 - 금지 준수: YAML 파일 생성·수정 없음, 결합 HDF5 수정 없음, `swift` 실행 없음, T4 완료 처리 없음.
 
@@ -129,7 +129,27 @@ FAIL | YAML missing keys | SPH.delta_neighbours
 
 나머지 항목은 모두 PASS였다. 결합 HDF5 SHA-256 `af570f...`, N=118,327, 총질량 6.07707027991637, `Flag_Entropy_ICs=0`, EOS 두 파일 SHA-256, `swift` 1,712,160 B, `config.h` impact 설정, 제안 YAML 부재가 실제 WSL에서 확인됐다.
 
-FAIL 원인은 검사기가 공식 WSL YAML의 파생 키 `SPH.delta_neighbours`를 필수 키로 오인한 것이다. 4.4절 근거에 따라 검사기를 수정했고, 같은 조건의 합성 회귀에서 `PASS=62 FAIL=0 WARN=5 INFO=7, STATUS=PASS`를 확인했다. 실제 WSL 재실행은 아직 하지 않았다.
+FAIL 원인은 검사기가 공식 WSL YAML의 파생 키 `SPH.delta_neighbours`를 필수 키로 오인한 것이다. 4.4절 근거에 따라 검사기를 수정했고, 같은 조건의 합성 회귀에서 `PASS=62 FAIL=0 WARN=5 INFO=7, STATUS=PASS`를 확인했다.
+
+### 5.2 실제 WSL 2차 실행 결과 — PASS
+
+사용자가 2026-12-02 15:42에 수정 검사기로 다시 실행했다.
+
+```text
+/tmp/t4_yaml_draft.txt: OK
+/tmp/t4_yaml_preflight.py: OK
+PASS | YAML missing keys | 없음
+INFO | YAML derived keys | SPH.delta_neighbours ...
+PASS | IC file_name ↔ combined filename | t4_combined_r99.hdf5
+PASS | combined SHA-256 | af570fdfad9d41cfe698ffd48221209d5ea9a62dd24c922ff3b9ed363f99ef28
+PASS | proposed YAML absent | 아직 없음: .../t4_impact_r99.yml
+==== SUMMARY ====
+PASS=62 FAIL=0 WARN=5 INFO=7
+STATUS=PASS
+proposed_yaml=/home/soulm/SWIFT/examples/Planetary/DemoImpactRun3/t4_impact_r99.yml (written=False)
+```
+
+종료 코드 0. 실제 결합 HDF5·EOS·바이너리·config·SWIFT 소스 검사가 모두 통과했고, YAML 파일은 생성되지 않았다. `swift`도 실행하지 않았다.
 
 ## 6. 정상 회귀에서 확인된 주요 값
 

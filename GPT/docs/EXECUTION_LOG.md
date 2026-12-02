@@ -615,5 +615,7 @@ R99 확정 전 마지막 읽기 전용 감사를 WSL에서 완료하고 실제 J
 - 원인: WSL 공식 YAML은 스칼라 키 33개이며 저장소 사본(32개)에 없는 `SPH.delta_neighbours`를 포함한다. 그러나 `src/hydro_properties.c`는 이 값을 YAML에서 읽지 않고 `SPH:resolution_eta`와 `SPH:h_tolerance`에서 파생 계산한다. T4 초안에 이 키가 없는 것은 결함이 아니므로 검사기의 필수 키 비교가 오탐이었다.
 - 수정: `GPT/scripts/t4_yaml_preflight.py`에 `DERIVED_KEYS={"SPH.delta_neighbours"}`를 추가하고, 이 키의 누락은 `YAML derived keys` INFO로 분리했다. 버전 `2026-12-02.2`. 수정 스크립트 커밋 `6e021c6f6faf941468d9222a9f896353b6012ef3`, SHA-256 `0debee1a041b2f6ebac9bac9f50f1345f1a07383130ce24c9a07ccc0bdd17a9a`.
 - 수정 후 합성 회귀(공식 YAML에 `SPH.delta_neighbours`를 추가한 조건): **PASS=62 FAIL=0 WARN=5 INFO=7, status=PASS, exit 0**. 부정 회귀(잘못된 파일명·기존 snapshots/statistics/YAML): **FAIL=4, status=FAIL, exit 1** 유지.
-- 실제 WSL 재실행은 아직 하지 않았다. 재실행 명령은 `GPT/docs/T4_YAML_PREFLIGHT.md` 7절을 수정 스크립트 커밋 `6e021c6f...`와 SHA `0debee1a...`로 갱신했다. YAML 파일은 여전히 생성하지 않았고 `swift`도 실행하지 않았다.
+- 1차 수정 직후에는 실제 WSL 재실행 전이었다. 재실행 명령은 `GPT/docs/T4_YAML_PREFLIGHT.md` 7절을 수정 스크립트 커밋 `6e021c6f...`와 SHA `0debee1a...`로 갱신했다. YAML 파일은 여전히 생성하지 않았고 `swift`도 실행하지 않았다.
 - **T4는 CONDITIONAL PASS 유지.** YAML 최종 확정·SWIFT 충돌 계산·T4 완료·T5 이후 착수는 별도 승인 전 금지.
+- 2026-12-02 15:42 실제 WSL 2차 실행: **PASS=62 FAIL=0 WARN=5 INFO=7, status=PASS, exit 0**. `YAML missing keys` PASS, `YAML derived keys` INFO, `IC file_name`·`combined SHA-256`·`proposed YAML absent` 모두 PASS. 결합 HDF5 5,586,659 B, SHA-256 `af570fdf...`, N=118,327, 총질량 6.07707027991637, `Flag_Entropy_ICs=0`, EOS 두 파일 SHA-256, `swift` 1,712,160 B, `config.h` impact 설정 확인. YAML 파일은 생성되지 않았고 `swift`도 실행하지 않았다.
+- 판정: **T4 YAML 확정 전 읽기 전용 사전점검 PASS.** 다음은 T4 YAML 실제 생성 승인, 그다음 SWIFT 충돌 계산 별도 승인이다. T4는 CONDITIONAL PASS 유지.

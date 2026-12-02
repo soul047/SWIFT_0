@@ -67,7 +67,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | 천체별 질량·속도·충돌각 검증 | 통과 (T2) | 0.8855/0.1328 M⊕, 45.05°, 접촉까지 3601.5 s — GPT/docs/T2_VALIDATION.md |
 | YAML/EOS/MaterialID 검증 | MaterialID·EOS 통과, YAML 경로는 T3 | ID 400/402, 전 입자 압력오차 ≤0.33%; YAML/EOS 경로 검증은 T3 |
 | T4 결합 HDF5 생성·독립 검증 | 완료 (2026-12-02, R99/B=45°/v_c=1.0 v_esc/t=3600 s) | `DemoImpactRun3/t4_combined_r99.hdf5`, STEP 4 PASS=42 FAIL=0 WARN=2 |
-| T4 YAML 확정 전 사전점검 | 실제 WSL 1차 FAIL 1건(파생 키 오탐) 수정, 재실행 대기 (2026-12-02) | `T4_YAML_PREFLIGHT.md`, WSL PASS=61 FAIL=1 → 수정 후 합성 PASS=62 FAIL=0 |
+| T4 YAML 확정 전 사전점검 | 실제 WSL 2차 PASS (2026-12-02 15:42), YAML 생성 승인 대기 | `T4_YAML_PREFLIGHT.md`, PASS=62 FAIL=0 WARN=5 INFO=7 |
 | T4 SWIFT 충돌 계산 | 미실행, 별도 승인 필요 | T4 YAML 확정·실행 승인 전 금지. T4는 CONDITIONAL PASS 유지 |
 | 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
 | Flask 서버 | 로컬 기동 및 HTTP 검사 성공 | PID 54501, 127.0.0.1:8765 LISTEN, 네 라우트 HTTP 200 |
@@ -294,4 +294,6 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 실제 PASS 확인: 결합 HDF5 5,586,659 B·SHA-256 `af570fdf...`·N=118,327·총질량 6.07707027991637·`Flag_Entropy_ICs=0`·MaterialID 400:82,843/402:35,484·EOS 두 파일 SHA-256·`swift` 1,712,160 B·`config.h` impact 설정·제안 YAML 부재.
 - 원인: WSL 공식 YAML 33키와 저장소 사본 32키의 차이인 `SPH.delta_neighbours`는 SWIFT가 `SPH:resolution_eta`·`SPH:h_tolerance`에서 파생 계산한다. T4 초안에 없는 것은 결함이 아니다.
 - 수정: 검사기 버전 `2026-12-02.2`, 커밋 `6e021c6f...`, SHA-256 `0debee1a...`. 파생 키 누락을 `YAML derived keys` INFO로 분리. 수정 후 합성 회귀 **PASS=62 FAIL=0 WARN=5 INFO=7, status=PASS**.
-- 실제 WSL 재실행은 아직 하지 않았다. YAML 파일은 생성되지 않았고 `swift`는 실행되지 않았다. **T4는 CONDITIONAL PASS 유지.**
+- 1차 수정 직후에는 실제 WSL 재실행 전이었고, 이후 2차 실행에서 PASS=62 FAIL=0을 확인했다. YAML 파일은 생성되지 않았고 `swift`는 실행되지 않았다. **T4는 CONDITIONAL PASS 유지.**
+- 2026-12-02 15:42 실제 WSL 2차 실행: **PASS=62 FAIL=0 WARN=5 INFO=7, status=PASS, exit 0**. `YAML missing keys` PASS, `YAML derived keys` INFO, `IC file_name`·`combined SHA-256`·`proposed YAML absent` PASS. YAML 파일 미생성, `swift` 미실행.
+- 판정: **T4 YAML 확정 전 읽기 전용 사전점검 PASS.** 다음은 T4 YAML 실제 생성 승인, 그다음 SWIFT 충돌 계산 별도 승인. **T4는 CONDITIONAL PASS 유지.**
