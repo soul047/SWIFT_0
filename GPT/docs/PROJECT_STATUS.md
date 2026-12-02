@@ -256,7 +256,7 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 판정: **R99 권고 확정 가능(조건부).** 외곽 1% 입자의 boundness와 22.64 km 중첩 대 SmoothingLength 비교가 남은 조건. T4는 CONDITIONAL PASS 유지. 실제 결합 HDF5 생성·SWIFT 실행·T4 완료·T5 이후 착수는 승인 전 금지.
 
 ## T4 R99 외곽 1%·SmoothingLength 감사 준비 — 2026-12-02 (Manus)
-- R99 확정 전 마지막 읽기 전용 감사 스크립트 `GPT/scripts/t4_r99_boundary_audit.py` 작성. 커밋 `96d2f03727a45c5867e366e4935e4e3c9464eb59`, SHA-256 `ed28a78445aeb77e898b2ba2c8377f7bf5cddb2ddb21d046fa2685c2c9363a3a`.
+- R99 확정 전 마지막 읽기 전용 감사 스크립트 `GPT/scripts/t4_r99_boundary_audit.py` 작성. 커밋 `a13adfe5f`, SHA-256 `436ab93d4c0c9d2c020dff5e01c8c1c7c88daf17315d17bfc90fbf49a5941568`.
 - T10 target/impactor 최종 스냅샷의 `r>R99` 외곽 1% 입자 수·질량·밀도·MaterialID·ParticleID·속도·Potentials boundness(보조: 구형 M_enc 근사), `ProgenitorParticleIDs`/`SplitCounts`/`SplitTrees` proxy, low-density heuristic, radial profile, SmoothingLengths 통계, 22.64 km 및 천체별 9.56/13.08 km 중첩 대 h 비율, cKDTree h/nn, E-049 접촉 방향 분석.
 - 문서 `GPT/docs/T4_R99_BOUNDARY_AUDIT.md`에 방법·PENDING 표·제안 판정 기준(A/B/C)·과학적 불확실성 기록. 실제 WSL 출력 전에는 수치를 추정하지 않는다.
 - 다음: 사용자가 고정 URL로 WSL 실행 → stdout + `/tmp/t4_r99_boundary_audit.json` 제출 → Manus가 실제 값으로 A/B/C 판정(E-053).
