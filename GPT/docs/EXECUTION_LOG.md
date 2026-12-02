@@ -744,3 +744,9 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - 사용자 WSL 실행: `import flask, app` OK. 라우트 8개 확인: `/`, `/health`, `/ic`, `/api/ic/list`, `/api/ic/particles/<body>`, `/api/snapshot/<int:index>`, `/api/snapshots`, `/static/<path:filename>`.
 - `127.0.0.1:8765` LISTEN 확인. 기존 서버가 실행 중이므로 재기동하지 않는다.
 - 다음: 6개 라우트 HTTP 상태 검사, `/api/ic/list` JSON, 서버 로그 tail. 물리 계산·HDF5 수정 없음.
+
+## E-070 — T5 HTTP 검사 PASS (2026-12-03, Manus)
+- 서버 로그 00:33:11 기준 6개 라우트 모두 HTTP 200: `/`, `/health`, `/ic`, `/api/ic/list`, `/api/ic/particles/target`, `/api/ic/particles/impactor`.
+- `/favicon.ico` 404는 화면 기능과 무관.
+- 실행 중인 서버가 `/ic`·`/api/ic/*`를 포함한 최신 앱임을 확인. 재기동하지 않음.
+- 다음: Windows 브라우저에서 `/ic` 3D 렌더·전환·확대·단면 확인. 물리 계산·HDF5 수정 없음.
