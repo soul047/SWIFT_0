@@ -797,3 +797,10 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - SHA-256 기준선: 0000 `e26ce6f847f1eb4241c570049b405709e17bc5aab4fd8307f9ce89b84767fbe3`, 0013 `8e4ac0e9b6eaff33c6a4cea1b073146ffb889fb8b564dc41306a3eb13c483f58`, 0024 `255feafcc1dc5dfa6d9793dedc1fd9d2bf467a395eed10e6ea26605d4b5ef017`.
 - T6 기능 PASS(E-077): `/` 충돌 뷰어 14/25 프레임, 118,205개 입자, 파란색·하얀색 애니메이션 정상.
 - T6 완료. 다음은 T7 MP4 제작 준비. HDF5·SWIFT·T4 원본은 수정하지 않는다.
+
+## E-079 — T5 3D Scientific Visualization Upgrade v1 착수 (2026-12-03, Manus)
+- 사용자 지시: 물리 계산·HDF5·T4-2 YAML 수정 금지, 기존 재생 유지, 서버 임의 종료/재시작 금지, 재시작 필요 시 사전 승인. 렌더링 개선은 물리 개선이 아니다.
+- 색상 모드: MaterialID, Density, Internal Energy(온도 필드 없으면 온도로 표기 금지), Origin(확실한 추적 근거 있을 때만).
+- MaterialID 확인: 400 forsterite(맨틀), 402 Fe85Si15(핵). 재료 ID이며 천체 기원이 아니다. 두 천체 모두 400/402 보유.
+- Origin 확인: `t4_build_combined_ic.py`가 target ParticleID 0..101130 보존, impactor 101131..118326 재부여. ParticleID 범위로 Target/Impactor 구분 가능.
+- 다음: T4-2 스냅샷의 필드·단위·MaterialID 분포·ParticleID 범위 읽기 전용 조사.
