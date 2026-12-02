@@ -705,3 +705,11 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - RUN_ID `r99_box4`, 34개 리프 키, 28개 핵심 라인, EOS 두 경로, 결합 HDF5 SHA(`a2b87984...`) 일치 확인.
 - 매니페스트: `DemoImpactRun4/t4b_yaml_manifest.json`.
 - 다음: `t4b_run_swift.sh --foreground`로 실제 충돌 계산 시작. 예상 2.5–3.0시간.
+
+## E-065 — T4-2 SWIFT 충돌 계산 완료 (2026-12-02, Manus)
+사용자가 19:50경 시작한 `t4b_run_swift.sh --foreground`가 22:53:49 종료했다. **SWIFT_EXIT=0, swift_exit_code=0, STATUS=PASS, PASS=16 FAIL=0**.
+- 최종 step 18,161, t=86,400 s, 벽시계 약 3시간 03분.
+- 최종 입자 117,418개(초기 118,327), 경계 제거 909개. T4-1은 제거 2,045개였으므로 **55.6% 감소**.
+- `main: done. Bye.`, `engine_dump_restarts: Writing restart files` 확인.
+- 시작 후 combined SHA(`a2b87984...`)·YAML SHA(`11553465...`) 불변.
+- 다음: `t4_final_verify.py --tag r99_box4`로 질량·에너지·bound/unbound·최종 잔존을 계산하고 T4-1과 비교.
