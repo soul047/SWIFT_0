@@ -228,3 +228,9 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - YAML 33키, time_end 54000, 스냅샷 28개 예상, Restarts 비활성. 입력 HDF5 118,466입자, MaterialID 400/402 = 82,979/35,487.
 - EOS 두 파일 SHA-256 `81ca291e…`/`db28af22…`, version_date 20220714, 토큰 구조 충족. 빌드 `EOS_PLANETARY=1`, `PLANETARY_FIXED_ENTROPY` 비활성.
 - 판정: T3 완료·Issue #3 Closed. T4 실제 충돌은 별도 승인 전까지 금지. T4 전 새 출력 디렉터리 사용 권장(기존 snapshots 내용 미확인).
+## T4 사전검증·변환 설계 — 2026-12-02
+- 실제 WSL T4 사전검증(사용자 보고): PASS=30, FAIL=0, WARN=9, INFO=55, **CONDITIONAL PASS**. T4 완료 아님.
+- 변환 초안 `t4_build_combined_ic.py`: dry-run 기본, 필드명 변환, target ID 보존·impactor 재부여, COM 재정렬·WoMa 충돌 배치, Header/Units/BoxSize 통합.
+- 가짜 HDF5 회귀 `t4_conversion_regress.sh`: PASS=17, FAIL=0. 실제 T10 HDF5에는 미적용.
+- YAML 초안 `T4_YAML_DRAFT.yml.txt`: 86400 s·3600 s 스냅샷·600 s 통계·restart 1은 제안이며 미승인.
+- 미확정: B=45°, v_c=1 v_esc, t=3600 s, R99. 다음은 실제 T10 dry-run과 사용자 승인.

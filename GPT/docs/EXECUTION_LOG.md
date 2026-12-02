@@ -495,3 +495,14 @@ T3 스크립트 수정본(SHA-256 a4fa8f02…, 커밋 f9161eb0…)을 WSL에서 
 - 바이너리: /home/soulm/SWIFT/swift 1,712,160 B sha256 0b6c02127ae3bd52d7e129c6b0d3e290565fcff574ba08fae9d61d404869e19d, 실행 권한 있음. config.h: EOS_PLANETARY=1, PLANETARY_FIXED_ENTROPY 미정의. 바이너리에 ANEOS forsterite EoS 문자열 존재.
 - 출력: snapshots/ 존재·쓰기 가능, statistics.txt 미생성·부모 쓰기 가능, restart 출력 없음 예상.
 - 판정: T3 완료 기준 충족, Issue #3 Closed. T4는 별도 승인 전까지 실행 금지. 기존 snapshots 내용은 미확인이며 T4는 새 출력 디렉터리 사용 권장.
+## E-046 — T4 사전검증 CONDITIONAL PASS 및 충돌 IC 변환 설계 (2026-12-02, Manus)
+사용자가 WSL에서 `t4_ic_preflight.sh`를 실행한 결과(사용자 보고): PASS=30, FAIL=0, WARN=9, INFO=55, exit 2, 판정 CONDITIONAL PASS. 전체 로그 원문은 저장소에 없으므로 WARN 9건의 1:1 원문 대조는 보류다. T4 완료는 아니다.
+- 원인 범주: T10 출력 필드 `SmoothingLengths`/`InternalEnergies`(단수 입력 필드와 불일치), 두 천체 ParticleID 교집합 17,196개, T4 전용 YAML 부재, B/v_c/t/R99 미확정.
+- 변환 초안 `GPT/scripts/t4_build_combined_ic.py`: 기본 dry-run. `--write`는 `--accept-unconfirmed`와 새 출력 경로가 모두 필요하다. 입력은 읽기 전용, 출력 덮어쓰기 금지.
+- 필드: `SmoothingLengths→SmoothingLength`, `InternalEnergies→InternalEnergy`, `Densities→Density`. `Pressures`, `Potentials`, `ProgenitorParticleIDs`, `SplitCounts`, `SplitTrees`는 passthrough.
+- ID: target 보존, impactor `max(target)+1`부터 결정론적 재부여. target 최대 ID는 실제 dry-run에서 확인할 값이며 임의 가정하지 않는다.
+- 좌표: 각 천체 질량가중 COM 위치·속도 제거 → WoMa `impact_pos_vel_b_v_c_t` → COM 계 변환 → `+BoxSize/2`. 내부 속도장(스핀) 보존.
+- Header/Units: target Units 복사(두 입력 일치 요구), `NumPart_Total[0]=N`, `Time=0`, `BoxSize=2*(max|x_com|+0.05Rmax)`와 입력 BoxSize 중 최대, `Flag_Entropy_ICs` 일치 요구, periodic=0 요구.
+- YAML 초안 `GPT/docs/T4_YAML_DRAFT.yml.txt`: 86400 s, 3600 s 스냅샷, 600 s 통계, restart 1/1 h는 **제안**이며 승인 전 공식 조건 아님. EOS는 T3 검증 경로 `../EoSTables/...`.
+- 가짜 HDF5 회귀 `GPT/scripts/t4_conversion_regress.sh`: target 6 + impactor 4, ID 교집합 4. PASS=17, FAIL=0. dry-run 무출력, write 성공, 필드·ID·질량·MaterialID·Header·COM·BoxSize·결정론, 오류 8종 거부.
+- 실제 T10 HDF5 변환·결합 파일 생성·SWIFT 실행은 하지 않았다. 다음: 실제 T10 dry-run(출력 없음) → 보고서 검토 → 물리조건 승인 → 결합 파일 생성 승인 → T4 전용 사전검증 → 실행 승인.

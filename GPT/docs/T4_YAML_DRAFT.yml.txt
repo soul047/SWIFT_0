@@ -1,0 +1,67 @@
+# =====================================================================
+# T4 IMPACT YAML DRAFT ONLY -- NOT AN EXECUTABLE RUN FILE
+# =====================================================================
+# This is a design draft, not a YAML file for an actual SWIFT run.
+# Placeholders <RUN_ID> must be replaced only after user approval.
+# time_end, snapshot cadence, statistics cadence and restart policy are
+# PROPOSALS, not approved T4 acceptance criteria.
+# The EOS paths assume this file lives in
+#   /home/soulm/SWIFT/examples/Planetary/T4_run_<RUN_ID>/
+# so that ../EoSTables/ resolves to the T3-verified EOS directory.
+# Run only after T4 preflight and explicit approval:
+#   /home/soulm/SWIFT/swift -t 8 -f t4_impact_<RUN_ID>.yml
+# =====================================================================
+
+InternalUnitSystem:
+    UnitMass_in_cgs:        1e27
+    UnitLength_in_cgs:      1e8
+    UnitVelocity_in_cgs:    1e8
+    UnitCurrent_in_cgs:     1
+    UnitTemp_in_cgs:        1
+
+InitialConditions:
+    file_name:  t4_combined_<RUN_ID>.hdf5
+    periodic:   0
+
+TimeIntegration:
+    time_begin:     0
+    time_end:       86400          # PROPOSAL: 24 h; official demo uses 54000
+    dt_min:         0.000001
+    dt_max:         1000
+
+Snapshots:
+    subdir:             snapshots
+    basename:           t4_impact_<RUN_ID>
+    time_first:         0
+    delta_time:         3600       # PROPOSAL: 25 snapshots for 24 h
+
+Statistics:
+    time_first: 0
+    delta_time: 600                # PROPOSAL: 145 rows for 24 h
+
+Restarts:
+    enable:       1                # PROPOSAL: official demo has 0
+    delta_hours:  1.0              # PROPOSAL
+    onexit:       1                # PROPOSAL
+
+SPH:
+    resolution_eta:     1.2348
+    CFL_condition:      0.2
+    h_max:              1.0
+    viscosity_alpha:    1.5
+
+Gravity:
+    eta:                            0.025
+    MAC:                            adaptive
+    epsilon_fmm:                    0.001
+    theta_cr:                       0.5
+    max_physical_baryon_softening:  0.16
+
+Scheduler:
+    max_top_level_cells:    64
+
+EoS:
+    planetary_use_ANEOS_forsterite:   1
+    planetary_use_ANEOS_Fe85Si15:     1
+    planetary_ANEOS_forsterite_table_file:  ../EoSTables/ANEOS_forsterite_S19.txt
+    planetary_ANEOS_Fe85Si15_table_file:    ../EoSTables/ANEOS_Fe85Si15_S20.txt
