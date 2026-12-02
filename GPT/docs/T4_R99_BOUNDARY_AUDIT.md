@@ -43,7 +43,6 @@ echo "=== JSON ===" && cat /tmp/t4_r99_boundary_audit.json
 
 성공 예상 출력:
 
-- `t4_r99_boundary_audit.py: OK`
 - `==== T4 R99 BOUNDARY AUDIT ====`
 - Target/Impactor별 `SHA same: True`, `R50/R90/R99/Rmax`, `outer r>R99`, `h all/outer`, `overlap/h`, `nearest-neighbor`, `directional`
 - `Wrote JSON: /tmp/t4_r99_boundary_audit.json`
