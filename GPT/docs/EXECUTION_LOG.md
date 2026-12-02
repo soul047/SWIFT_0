@@ -813,3 +813,8 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - MaterialID 400:82,843 / 402:35,484. ParticleID target 0..101130(101,131개) / impactor 101131..118326(17,196개). ProgenitorParticleIDs 동일 범위.
 - Entropies 전부 0.0, 온도 필드 없음. Internal Energy를 "Specific Internal Energy"로 표시하고 온도로 표기하지 않는다.
 - 다음: viewer static 파일 구조와 현재 렌더링 코드 확인.
+
+## E-081 — T5 viewer static 구조 확인 (2026-12-03, Manus)
+- `/home/soulm/SWIFT/universe_simulator/static`: `app.js` 10,415 B/344줄, `index.html` 3,052 B/89줄, `style.css` 4,334 B/293줄.
+- Git status: `DemoImpact/plot_snapshots.py` 수정, `.backup`·`before_fix`·`original` 백업, `DemoImpactRun2/3/4` untracked. 사용자 변경·백업·실행 산출물은 건드리지 않는다.
+- 다음: `index.html`·`app.js`를 읽고 현재 `THREE.Points`/`PointsMaterial`·카메라·재생 루프 구조를 분석.
