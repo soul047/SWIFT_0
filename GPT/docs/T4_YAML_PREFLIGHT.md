@@ -2,7 +2,7 @@
 
 - 작성: Manus
 - 작성일: 2026-12-02
-- 상태: **실제 WSL 2차 실행 PASS (2026-12-02 15:42). YAML 실제 생성 승인 대기**
+- 상태: **실제 WSL 2차 실행 PASS (2026-12-02 15:42). 제안값·YAML 생성 승인 완료(15:45), 생성 명령 실행 대기**
 - 범위: T4 YAML 초안을 메모리에서만 `r99`로 치환해 공식 Demo YAML·실제 결합 HDF5·EOS·바이너리·SWIFT 소스와 대조한다.
 - 금지 준수: YAML 파일 생성·수정 없음, 결합 HDF5 수정 없음, `swift` 실행 없음, T4 완료 처리 없음.
 
@@ -246,11 +246,54 @@ echo "0debee1a041b2f6ebac9bac9f50f1345f1a07383130ce24c9a07ccc0bdd17a9a  /tmp/t4_
 
 ## 10. 다음 승인 사항
 
-이 사전점검이 PASS해도 다음은 **별도 승인**이다.
+2026-12-02 15:45 사용자 승인으로 다음 두 가지가 확정됐다.
 
 1. `t4_impact_r99.yml` 실제 파일 생성.
-2. `time_end=86400`, snapshot 3600 s, statistics 600 s, restart 1/1 h/onexit 제안 값의 공식 채택.
-3. `/home/soulm/SWIFT/swift -t 8 -f t4_impact_r99.yml` 실행.
-4. T4 완료 처리 및 T5 이후 착수.
+2. `time_end=86400`, snapshot 3600 s, statistics 600 s, restart 1 h/onexit 값의 공식 채택.
 
-특히 `swift`는 이 사전점검에서도 실행하지 않는다. T4는 **CONDITIONAL PASS**를 유지한다.
+남은 별도 승인은 다음과 같다.
+
+1. `/home/soulm/SWIFT/swift -t 8 -f t4_impact_r99.yml` 실행.
+2. T4 완료 처리 및 T5 이후 착수.
+
+특히 YAML 생성 단계에서도 `swift`는 실행하지 않는다. T4는 **CONDITIONAL PASS**를 유지한다.
+
+## 11. YAML 실제 생성 명령 (승인 후, swift 미실행)
+
+생성 스크립트 정본:
+- 경로: `GPT/scripts/t4_write_yaml.sh`
+- 커밋: `7c17711859858a21f21fe83666b20355851c99c0`
+- SHA-256: `c9685cba7a913ceb8efa16e25f339a234fe4fc2088a080ed5cf45354fef6ed64`
+
+스크립트는 초안을 고정 커밋 `66ba7cb649489514d0ba209e6f12ad4f34295f98`에서 받아 SHA-256으로 검증하고, 다음 변환만 적용해 `t4_impact_r99.yml`을 만든다.
+
+1. 초안 머리말(`DRAFT ONLY`)을 승인 사실·입력 SHA·실행 명령 머리말로 교체.
+2. `<RUN_ID>` 5곳을 `r99`로 치환.
+3. `# PROPOSAL` 주석 제거, 줄 끝 공백 제거.
+4. 키 이름과 값은 초안 그대로.
+
+```bash
+cd /home/soulm && \
+curl -fsSL -o /tmp/t4_write_yaml.sh \
+  https://raw.githubusercontent.com/soul047/SWIFT_0/7c17711859858a21f21fe83666b20355851c99c0/GPT/scripts/t4_write_yaml.sh && \
+echo "c9685cba7a913ceb8efa16e25f339a234fe4fc2088a080ed5cf45354fef6ed64  /tmp/t4_write_yaml.sh" | sha256sum -c - && \
+bash /tmp/t4_write_yaml.sh
+```
+
+성공 판정 기준:
+1. `/tmp/t4_write_yaml.sh: OK`.
+2. `STATUS=PASS`, `PASS=41 FAIL=0`, 종료 코드 0.
+3. `final YAML SHA-256 | 5f8a8d4edd2a2d9d51ddccf0d0878c4029cefcff1fd2b918bc151424b74b9581`.
+4. `combined SHA-256 unchanged | af570fdf...`.
+5. `size_bytes=2202`, `leaf key count | 34`, `<RUN_ID>`·`PROPOSAL` 잔존 0.
+6. `swift_not_run=True`, `yaml_written=True`.
+
+실패 시 대응:
+
+| FAIL | 의미 | 조치 |
+|---|---|---|
+| `이미 존재하므로 덮어쓰지 않는다` | YAML이 이미 있음 | 덮어쓰지 않는다. 기존 파일 SHA를 보고하고 지시를 기다린다 |
+| `결합 HDF5 SHA-256 불일치` | 입력이 생성 후 변경됨 | 중단. 결합 HDF5를 재검증한다 |
+| `초안 SHA-256 불일치` | 고정 커밋 초안이 다름 | 중단하고 보고한다. 우회하지 않는다 |
+| `최종 YAML SHA-256 불일치` | 변환 결과가 승인본과 다름 | 파일을 지우지 말고 내용을 보고한다 |
+| `EOS ... 없음` | 상대경로 불일치 | RUN_DIR 구조를 재확인한다 |
