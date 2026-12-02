@@ -739,3 +739,8 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - T4-2 원본 HDF5·YAML·로그·Restart·스냅샷 보존 매니페스트 `GPT/docs/T4B_ARTIFACT_MANIFEST.md` 작성. 알려진 SHA-256 기록, 로그·Restart·스냅샷 SHA는 WSL 매니페스트 명령으로 확보 예정.
 - T5 준비: `GPT/docs/T5_PLAN.md` 작성. Flask/IC 뷰어 읽기 전용 사전검증 → 서버 기동 → HTTP → 3D 렌더 순서. T5 이후도 T4의 조건부 과학 상태를 승계.
 - 이번 작업에서 추가 물리 계산, SWIFT 실행, 원본 데이터 수정은 하지 않았다.
+
+## E-069 — T5 읽기 전용 사전검증 PASS (2026-12-03, Manus)
+- 사용자 WSL 실행: `import flask, app` OK. 라우트 8개 확인: `/`, `/health`, `/ic`, `/api/ic/list`, `/api/ic/particles/<body>`, `/api/snapshot/<int:index>`, `/api/snapshots`, `/static/<path:filename>`.
+- `127.0.0.1:8765` LISTEN 확인. 기존 서버가 실행 중이므로 재기동하지 않는다.
+- 다음: 6개 라우트 HTTP 상태 검사, `/api/ic/list` JSON, 서버 로그 tail. 물리 계산·HDF5 수정 없음.
