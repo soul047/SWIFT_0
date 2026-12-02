@@ -1,8 +1,8 @@
 # T4 충돌 초기조건 변환 설계 및 가짜 데이터 검증
 
 - 작성: Manus (2026-12-02)
-- 상태: **CONDITIONAL PASS** — T10 산출물 입력 적합성 확인, 변환 설계·초안·가짜 회귀 완료. **실제 결합 HDF5 생성과 SWIFT 충돌 계산은 하지 않았다.**
-- 관련: T4_PREFLIGHT.md, T4.md, T10_PLAN.md, E-046
+- 상태: **CONDITIONAL PASS** — T10 산출물 입력 적합성 확인, 변환 설계·초안·가짜 회귀 완료. 1차 실제 WSL DRY-RUN의 FAIL=1(속도 100배·초기 b 오판)을 분석해 수정했고, 수정본의 실제 재실행을 기다린다. **실제 결합 HDF5 생성과 SWIFT 충돌 계산은 하지 않았다.**
+- 관련: T4_PREFLIGHT.md, T4_ACTUAL_DRYRUN.md, T4.md, T10_PLAN.md, E-046, E-048
 - 산출물: `GPT/scripts/t4_build_combined_ic.py`, `GPT/scripts/t4_conversion_regress.sh`, `GPT/docs/T4_YAML_DRAFT.yml.txt`
 
 ## 1. 현재 판정과 WARN
@@ -107,8 +107,8 @@ T4 사전검증 보고 기준 target 101,131개, impactor 17,196개, 교집합 1
 
 - 두 입력의 `/Units` 5개 속성(`U_L`, `U_M`, `U_t`, `U_I`, `U_T`)이 `rtol=1e-12`로 같아야 한다.
 - 출력에는 target의 Units를 그대로 복사한다.
-- **물리량 단위 변환은 하지 않는다.** T10 두 산출물이 같은 코드 단위를 쓰므로 값은 그대로 결합한다.
-- WoMa 배치 계산에서만 SI로 변환하고, 결과를 다시 코드 단위로 되돌린다.
+- **입자별 물리량(좌표·질량·내부에너지 등)의 단위 변환은 하지 않는다.** T10 두 산출물이 같은 코드 단위를 쓰므로 값은 그대로 결합한다.
+- WoMa 배치 계산에서만 SI로 변환하고, 결과를 다시 코드 단위로 되돌린다. 이때 **속도는 `v_code = v_SI[m/s] * 100[cm/m] * U_t / U_L`**로 변환해야 한다. `100 cm/m`를 빠뜨리면 벌크 속도가 100배 작아진다(E-048).
 
 ### 5.2 Header
 
@@ -176,6 +176,18 @@ v_com = M_i * vel_i_rel / (M_t + M_i)
 place_t = -p_com          place_i = pos_i_rel - p_com
 bvel_t  = -v_com          bvel_i  = vel_i_rel - v_com
 ```
+
+속도 변환은 다음 순서를 지킨다.
+
+```
+WoMa 반환: vel_i_rel [m/s]
+→ vel_i_rel_code = vel_i_rel * 100 * U_t / U_L
+→ v_com = M_i * vel_i_rel_code / (M_t + M_i)
+```
+
+`U_L=1e8 cm`, `U_t=1 s`이면 `100*U_t/U_L = 1e-6`이다. 기존 코드의 `vel_i_rel/(U_L/U_t)`는 `1e-8`이므로 100배 작다. 이 오류는 접촉 시간을 3600 s에서 8033 s로 늘리고, 접촉 `b`를 0.707이 아니라 1.24로 보이게 만들었다.
+
+**초기 `b`와 접촉 `b`를 구분한다.** WoMa의 `b=sin(B)`는 접촉 시점 `y_c=b*r_c`의 값이다. 중력 집속이 있으면 초기 위치의 `h/(v*r_c)`는 1보다 클 수 있다. 판정은 접촉 `b`, 접촉 `B`, `rp<=r_c`로 해야 하며, 초기 `b/rc>1`은 FAIL이 아니다. 자세한 실제 보고서 분석은 `T4_ACTUAL_DRYRUN.md`에 있다.
 
 이렇게 하면 총 COM 위치·속도가 0이 된다. 이후 `+box/2` 이동으로 좌표를 양수 영역에 둔다.
 
@@ -249,8 +261,9 @@ bash GPT/scripts/t4_conversion_regress.sh
 | 18 | 출력=입력 경로 거부 | PASS |
 | 19 | Flag_Entropy_ICs=1 + Entropies 허용 | PASS |
 | 20 | periodic=1 거부 | PASS |
+| 21 | WoMa SI m/s → 코드 속도 100배 인자 회귀 | PASS |
 
-요약: **PASS=17, FAIL=0** (테스트 함수 기준; 위 표의 일부 항목은 한 함수 안에서 복수 assert로 검사). 실제 T10 HDF5에는 적용하지 않았다.
+요약: **PASS=18, FAIL=0** (테스트 함수 기준; 위 표의 일부 항목은 한 함수 안에서 복수 assert로 검사). 실제 T10 HDF5에는 적용하지 않았다. 속도 회귀는 가짜 HDF5를 `U_L=1e8 cm`, `U_t=1 s`로 만들고, 실제 WoMa 알고리즘과 같은 가짜 WoMa를 독립 호출해 변환 보고서의 벌크 속도와 비교한다.
 
 ## 9. 위험과 미해결 사항
 
@@ -262,6 +275,8 @@ bash GPT/scripts/t4_conversion_regress.sh
 | 추가 필드 `Pressures` 등 | SWIFT가 무시하지만 파일 크기 증가 | 보존 우선. 필요 시 명시적 drop 옵션 |
 | BoxSize 계산 | 실제 T10 BoxSize가 0이거나 작으면 도메인 오류 가능 | dry-run에서 실제 BoxSize·좌표 범위 확인 |
 | float32 속도 | 운동량 0 검사에 round-off 존재 | float32 eps 기반 허용오차 사용 |
+| SI→코드 속도 100배 오류 | 접촉 시간·충돌변수·각이 모두 틀어짐 | `100*U_t/U_L` 회귀 추가, E-048 기록 |
+| 초기 `b/rc>1` 오판 | 정상 중력 집속 궤도를 FAIL 처리 | 접촉 `b`·`B`·`rp<=rc`로 판정 분리 |
 | R99 외곽 민감도 | 접촉 거리·v_esc 변동 | R50/R90/R99/Rmax 비교 후 승인 |
 | YAML 86400 s 등 | 계산 시간·스냅샷 수·디스크 사용량 | 사용자 승인 전 실행 금지 |
 | Restart 1시간 | 파일 수·용량 증가 | 필요 시 delta_hours 조정 |

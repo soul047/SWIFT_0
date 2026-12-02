@@ -513,3 +513,15 @@ T3 스크립트 수정본(SHA-256 a4fa8f02…, 커밋 f9161eb0…)을 WSL에서 
 - 안전: `--write`를 절대 전달하지 않고, 실행 전후 `/tmp/T4_COMBINED_DRYRUN.hdf5` 부재를 확인한다. T10 원본과 Git 작업 트리는 수정하지 않는다.
 - 가짜 HDF5 시험: PASS=31, FAIL=0, WARN=3, exit 0, 출력 HDF5 미생성. WARN은 SciPy 부재로 접촉 시간 미계산·미승인 물리조건 등이다.
 - 실제 T10 결과는 아직 없다. WSL 실행 명령과 판정 규칙은 `GPT/docs/T4_ACTUAL_DRYRUN.md`에 기록했다. 래퍼 고정 커밋은 252a7ded…이다. 이 단계는 T4 완료나 SWIFT 실행 승인이 아니다.
+## E-048 — T4 실제 DRY-RUN FAIL 원인 분석 및 속도·기하 수정 (2026-12-02, Manus)
+사용자가 WSL에서 1차 실제 T10 DRY-RUN을 실행한 결과(사용자 보고): PASS=34, FAIL=1, WARN=2. 실제 결합 HDF5는 생성되지 않았고 T10 원본 SHA-256은 사전·사후 동일했다. FAIL은 충돌 기하(`impact_parameter_normalized=1.242591`, `impact_angle_deg=None`, `time_to_contact=8033.494 s`)였다. T4는 CONDITIONAL PASS를 유지하며 실제 결합 파일 생성·SWIFT 실행은 하지 않았다.
+- 원인 1(확정): WoMa `impact_pos_vel_b_v_c_t`는 SI m/s를 반환한다. SWIFT 코드 속도 단위는 `U_L/U_t` cm/s이므로 `v_code = v_SI * 100[cm/m] * U_t / U_L`이어야 한다. 기존 `vel_i_rel/(U_L/U_t)`는 100 cm/m 인자를 빠뜨려 정확히 100배 작았다. T3 단위 `U_L=1e8 cm`, `U_t=1 s`에서 수정 전 계수는 1e-8, 수정 후는 1e-6이다.
+- 수정 전 실제 보고: target `[6.345617031e-6, -2.470563138e-6, 0]`, impactor `[-4.237381010e-5, 1.649755615e-5, 0]` 코드. 수정 후 기대: target `[6.345617031e-4, -2.470563138e-4, 0]`, impactor `[-4.237381010e-3, 1.649755615e-3, 0]` 코드. 상대속도 크기는 52.28 m/s에서 5228.17 m/s로 바뀐다.
+- 원인 2(확정): WoMa `b=sin(B)`는 접촉 시점 `y_c=b*r_c`의 값이다. 초기 위치의 `h/(v*r_c)=1.242591`은 중력 집속 때문에 1보다 클 수 있으며 오류가 아니다. 기존 래퍼가 초기 b를 접촉 b로 오판해 `B=None`으로 만들고 FAIL 처리했다. 수정 후 래퍼는 초기 b와 접촉 b를 분리하고, 접촉 b·접촉 B·`rp<=r_c`로 판정한다.
+- 원인 3(확정): `time_to_contact=8033.494 s`는 속도 100배 오류의 결과다. 샌드박스 독립 적분에서 수정 속도 3600.5 s, 100배 작은 속도 8051.5 s를 재현했다. 수정 래퍼는 SciPy가 있으면 `solve_ivp`, 없으면 자체 적응형 RK4를 쓴다. SciPy 부재는 더 이상 WARN 사유가 아니다.
+- 원인 4(확정): `1.231435602e37 J`는 before(각 입력의 원래 COM 위치·속도)와 after(설계 충돌 배치)가 동일 물리 상태가 아니어서 생긴 차이다. 에너지 보존 실패가 아니다. 수정 래퍼는 내부 KE 변화(강체 이동·균일 부스트 불변)와 궤도 KE·상호 PE 변화(설계 변경)를 분리한다.
+- 수정 파일: `GPT/scripts/t4_build_combined_ic.py`에 `si_velocity_to_code()`와 `velocity_conversion` 보고 추가; `GPT/scripts/t4_actual_dryrun.py`에 접촉 b/B 판정, RK4 폴백, 에너지 분리, 설계값 비교, 시험용 `--expected-conversion-sha` 추가; `GPT/scripts/t4_conversion_regress.sh`의 가짜 HDF5를 `U_t=1 s`로 바꾸고 독립 WoMa 호출 기반 속도 회귀 추가.
+- 코드 커밋: `5ec26b6476f5177d33fb718269066f5b2029be90`. 변환 스크립트 SHA-256 `198db80fc6f4b55674b2e865d6b8d75881a4fa50d1282cf608d8f88b1b53f082`, 래퍼 SHA-256 `bdee7bfe1e1cddb64be129acbbf71ce35020c5399c8226baa649a6cb35810062`, 회귀 스크립트 SHA-256 `3484d5c146c855372b09cbe7dbd9f347b7d9c3a24f7c52f1d75a384171cf8240`.
+- 가짜 회귀: 변환 18종 PASS=18, FAIL=0. 래퍼 PASS=37, FAIL=0, WARN=2, exit 0. 가짜 시험에서 초기 b/rc=1.2419465, 접촉 b/rc=0.7070989, 접촉 B=44.99936°, 접촉 시간 3599.97 s, 출력 HDF5 미생성.
+- 문서: `GPT/docs/T4_ACTUAL_DRYRUN.md`에 실제 1차 결과·원인·수정 후 기대값·WSL 재실행 명령·성공 기준을 갱신. `GPT/docs/T4_CONVERSION_PLAN.md`에 속도 변환식·접촉 b 정의·회귀 21번을 반영.
+- 남은 일: 사용자가 수정 커밋 `5ec26b64…`의 고정 URL로 WSL 재실행 → PASS/FAIL/WARN과 `/tmp/t4_dryrun.json`, `/tmp/t4_actual_dryrun_report.json` 제출 → Manus 검토. 그 전에는 실제 결합 HDF5 생성·SWIFT 실행·물리조건 승인을 하지 않는다.
