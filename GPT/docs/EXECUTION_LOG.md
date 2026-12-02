@@ -779,3 +779,9 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - min/max가 0.0000으로 출력된 원인: viewer `read_snapshot()`이 `Unit length in cgs (U_L)`을 `/Header`에서만 찾는다. T4 결합 HDF5는 `/Units` 그룹에 단위를 저장하므로 viewer가 1.0으로 폴백해 좌표가 약 1e-8배로 축소됐다.
 - 패치 스크립트 `GPT/scripts/t6_fix_snapshot_units.py`: `/Header` → `/Units` 순으로 단위를 읽고, 없으면 1.0. app.py 백업·정확히 1회 교체·py_compile·import 검증. 합성 app.py 시험 PASS, 재실행 시 교체 거부 확인.
 - HDF5·SWIFT·T4 원본은 수정하지 않는다. 서버 재기동 후 좌표 스케일을 재검증한다.
+
+## E-076 — T6 단위 패치 적용·좌표 스케일 정상화 (2026-12-03, Manus)
+- `t6_fix_snapshot_units.py` 실행 PASS: 백업 `app.py.bak_T6UNIT_20261203_010333`, `PATCHED`, `PY_COMPILE OK`, `IMPORT OK` (8 routes).
+- 서버 재기동: PID 11785 → 11946. `/health` ok, `/api/snapshots` count=25, T4-2 경로, 0000–0024.
+- 스케일 정상화: [0] -1.6453~4.5139, [12] -19.9664~19.3952, [24] -20.2008~19.1613 Earth radii. 패치 전에는 모두 0.0000.
+- 다음: 브라우저 충돌 뷰어(`/`)에서 0→12→24 프레임 재생·일시정지·이동 확인. HDF5 미수정.
