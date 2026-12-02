@@ -21,9 +21,9 @@
 ### 1.2 스크립트
 
 - `GPT/scripts/t4_r99_boundary_audit.py`
-- 커밋 `a13adfe5f`
-- SHA-256 `436ab93d4c0c9d2c020dff5e01c8c1c7c88daf17315d17bfc90fbf49a5941568`
-- 버전 `2026-12-02.2`. 최초 실행에서 SWIFT Header의 `Code`가 bytes여서 `json.dump`가 실패했고, bytes/bytes 배열을 UTF-8 문자열로 변환하도록 수정했다. 합성 HDF5로 재현 테스트 통과.
+- 커밋 `35a119073`
+- SHA-256 `517b8d234a9fb3dab19e3513da627b0f02a7b1ee18a754ff03470afb2654fc62`
+- 버전 `2026-12-02.3`. 최초 실행에서 SWIFT Header의 `Code`가 bytes여서 `json.dump`가 실패했고, bytes/bytes 배열을 UTF-8 문자열로 변환하도록 수정했다. 이어 point-mass boundness에서 `r_km`를 m로 환산하지 않아 에너지가 1000배 과대 계산된 단위 버그를 수정했다. Bound fraction과 판정은 변하지 않지만 절대 에너지 값은 수정본으로 재산출한다. 합성 HDF5로 재현 테스트 통과.
 - 읽기 전용. `h5py.File(path, "r")`만 사용하며 HDF5를 쓰지 않는다.
 - 출력 JSON: `/tmp/t4_r99_boundary_audit.json`
 
@@ -32,8 +32,8 @@
 ```bash
 cd /home/soulm && \
 curl -fsSL -o /tmp/t4_r99_boundary_audit.py \
-  https://raw.githubusercontent.com/soul047/SWIFT_0/a13adfe5f/GPT/scripts/t4_r99_boundary_audit.py && \
-echo "436ab93d4c0c9d2c020dff5e01c8c1c7c88daf17315d17bfc90fbf49a5941568  /tmp/t4_r99_boundary_audit.py" | sha256sum -c - && \
+  https://raw.githubusercontent.com/soul047/SWIFT_0/35a119073ec66779fed3146ed7e001dd0b93be70/GPT/scripts/t4_r99_boundary_audit.py && \
+echo "517b8d234a9fb3dab19e3513da627b0f02a7b1ee18a754ff03470afb2654fc62  /tmp/t4_r99_boundary_audit.py" | sha256sum -c - && \
 /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python \
   /tmp/t4_r99_boundary_audit.py \
   --target /home/soulm/SWIFT-settling-build/examples/Planetary/settling_run_20261201a_target/snapshots/demo_target_n50_0005.hdf5 \

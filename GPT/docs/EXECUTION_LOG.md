@@ -558,8 +558,9 @@ T3 스크립트 수정본(SHA-256 a4fa8f02…, 커밋 f9161eb0…)을 WSL에서 
 - 문서: `GPT/docs/T4_RADIUS_SENSITIVITY_AUDIT.md` 신규, `T4_RADIUS_SENSITIVITY.md` 8절에 연결. T4 티켓·PROJECT_STATUS 반영.
 ## E-052 — T4 R99 외곽 1%·SmoothingLength 감사 스크립트 준비 (2026-12-02, Manus)
 R99를 T4 공식 반경으로 확정하기 전의 마지막 읽기 전용 감사를 준비했다. 실제 T10 HDF5는 Manus 클라우드에서 접근할 수 없으므로, 사용자가 WSL에서 실행할 스크립트와 절차를 먼저 작성했다.
-- 스크립트: `GPT/scripts/t4_r99_boundary_audit.py`. 커밋 `a13adfe5f`, SHA-256 `436ab93d4c0c9d2c020dff5e01c8c1c7c88daf17315d17bfc90fbf49a5941568`.
+- 스크립트: `GPT/scripts/t4_r99_boundary_audit.py`. 커밋 `35a119073`, SHA-256 `517b8d234a9fb3dab19e3513da627b0f02a7b1ee18a754ff03470afb2654fc62`.
   - 최초 WSL 실행에서 SWIFT Header `Code`가 bytes여서 JSON 저장이 실패했다. `bytes`/`np.bytes_` 및 bytes 배열을 UTF-8 문자열로 변환하는 `clean()`/`py_scalar()` 수정 후 합성 HDF5(Header bytes 포함) 회귀 테스트 통과. 스크립트 버전 `2026-12-02.2`.
+  - 2차 WSL 실행은 JSON 저장까지 성공했으나, point-mass boundness가 `r_km`를 m로 환산하지 않아 E_pm이 1000배 과대 계산되는 단위 버그를 발견했다. `r_m = r_km*1000`으로 수정. Bound fraction 1.0과 A/B/C 판정은 변하지 않지만, 최종 표의 절대 E_pm 값은 수정본으로 재산출한다. 스크립트 버전 `2026-12-02.3`.
 - 입력: T10 target `settling_run_20261201a_target/snapshots/demo_target_n50_0005.hdf5`, impactor `settling_run_20261201a_impactor/snapshots/demo_impactor_n50_0005.hdf5`. 읽기 전용, 실행 전후 SHA-256 비교.
 - 조사 항목: 질량 가중 R50/R90/R99/Rmax, `r>R99` 외곽 1%의 입자 수·질량·밀도·MaterialID·ParticleID·속도, Potentials 기반 boundness(보조: 구형 M_enc 근사), `ProgenitorParticleIDs`/`SplitCounts`/`SplitTrees` proxy, low-density heuristic, 0.9 R99–Rmax 20-bin radial profile, SmoothingLengths min/median/p90/p95/p99/max, 22.64 km 및 천체별 9.56/13.08 km 대 h 비율, cKDTree 최근접 이웃 h/nn, E-049 접촉 방향 forward/backward 분석.
 - collar 직접 flag는 HDF5에 없으므로 `NOT_AVAILABLE`로 남기고, `ProgenitorParticleIDs`·`SplitCounts`·저밀도 heuristic을 구분해 보고하도록 설계했다.
