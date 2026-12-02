@@ -323,3 +323,4 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 2026-12-02 19:35 T4-2 준비 완료(실행 전): 빌더에 `--box-size-code` 추가(기본 동작 불변, SHA `6c059cac...`), 합성 회귀 **PASS=23 FAIL=0**, 독립 감사 `t4b_audit.py` 합성 24/24 PASS, 읽기 전용 사전검증 `t4b_preflight.sh` 합성 **PASS=21 FAIL=0**. 실제 결합 HDF5·SWIFT 실행 없음. BoxSize 254.84 code(254,840 km), 나머지 조건 유지. 계획: `T4B_PLAN.md` (E-061).
 - 2026-12-02 19:41 T4-2 실행 도구 준비: `t4b_build_combined.sh`(합성 15/15), `t4b_write_yaml.sh`(39/39), `t4b_run_swift.sh`(16/16), `t4_final_verify.py`에 `--tag` 추가. 실제 결합 HDF5·SWIFT 실행 없음. 다음은 빌드 명령 (E-062).
 - 2026-12-02 19:48 T4-2 결합 HDF5 생성 PASS: `DemoImpactRun4/t4_combined_r99_box4.hdf5`, SHA-256 `a2b87984...`, 빌드 검증 PASS=15 FAIL=0, STEP 4 FAIL=0, T4-1/T10 불변. `swift` 미실행. 다음은 YAML 생성 (E-063).
+- 2026-12-02 19:49 T4-2 YAML 생성 PASS: `t4_impact_r99_box4.yml`, SHA-256 `11553465...`, 39/39 PASS, 34키·EOS·결합 SHA 검증. `swift` 미실행. 다음은 실제 충돌 계산 (E-064).

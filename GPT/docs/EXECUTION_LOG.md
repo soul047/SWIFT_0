@@ -698,3 +698,10 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - STEP 4 독립 검증 PASS(FAIL=0), 매니페스트 `DemoImpactRun4/t4b_manifest.json` 작성
 - T4-1 combined/YAML/binary SHA, T10 target/impactor SHA 모두 불변. `swift` 미실행.
 - 다음: `t4b_write_yaml.sh`로 `t4_impact_r99_box4.yml` 생성.
+
+## E-064 — T4-2 YAML 생성 PASS (2026-12-02, Manus)
+사용자가 19:49:31 WSL에서 `t4b_write_yaml.sh`를 실행했다. 결과는 **PASS=39 FAIL=0, STATUS=PASS, swift_not_run=True**.
+- YAML: `DemoImpactRun4/t4_impact_r99_box4.yml`, SHA-256 `115534657cae2218d33af79615449efd5e978ff52ffc01058cc6717b45146c70`
+- RUN_ID `r99_box4`, 34개 리프 키, 28개 핵심 라인, EOS 두 경로, 결합 HDF5 SHA(`a2b87984...`) 일치 확인.
+- 매니페스트: `DemoImpactRun4/t4b_yaml_manifest.json`.
+- 다음: `t4b_run_swift.sh --foreground`로 실제 충돌 계산 시작. 예상 2.5–3.0시간.
