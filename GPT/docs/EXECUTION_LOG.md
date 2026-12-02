@@ -767,3 +767,9 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `app.py` line 10: `DATA_DIR`은 `SWIFT_SNAPSHOT_DIR` 환경변수로 변경 가능. line 11: `PATTERN`은 `SWIFT_SNAPSHOT_PATTERN` 환경변수로 변경 가능(기본 `demo_impact_n50_*.hdf5`).
 - 현재 서버: `DemoImpact/snapshots` 14개를 보고 있음. 코드 패치 없이 환경변수 재기동으로 T4-2 25개를 볼 수 있다.
 - 다음: 기존 서버를 종료하고 같은 포트에서 T4-2 경로·패턴으로 재기동. 새 로그는 `/tmp/swift-viewer-8765-t6.log`에 남기고 기존 로그는 보존.
+
+## E-074 — T6 데이터 디렉터리 전환 PASS (2026-12-03, Manus)
+- 기존 서버 PID 520 종료, 새 서버 PID 11785 기동. `/health` ok.
+- `/api/snapshots`: `count=25`, `data_dir=/home/soulm/SWIFT/examples/Planetary/DemoImpactRun4/snapshots`, 파일 `t4_impact_r99_box4_0000.hdf5`–`0024.hdf5`.
+- 새 로그 `/tmp/swift-viewer-8765-t6.log`; 기존 `/tmp/swift-viewer-8765.log`는 보존.
+- 다음: `/api/snapshot/0`, `/api/snapshot/12`, `/api/snapshot/24`의 total/count/positions/유한값 검증.
