@@ -45,7 +45,7 @@ except Exception as exc:  # pragma: no cover
 
 G_SI = 6.67430e-11
 M_EARTH_KG = 5.9722e24
-SCRIPT_VERSION = "2026-12-02.2"
+SCRIPT_VERSION = "2026-12-02.3"
 
 
 def sha256_file(path):
@@ -264,7 +264,8 @@ def body_audit(path, body_name, overlap_km, contact_dir):
         else:
             out["potential"] = {"status": "NOT_AVAILABLE", "reason": "PartType0/Potentials missing"}
 
-        e_pm = 0.5 * speed[mask] ** 2 - G_SI * m_enc[mask] / np.maximum(r_km[mask], 1.0)
+        r_m = r_km[mask] * 1000.0
+        e_pm = 0.5 * speed[mask] ** 2 - G_SI * m_enc[mask] / np.maximum(r_m, 1.0)
         b_pm = e_pm < 0.0
         out["pointmass"] = {
             "definition": "0.5*|v-vcom|^2 - G*M_enc(<r)/r, J/kg; bound if < 0 (spherical proxy)",
