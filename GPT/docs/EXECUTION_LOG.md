@@ -619,3 +619,15 @@ R99 확정 전 마지막 읽기 전용 감사를 WSL에서 완료하고 실제 J
 - **T4는 CONDITIONAL PASS 유지.** YAML 최종 확정·SWIFT 충돌 계산·T4 완료·T5 이후 착수는 별도 승인 전 금지.
 - 2026-12-02 15:42 실제 WSL 2차 실행: **PASS=62 FAIL=0 WARN=5 INFO=7, status=PASS, exit 0**. `YAML missing keys` PASS, `YAML derived keys` INFO, `IC file_name`·`combined SHA-256`·`proposed YAML absent` 모두 PASS. 결합 HDF5 5,586,659 B, SHA-256 `af570fdf...`, N=118,327, 총질량 6.07707027991637, `Flag_Entropy_ICs=0`, EOS 두 파일 SHA-256, `swift` 1,712,160 B, `config.h` impact 설정 확인. YAML 파일은 생성되지 않았고 `swift`도 실행하지 않았다.
 - 판정: **T4 YAML 확정 전 읽기 전용 사전점검 PASS.** 다음은 T4 YAML 실제 생성 승인, 그다음 SWIFT 충돌 계산 별도 승인이다. T4는 CONDITIONAL PASS 유지.
+
+## E-056 — T4 YAML 실제 생성 PASS (2026-12-02, Manus)
+
+사용자가 2026-12-02 15:45에 `time_end=86400`, snapshot 3600 s, statistics 600 s, restart 1 h/onexit 값과 `t4_impact_r99.yml` 실제 생성을 승인했다. `swift` 실행은 승인하지 않았다.
+
+- 생성 스크립트 `GPT/scripts/t4_write_yaml.sh`, 커밋 `7c17711859858a21f21fe83666b20355851c99c0`, SHA-256 `c9685cba7a913ceb8efa16e25f339a234fe4fc2088a080ed5cf45354fef6ed64`. 고정 커밋 `66ba7cb649489514d0ba209e6f12ad4f34295f98`의 초안(SHA-256 `1a7d006d...`)을 받아 검증했다.
+- 변환: 초안 DRAFT 머리말을 승인 사실·입력 SHA·실행 명령 머리말로 교체, `<RUN_ID>` 5곳을 `r99`로 치환, `# PROPOSAL` 주석 제거. 키 이름과 값은 초안 그대로.
+- 실제 WSL 실행(15:51:09–15:51:10): **PASS=41 FAIL=0, STATUS=PASS, exit 0**. `yaml_written=True`, `swift_not_run=True`.
+- 출력: `/home/soulm/SWIFT/examples/Planetary/DemoImpactRun3/t4_impact_r99.yml`, 2,202 B, SHA-256 `5f8a8d4edd2a2d9d51ddccf0d0878c4029cefcff1fd2b918bc151424b74b9581`. 리프 키 34개, `<RUN_ID>`·PROPOSAL 잔존 0.
+- 결합 HDF5 SHA-256은 실행 전후 `af570fdf...`로 동일했다. EOS 두 파일 경로도 확인했다.
+- 샌드박스 사전 시험: 가짜 결합 HDF5로 PASS=41, 부정 회귀 3건(기존 YAML 존재, 결합 SHA 불일치, 초안 변조)은 모두 exit 1로 중단하고 YAML을 만들지 않았다.
+- 판정: **T4 YAML 실제 생성 PASS.** 다음 승인은 `/home/soulm/SWIFT/swift -t 8 -f t4_impact_r99.yml` 실행이다. T4는 **CONDITIONAL PASS** 유지.

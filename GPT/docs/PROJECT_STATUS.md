@@ -67,7 +67,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | 천체별 질량·속도·충돌각 검증 | 통과 (T2) | 0.8855/0.1328 M⊕, 45.05°, 접촉까지 3601.5 s — GPT/docs/T2_VALIDATION.md |
 | YAML/EOS/MaterialID 검증 | MaterialID·EOS 통과, YAML 경로는 T3 | ID 400/402, 전 입자 압력오차 ≤0.33%; YAML/EOS 경로 검증은 T3 |
 | T4 결합 HDF5 생성·독립 검증 | 완료 (2026-12-02, R99/B=45°/v_c=1.0 v_esc/t=3600 s) | `DemoImpactRun3/t4_combined_r99.hdf5`, STEP 4 PASS=42 FAIL=0 WARN=2 |
-| T4 YAML 확정 전 사전점검 | 실제 WSL 2차 PASS (2026-12-02 15:42), YAML 생성 승인 대기 | `T4_YAML_PREFLIGHT.md`, PASS=62 FAIL=0 WARN=5 INFO=7 |
+| T4 YAML 생성 | 완료 (2026-12-02 15:51), SWIFT 실행 승인 대기 | `DemoImpactRun3/t4_impact_r99.yml`, 2,202 B, SHA `5f8a8d4e...`, 생성 PASS=41 FAIL=0 |
 | T4 SWIFT 충돌 계산 | 미실행, 별도 승인 필요 | T4 YAML 확정·실행 승인 전 금지. T4는 CONDITIONAL PASS 유지 |
 | 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
 | Flask 서버 | 로컬 기동 및 HTTP 검사 성공 | PID 54501, 127.0.0.1:8765 LISTEN, 네 라우트 HTTP 200 |
@@ -297,3 +297,10 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 1차 수정 직후에는 실제 WSL 재실행 전이었고, 이후 2차 실행에서 PASS=62 FAIL=0을 확인했다. YAML 파일은 생성되지 않았고 `swift`는 실행되지 않았다. **T4는 CONDITIONAL PASS 유지.**
 - 2026-12-02 15:42 실제 WSL 2차 실행: **PASS=62 FAIL=0 WARN=5 INFO=7, status=PASS, exit 0**. `YAML missing keys` PASS, `YAML derived keys` INFO, `IC file_name`·`combined SHA-256`·`proposed YAML absent` PASS. YAML 파일 미생성, `swift` 미실행.
 - 판정: **T4 YAML 확정 전 읽기 전용 사전점검 PASS.** 다음은 T4 YAML 실제 생성 승인, 그다음 SWIFT 충돌 계산 별도 승인. **T4는 CONDITIONAL PASS 유지.**
+## T4 YAML 실제 생성 — 2026-12-02 (Manus, E-056)
+- 사용자 승인(15:45) 후 생성 스크립트 `GPT/scripts/t4_write_yaml.sh`(커밋 `7c177118...`, SHA `c9685cba...`)로 실제 WSL에서 생성했다.
+- 결과: **PASS=41 FAIL=0, STATUS=PASS, exit 0**. `yaml_written=True`, `swift_not_run=True`.
+- 출력: `/home/soulm/SWIFT/examples/Planetary/DemoImpactRun3/t4_impact_r99.yml`, 2,202 B, SHA-256 `5f8a8d4edd2a2d9d51ddccf0d0878c4029cefcff1fd2b918bc151424b74b9581`. 리프 키 34개, `<RUN_ID>`·PROPOSAL 잔존 0.
+- 결합 HDF5 SHA-256 실행 전후 `af570fdf...` 동일. EOS 두 파일 경로 확인.
+- 승인 값: `time_end=86400`, snapshot 3600 s, statistics 600 s, restart 1 h/onexit.
+- 다음 승인: `swift -t 8 -f t4_impact_r99.yml` 실행. 그 전까지 **T4는 CONDITIONAL PASS 유지.**

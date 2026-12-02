@@ -2,7 +2,7 @@
 
 - 작성: Manus
 - 작성일: 2026-12-02
-- 상태: **실제 WSL 2차 실행 PASS (2026-12-02 15:42). 제안값·YAML 생성 승인 완료(15:45), 생성 명령 실행 대기**
+- 상태: **실제 WSL 2차 실행 PASS (15:42). YAML 실제 생성 PASS (15:51). SWIFT 실행 승인 대기**
 - 범위: T4 YAML 초안을 메모리에서만 `r99`로 치환해 공식 Demo YAML·실제 결합 HDF5·EOS·바이너리·SWIFT 소스와 대조한다.
 - 금지 준수: YAML 파일 생성·수정 없음, 결합 HDF5 수정 없음, `swift` 실행 없음, T4 완료 처리 없음.
 
@@ -297,3 +297,24 @@ bash /tmp/t4_write_yaml.sh
 | `초안 SHA-256 불일치` | 고정 커밋 초안이 다름 | 중단하고 보고한다. 우회하지 않는다 |
 | `최종 YAML SHA-256 불일치` | 변환 결과가 승인본과 다름 | 파일을 지우지 말고 내용을 보고한다 |
 | `EOS ... 없음` | 상대경로 불일치 | RUN_DIR 구조를 재확인한다 |
+
+### 11.1 실제 WSL 생성 결과 — PASS (2026-12-02 15:51)
+
+사용자가 11절 명령을 실행했다. 결과는 **PASS=41 FAIL=0, STATUS=PASS, exit 0**이었다.
+
+```text
+/tmp/t4_write_yaml.sh: OK
+PASS | proposed YAML absent
+PASS | combined SHA-256 before | af570fdf...
+PASS | draft SHA-256 | 1a7d006d...
+PASS | YAML written
+PASS | leaf key count | 34
+PASS | final YAML SHA-256 | 5f8a8d4edd2a2d9d51ddccf0d0878c4029cefcff1fd2b918bc151424b74b9581
+PASS | combined SHA-256 unchanged | af570fdf...
+size_bytes=2202
+STATUS=PASS
+yaml_written=True
+swift_not_run=True
+```
+
+생성 파일: `/home/soulm/SWIFT/examples/Planetary/DemoImpactRun3/t4_impact_r99.yml`, 2,202 B, SHA-256 `5f8a8d4e...`. 결합 HDF5는 변경되지 않았다. `swift`는 실행하지 않았다.
