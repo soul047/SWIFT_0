@@ -394,3 +394,7 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 적용 스크립트 **PASS**: checks=13 failures=0, backup `.bak_T5VIS_20261203_014424`.
 - app.py T5 블록 삽입, static 3파일 교체, style 추가, import OK. HDF5/YAML SHA 5개 unchanged.
 - 기존 서버는 아직 old app.py. 재시작 전 새로고침은 레거시 모드. 재시작 승인 대기.
+## T5 v1 실제 데이터 검증 — 2026-12-03 01:51 (Manus)
+- 서버 재시작 PID 12259, `/api/snapshot/meta` count=25, density 0.0192–12.322 g/cm³, ie 1.101e10–8.590e11 erg/g, origin 101,131/17,196.
+- `t5_verify_viewer.py` **PASS**: checks=203, failures=0, warnings=0. 25개 로딩·좌표 불변·MaterialID/Origin·SHA 5개 확인.
+- 다음: 브라우저 4색 모드·재생·카메라·녹화 실제 확인 및 스크린샷.

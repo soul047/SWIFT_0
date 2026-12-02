@@ -855,3 +855,10 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - HDF5/YAML SHA-256 5개 전부 unchanged. T4-2 산출물·YAML·SWIFT 계산 변경 없음.
 - 기존 서버는 아직 old app.py로 실행 중. 재시작 전 브라우저 새로고침 시 레거시 positions-only 모드로 표시됨.
 - 다음: 사용자 재시작 승인 후 T5 env로 재기동, `/api/snapshot/meta`·`/full` 확인, `t5_verify_viewer.py` 실행.
+
+## E-087 — T5 v1 실제 T4-2 25개 스냅샷 검증 PASS (2026-12-03, Manus)
+- 서버 재시작: OLD_PID=11946 → NEW_PID=12259, T5 env (`SWIFT_SNAPSHOT_DT=3600`, `SWIFT_ORIGIN_SPLIT=101131`).
+- `/api/snapshot/meta`: count=25, density 0.0192229–12.32205 g/cm³, ie 1.10143e10–8.58994e11 erg/g, origin target 101,131 / impactor 17,196.
+- density/ie 전역 범위가 초기 스냅샷보다 넓은 것은 충돌 후 저밀도 잔해·충격 가열 입자를 포함하기 때문. 초기 스냅샷 0 값은 3.08–12.30 g/cm³, 1.12e10–9.51e10 erg/g.
+- `t5_verify_viewer.py`: checks=203 failures=0 warnings=0, `STATUS=PASS`. 25개 전부 로딩, count 118,327/118,220/117,418, legacy/full 좌표 allclose 1e-6, MaterialID 82,843/35,484, Origin 101,131/17,196, SHA 5개 unchanged.
+- 다음: 브라우저 4색 모드·재생·카메라·녹화 확인 및 실제 스크린샷 확보.
