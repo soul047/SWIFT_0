@@ -761,3 +761,9 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - 원본 HDF5 mtime: target 2026-12-01 23:26:39, impactor 2026-12-01 23:27:56. 브라우저 확인 2026-12-03 00:41보다 이전이므로 T5 중 쓰기 없음.
 - SHA-256 기준선: target `594d18919ea0cae8e5809b5ea18517a693f4377b479c5901b16ec3e5a29306ae`, impactor `cc6c255ecdedc26827d4e15fe2a264ed06891822f19ad0713894e1e6f7062080`.
 - T5 완료. T5 이후 산출물은 T4의 CONDITIONAL PASS 상태를 승계한다. 다음은 T6 충돌 스냅샷 재생 준비.
+
+## E-073 — T6 읽기 전용 인벤토리 PASS (2026-12-03, Manus)
+- T4-2 스냅샷 25개 확인: `t4_impact_r99_box4_0000.hdf5`–`0024.hdf5`, 3,600초 간격, 356 MB.
+- `app.py` line 10: `DATA_DIR`은 `SWIFT_SNAPSHOT_DIR` 환경변수로 변경 가능. line 11: `PATTERN`은 `SWIFT_SNAPSHOT_PATTERN` 환경변수로 변경 가능(기본 `demo_impact_n50_*.hdf5`).
+- 현재 서버: `DemoImpact/snapshots` 14개를 보고 있음. 코드 패치 없이 환경변수 재기동으로 T4-2 25개를 볼 수 있다.
+- 다음: 기존 서버를 종료하고 같은 포트에서 T4-2 경로·패턴으로 재기동. 새 로그는 `/tmp/swift-viewer-8765-t6.log`에 남기고 기존 로그는 보존.
