@@ -325,3 +325,4 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 2026-12-02 19:48 T4-2 결합 HDF5 생성 PASS: `DemoImpactRun4/t4_combined_r99_box4.hdf5`, SHA-256 `a2b87984...`, 빌드 검증 PASS=15 FAIL=0, STEP 4 FAIL=0, T4-1/T10 불변. `swift` 미실행. 다음은 YAML 생성 (E-063).
 - 2026-12-02 19:49 T4-2 YAML 생성 PASS: `t4_impact_r99_box4.yml`, SHA-256 `11553465...`, 39/39 PASS, 34키·EOS·결합 SHA 검증. `swift` 미실행. 다음은 실제 충돌 계산 (E-064).
 - 2026-12-02 22:53 T4-2 SWIFT 완료: SWIFT_EXIT=0, t=86,400 s, step 18,161, 벽시계 약 3시간 03분. 최종 입자 117,418개, 제거 909개(T4-1 2,045개 대비 55.6% 감소). 입력 SHA 불변. 다음은 최종 검증 (E-065).
+- 2026-12-03 00:05 T4-2 최종 검증: Engineering PASS / Scientific CONDITIONAL, PASS=23 FAIL=0 WARN=0. T4-1 Scientific FAIL에서 개선. 정확한 bound loss·질량·에너지 수치는 JSON 추출 후 보고서에 기록 (E-066).

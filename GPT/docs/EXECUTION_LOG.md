@@ -713,3 +713,9 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `main: done. Bye.`, `engine_dump_restarts: Writing restart files` 확인.
 - 시작 후 combined SHA(`a2b87984...`)·YAML SHA(`11553465...`) 불변.
 - 다음: `t4_final_verify.py --tag r99_box4`로 질량·에너지·bound/unbound·최종 잔존을 계산하고 T4-1과 비교.
+
+## E-066 — T4-2 최종 검증 판정: Engineering PASS / Scientific CONDITIONAL (2026-12-03, Manus)
+사용자가 `t4b_final_verify.py --tag r99_box4`를 실행했다. 결과는 **Engineering PASS, Scientific CONDITIONAL, PASS=23 FAIL=0 WARN=0**. JSON: `/tmp/t4b_final_verify.json`.
+- T4-1은 Scientific FAIL(제거 질량의 결합 비율 56.9%, 전체의 0.9091%)이었고, T4-2는 CONDITIONAL로 개선됐다.
+- Scientific CONDITIONAL의 판정 규칙: unbound fraction 0.5–0.9, 또는 제거 질량 비율 1% 초과. 정확한 제거 질량·bound 비율·에너지 잔차는 JSON에서 추출해 최종 보고서에 기록한다.
+- 잠정 목표 bound loss ≤0.2% 달성 여부는 아직 단정하지 않는다.
