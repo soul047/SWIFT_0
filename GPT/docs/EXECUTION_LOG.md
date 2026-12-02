@@ -818,3 +818,10 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `/home/soulm/SWIFT/universe_simulator/static`: `app.js` 10,415 B/344줄, `index.html` 3,052 B/89줄, `style.css` 4,334 B/293줄.
 - Git status: `DemoImpact/plot_snapshots.py` 수정, `.backup`·`before_fix`·`original` 백업, `DemoImpactRun2/3/4` untracked. 사용자 변경·백업·실행 산출물은 건드리지 않는다.
 - 다음: `index.html`·`app.js`를 읽고 현재 `THREE.Points`/`PointsMaterial`·카메라·재생 루프 구조를 분석.
+
+## E-082 — T5 현재 렌더링 코드 분석 (2026-12-03, Manus)
+- `app.js`: 동일 geometry를 공유하는 두 `THREE.Points` 레이어. `glowMaterial` 파란색 AdditiveBlending size 0.16/opacity 0.68, `coreMaterial` 흰색 AdditiveBlending size 0.035/opacity 0.96. 중앙 흰색 과노출 원인.
+- `pointSize` 슬라이더는 두 레이어 크기를 동시에 스케일. `frameCamera`는 index 0에서만 호출.
+- `loadSnapshot()`은 `/api/snapshot/<index>`의 `positions`만 사용. 색상 모드·시간 표시·스냅샷 번호 표시 없음.
+- v1 방향: 단일 `THREE.Points` + 정점 색상 + NormalBlending, 데이터 필드 기반 색상, 기존 재생·녹화·OrbitControls 유지.
+- 다음: `app.py`·`style.css` 읽고 최소 패치 위치 확정.
