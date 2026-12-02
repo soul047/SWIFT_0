@@ -651,3 +651,12 @@ R99 확정 전 마지막 읽기 전용 감사를 WSL에서 완료하고 실제 J
 - 새 YAML: 2,199 B, SHA-256 `ea9efff17a08caef4ae30b75b0703f4a87a6eddfe9bd050472bfb5eb221f9326`. 머리말 실행 명령이 `swift -t 8 t4_impact_r99.yml`로 수정됐고, 본문 34키 값은 그대로다.
 - 결합 HDF5 SHA-256 `af570fdf...` 불변. 디렉터리에는 결합 HDF5, 새 YAML, 기존 YAML 백업, 실패 로그 4개 파일이 있다.
 - 다음: 수정 실행 스크립트(커밋 `83d52f34...`, SHA `3319d21d...`)로 포그라운드 재실행. T4는 CONDITIONAL PASS 유지.
+
+## E-059 — SWIFT 실행 모드 플래그 누락과 수정 (2026-12-02, Manus)
+
+16:03 두 번째 실행은 `SWIFT_EXIT=1`, `Error: At least one of --hydro, --external-gravity or --self-gravity must be chosen.`으로 즉시 종료됐다.
+
+- 원인: SWIFT 2026.04는 실행 모드 플래그를 명시해야 한다. 우리 T10 settling 스크립트(`GPT/scripts/t10_settling_run.sh` 214행)는 `--hydro --self-gravity --threads=8`으로 실행해 성공했는데, T4 명령에는 이 플래그가 빠져 있었다.
+- 영향: SWIFT가 YAML을 읽기 전에 종료됐다. snapshots·restart·statistics는 생성되지 않았고 입력 SHA는 그대로였다. 실패 로그 8,053 B가 남았다.
+- 수정: 생성·실행 스크립트 명령을 `swift --hydro --self-gravity --threads=8 t4_impact_r99.yml`로 바꿨다. YAML 머리말도 같은 명령으로 바꾸므로 새 SHA는 `cea49271295e7c195daa0c41836e7324a4266dd69bf72042976c12007ef6e7a2`(2,229 B)다. 가짜 swift로 인자 전달을 확인했다.
+- WSL 처리: 현재 YAML(`ea9efff1...`)과 실패 로그는 삭제하지 않고 `t4_impact_r99.selfgrav_fix.bak_20261202`, `swift_run_failed_20261202_160353.log`로 보존한 뒤 재생성·재실행한다.

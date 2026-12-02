@@ -22,7 +22,7 @@ COMBINED="$RUN_DIR/t4_combined_r99.hdf5"
 DRAFT_URL="${T4_DRAFT_URL:-https://raw.githubusercontent.com/soul047/SWIFT_0/66ba7cb649489514d0ba209e6f12ad4f34295f98/GPT/docs/T4_YAML_DRAFT.yml.txt}"
 DRAFT_SHA="1a7d006dbfbddce75905c706e82c2eac41068d4a8d5ca46fb7492866e27902d5"
 COMBINED_SHA="${T4_COMBINED_SHA:-af570fdfad9d41cfe698ffd48221209d5ea9a62dd24c922ff3b9ed363f99ef28}"
-EXPECTED_FINAL_SHA="ea9efff17a08caef4ae30b75b0703f4a87a6eddfe9bd050472bfb5eb221f9326"
+EXPECTED_FINAL_SHA="cea49271295e7c195daa0c41836e7324a4266dd69bf72042976c12007ef6e7a2"
 
 PASS=0
 FAIL=0
@@ -93,7 +93,7 @@ ok "draft <RUN_ID> count | 5"
 # EOS paths ../EoSTables/ resolve from
 #   /home/soulm/SWIFT/examples/Planetary/DemoImpactRun3/
 # Run only after separate approval of the SWIFT execution:
-#   /home/soulm/SWIFT/swift -t 8 t4_impact_r99.yml
+#   /home/soulm/SWIFT/swift --hydro --self-gravity --threads=8 t4_impact_r99.yml
 # =====================================================================
 HDR
   echo

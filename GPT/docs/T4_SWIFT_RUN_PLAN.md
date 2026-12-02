@@ -2,14 +2,14 @@
 
 - 작성: Manus
 - 작성일: 2026-12-02
-- 상태: **실행 승인 완료(포그라운드). 2026-12-02 15:56 첫 실행은 CLI 오류(-f)로 즉시 종료. 명령 수정 후 재실행 대기.**
-- 전제: `DemoImpactRun3/t4_impact_r99.yml`을 머리말 수정판으로 재생성해야 한다(새 SHA-256 `ea9efff1...`, 2,199 B). 결합 HDF5 SHA-256 `af570fdf...` 불변.
+- 상태: **실행 승인 완료(포그라운드). 첫 실행은 `-f` 오류, 두 번째는 모드 플래그 누락으로 즉시 종료. 세 번째 실행 대기.**
+- 전제: `DemoImpactRun3/t4_impact_r99.yml`을 플래그 반영판으로 재생성해야 한다(새 SHA-256 `cea49271...`, 2,229 B). 결합 HDF5 SHA-256 `af570fdf...` 불변.
 
 ## 1. 승인 대상
 
 ```bash
 cd /home/soulm/SWIFT/examples/Planetary/DemoImpactRun3
-/home/soulm/SWIFT/swift -t 8 t4_impact_r99.yml
+/home/soulm/SWIFT/swift --hydro --self-gravity --threads=8 t4_impact_r99.yml
 ```
 
 작업 디렉터리는 반드시 `DemoImpactRun3`이다. YAML의 `snapshots`, `statistics.txt`는 상대경로이고, EOS `../EoSTables/`도 이 디렉터리 기준으로 해석된다.
@@ -36,7 +36,7 @@ cd /home/soulm/SWIFT/examples/Planetary/DemoImpactRun3
 ## 3. 백그라운드 실행 방식
 
 ```text
-setsid bash -c '/home/soulm/SWIFT/swift -t 8 t4_impact_r99.yml; rc=$?; echo "SWIFT_EXIT=$rc" >> swift_run.log' \
+setsid bash -c '/home/soulm/SWIFT/swift --hydro --self-gravity --threads=8 t4_impact_r99.yml; rc=$?; echo "SWIFT_EXIT=$rc" >> swift_run.log' \
   > swift_run.log 2>&1 < /dev/null &
 ```
 
@@ -112,3 +112,13 @@ Usage: swift [options] param-file
 ```
 
 수정 후 명령은 `swift -t 8 t4_impact_r99.yml`이다. YAML 머리말도 같은 오류를 갖고 있었으므로 재생성한다. 실패 로그와 기존 YAML은 삭제하지 않고 이름을 바꿔 보존한다.
+
+## 11. 2026-12-02 16:03 두 번째 실행 실패와 수정 (E-059)
+
+두 번째 실행은 `Error: At least one of --hydro, --external-gravity or --self-gravity must be chosen.`으로 즉시 끝났다. SWIFT 2026.04는 실행 모드 플래그가 필요하다. T10 settling에서 성공한 명령과 같은 `--hydro --self-gravity --threads=8`을 붙인다.
+
+```text
+/home/soulm/SWIFT/swift --hydro --self-gravity --threads=8 t4_impact_r99.yml
+```
+
+YAML 머리말도 같은 명령으로 바꾸므로 재생성한다. 기존 YAML과 실패 로그는 이름을 바꿔 보존한다.

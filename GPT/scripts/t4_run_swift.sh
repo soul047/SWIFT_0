@@ -9,7 +9,7 @@
 #   bash t4_run_swift.sh --status     # 상태 확인 (읽기 전용)
 #
 # 시작 모드는 다음을 확인한 뒤에만 swift를 실행한다.
-#   - YAML SHA-256 == ea9efff1...
+#   - YAML SHA-256 == cea49271...
 #   - 결합 HDF5 SHA-256 == af570fdf...
 #   - snapshots/statistics/restart/로그/PID 파일이 모두 없음
 #   - 디스크 여유 > 5 GB
@@ -27,7 +27,7 @@ COMBINED="$RUN_DIR/t4_combined_r99.hdf5"
 SWIFT="${T4_SWIFT_BIN:-/home/soulm/SWIFT/swift}"
 LOG="$RUN_DIR/swift_run.log"
 PIDFILE="$RUN_DIR/swift_run.pid"
-YAML_SHA="ea9efff17a08caef4ae30b75b0703f4a87a6eddfe9bd050472bfb5eb221f9326"
+YAML_SHA="cea49271295e7c195daa0c41836e7324a4266dd69bf72042976c12007ef6e7a2"
 COMBINED_SHA="${T4_COMBINED_SHA:-af570fdfad9d41cfe698ffd48221209d5ea9a62dd24c922ff3b9ed363f99ef28}"
 THREADS=8
 
@@ -161,7 +161,7 @@ start_background() {
   preflight
   cd "$RUN_DIR" || die "cd 실패: $RUN_DIR"
 
-  setsid bash -c "'$SWIFT' -t $THREADS t4_impact_r99.yml; rc=\$?; echo \"SWIFT_EXIT=\$rc\" >> '$LOG'" \
+  setsid bash -c "'$SWIFT' --hydro --self-gravity --threads=$THREADS t4_impact_r99.yml; rc=\$?; echo \"SWIFT_EXIT=\$rc\" >> '$LOG'" \
     > "$LOG" 2>&1 < /dev/null &
   PID=$!
   echo "$PID" > "$PIDFILE"
@@ -203,7 +203,7 @@ start_foreground() {
   cd "$RUN_DIR" || die "cd 실패: $RUN_DIR"
   echo
   echo "==== 포그라운드 실행 시작 (터미널을 닫지 않는다) ===="
-  "$SWIFT" -t "$THREADS" t4_impact_r99.yml 2>&1 | tee "$LOG"
+  "$SWIFT" --hydro --self-gravity --threads="$THREADS" t4_impact_r99.yml 2>&1 | tee "$LOG"
   RC=${PIPESTATUS[0]}
   echo "SWIFT_EXIT=$RC" | tee -a "$LOG"
   post_start_check

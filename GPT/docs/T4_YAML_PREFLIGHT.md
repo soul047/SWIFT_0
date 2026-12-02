@@ -2,7 +2,7 @@
 
 - 작성: Manus
 - 작성일: 2026-12-02
-- 상태: **머리말 수정판 재생성 PASS (16:02, SHA `ea9efff1...`). SWIFT 재실행 대기**
+- 상태: **두 번째 실행이 모드 플래그 누락으로 실패(E-059). 플래그 반영판 재생성 대기(SHA `cea49271...`)**
 - 범위: T4 YAML 초안을 메모리에서만 `r99`로 치환해 공식 Demo YAML·실제 결합 HDF5·EOS·바이너리·SWIFT 소스와 대조한다.
 - 금지 준수: YAML 파일 생성·수정 없음, 결합 HDF5 수정 없음, `swift` 실행 없음, T4 완료 처리 없음.
 
@@ -253,7 +253,7 @@ echo "0debee1a041b2f6ebac9bac9f50f1345f1a07383130ce24c9a07ccc0bdd17a9a  /tmp/t4_
 
 남은 별도 승인은 다음과 같다.
 
-1. `/home/soulm/SWIFT/swift -t 8 t4_impact_r99.yml` 실행.
+1. `/home/soulm/SWIFT/swift --hydro --self-gravity --threads=8 t4_impact_r99.yml` 실행.
 2. T4 완료 처리 및 T5 이후 착수.
 
 특히 YAML 생성 단계에서도 `swift`는 실행하지 않는다. T4는 **CONDITIONAL PASS**를 유지한다.
@@ -337,3 +337,7 @@ STATUS=PASS
 ```
 
 디렉터리 보존 상태: `t4_impact_r99.yml`(2,199 B, 새 파일), `t4_impact_r99.header_fix.bak_20261202`(2,202 B, 기존판), `swift_run_failed_20261202_155616.log`(8,007 B), `t4_combined_r99.hdf5`(5,586,659 B). 삭제된 파일은 없다.
+
+### 11.4 실행 모드 플래그 반영 (E-059)
+
+16:03 실행은 `Error: At least one of --hydro, --external-gravity or --self-gravity must be chosen.`으로 종료됐다. T10에서 성공한 `--hydro --self-gravity --threads=8`을 붙인다. 머리말이 바뀌므로 기대 YAML은 2,229 B, SHA-256 `cea49271295e7c195daa0c41836e7324a4266dd69bf72042976c12007ef6e7a2`이다. 기존 YAML(`ea9efff1...`)과 실패 로그는 이름을 바꿔 보존한다.
