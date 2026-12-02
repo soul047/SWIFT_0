@@ -2,14 +2,14 @@
 
 - 작성: Manus
 - 작성일: 2026-12-02
-- 상태: **실행 승인 대기.** 이 문서와 실행 스크립트는 `swift`를 아직 실행하지 않았다.
-- 전제: `DemoImpactRun3/t4_impact_r99.yml` (2,202 B, SHA-256 `5f8a8d4e...`) 생성 PASS, 결합 HDF5 SHA-256 `af570fdf...` 불변.
+- 상태: **실행 승인 완료(포그라운드). 2026-12-02 15:56 첫 실행은 CLI 오류(-f)로 즉시 종료. 명령 수정 후 재실행 대기.**
+- 전제: `DemoImpactRun3/t4_impact_r99.yml`을 머리말 수정판으로 재생성해야 한다(새 SHA-256 `ea9efff1...`, 2,199 B). 결합 HDF5 SHA-256 `af570fdf...` 불변.
 
 ## 1. 승인 대상
 
 ```bash
 cd /home/soulm/SWIFT/examples/Planetary/DemoImpactRun3
-/home/soulm/SWIFT/swift -t 8 -f t4_impact_r99.yml
+/home/soulm/SWIFT/swift -t 8 t4_impact_r99.yml
 ```
 
 작업 디렉터리는 반드시 `DemoImpactRun3`이다. YAML의 `snapshots`, `statistics.txt`는 상대경로이고, EOS `../EoSTables/`도 이 디렉터리 기준으로 해석된다.
@@ -36,7 +36,7 @@ cd /home/soulm/SWIFT/examples/Planetary/DemoImpactRun3
 ## 3. 백그라운드 실행 방식
 
 ```text
-setsid bash -c '/home/soulm/SWIFT/swift -t 8 -f t4_impact_r99.yml; rc=$?; echo "SWIFT_EXIT=$rc" >> swift_run.log' \
+setsid bash -c '/home/soulm/SWIFT/swift -t 8 t4_impact_r99.yml; rc=$?; echo "SWIFT_EXIT=$rc" >> swift_run.log' \
   > swift_run.log 2>&1 < /dev/null &
 ```
 
@@ -101,3 +101,14 @@ kill -- -$(cat /home/soulm/SWIFT/examples/Planetary/DemoImpactRun3/swift_run.pid
 3. 사용자가 WSL에서 실행하고 출력(PID, PASS 수, STATUS)을 제출한다.
 4. Manus가 결과를 기록하고, `--status` 확인 시점을 안내한다.
 5. 계산 종료 후 7절 검증을 별도 단계로 진행한다.
+
+## 10. 2026-12-02 15:56 첫 실행 실패와 수정 (E-057)
+
+첫 실행은 `SWIFT_EXIT=1`, 로그 마지막 `Error: no parameter file was supplied.`로 즉시 끝났다. 원인은 `-f`다. SWIFT 2026.04에서 `-f`는 `--cpu-frequency`이고 파라미터 파일은 위치 인자다.
+
+```text
+Usage: swift [options] param-file
+    -f, --cpu-frequency=<str>   Overwrite the CPU frequency (Hz)
+```
+
+수정 후 명령은 `swift -t 8 t4_impact_r99.yml`이다. YAML 머리말도 같은 오류를 갖고 있었으므로 재생성한다. 실패 로그와 기존 YAML은 삭제하지 않고 이름을 바꿔 보존한다.

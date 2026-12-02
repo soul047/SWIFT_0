@@ -2,7 +2,7 @@
 
 - 작성: Manus
 - 작성일: 2026-12-02
-- 상태: **실제 WSL 2차 실행 PASS (15:42). YAML 실제 생성 PASS (15:51). SWIFT 실행 승인 대기**
+- 상태: **YAML 생성 PASS(15:51) 후 SWIFT 첫 실행이 CLI 오류(-f)로 실패. 머리말 수정판 재생성 대기**
 - 범위: T4 YAML 초안을 메모리에서만 `r99`로 치환해 공식 Demo YAML·실제 결합 HDF5·EOS·바이너리·SWIFT 소스와 대조한다.
 - 금지 준수: YAML 파일 생성·수정 없음, 결합 HDF5 수정 없음, `swift` 실행 없음, T4 완료 처리 없음.
 
@@ -253,7 +253,7 @@ echo "0debee1a041b2f6ebac9bac9f50f1345f1a07383130ce24c9a07ccc0bdd17a9a  /tmp/t4_
 
 남은 별도 승인은 다음과 같다.
 
-1. `/home/soulm/SWIFT/swift -t 8 -f t4_impact_r99.yml` 실행.
+1. `/home/soulm/SWIFT/swift -t 8 t4_impact_r99.yml` 실행.
 2. T4 완료 처리 및 T5 이후 착수.
 
 특히 YAML 생성 단계에서도 `swift`는 실행하지 않는다. T4는 **CONDITIONAL PASS**를 유지한다.
@@ -318,3 +318,11 @@ swift_not_run=True
 ```
 
 생성 파일: `/home/soulm/SWIFT/examples/Planetary/DemoImpactRun3/t4_impact_r99.yml`, 2,202 B, SHA-256 `5f8a8d4e...`. 결합 HDF5는 변경되지 않았다. `swift`는 실행하지 않았다.
+
+### 11.2 YAML 머리말 명령 오류와 재생성 (E-057)
+
+15:56 첫 SWIFT 실행은 `Error: no parameter file was supplied.`로 종료됐다. SWIFT 2026.04에서 `-f`는 `--cpu-frequency`이고 파라미터 파일은 위치 인자다. 초안 12행의 `-f t4_impact_<RUN_ID>.yml` 명령이 잘못이었고, 최종 YAML 머리말에 그대로 복사됐다.
+
+- 초안 `GPT/docs/T4_YAML_DRAFT.yml.txt`는 이력으로 보존한다(SHA를 바꾸지 않는다). 대신 최종 YAML 머리말만 수정한다.
+- 수정판 기대값: 2,199 B, SHA-256 `ea9efff17a08caef4ae30b75b0703f4a87a6eddfe9bd050472bfb5eb221f9326`.
+- 기존 YAML(`5f8a8d4e...`)과 실패 로그는 삭제하지 않고 `t4_impact_r99.header_fix.bak_20261202`, `swift_run_failed_20261202_155616.log`로 보존한다.

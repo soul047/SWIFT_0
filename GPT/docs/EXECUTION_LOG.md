@@ -631,3 +631,13 @@ R99 확정 전 마지막 읽기 전용 감사를 WSL에서 완료하고 실제 J
 - 결합 HDF5 SHA-256은 실행 전후 `af570fdf...`로 동일했다. EOS 두 파일 경로도 확인했다.
 - 샌드박스 사전 시험: 가짜 결합 HDF5로 PASS=41, 부정 회귀 3건(기존 YAML 존재, 결합 SHA 불일치, 초안 변조)은 모두 exit 1로 중단하고 YAML을 만들지 않았다.
 - 판정: **T4 YAML 실제 생성 PASS.** 다음 승인은 `/home/soulm/SWIFT/swift -t 8 -f t4_impact_r99.yml` 실행이다. T4는 **CONDITIONAL PASS** 유지.
+
+## E-057 — SWIFT CLI `-f` 오류 발견과 실행 명령 수정 (2026-12-02, Manus)
+
+사용자가 15:56 포그라운드 실행을 승인해 `t4_run_swift.sh --foreground`를 실행했으나 **SWIFT_EXIT=1**로 즉시 종료됐다. 로그 마지막은 `Error: no parameter file was supplied.`였다.
+
+- 원인: SWIFT 2026.04 usage 출력에서 `-f, --cpu-frequency=<str>`임을 확인했다. 파라미터 파일은 `Usage: swift [options] param-file`의 **위치 인자**다. `-f t4_impact_r99.yml`은 파일명을 CPU 주파수 값으로 해석해 파라미터 파일이 없는 상태가 됐다.
+- 영향: YAML 머리말(초안 12행에서 복사)과 실행 스크립트가 같은 오류를 갖고 있었다. YAML 본문 값에는 영향이 없다. SWIFT는 YAML을 열지 않았고 snapshots·restart·statistics는 생성되지 않았다. 결합 HDF5와 YAML SHA-256은 그대로였다.
+- 수정: `t4_write_yaml.sh` 머리말을 `/home/soulm/SWIFT/swift -t 8 t4_impact_r99.yml`로 바꾸고 기대 최종 SHA를 `ea9efff17a08caef4ae30b75b0703f4a87a6eddfe9bd050472bfb5eb221f9326`으로 갱신했다. `t4_run_swift.sh`의 백그라운드·포그라운드 명령도 위치 인자로 바꿨다. 가짜 swift로 인자 `-t 8 t4_impact_r99.yml`가 전달되는 것을 확인했다.
+- WSL 처리: 기존 YAML(SHA `5f8a8d4e...`)과 실패 로그는 삭제하지 않고 `t4_impact_r99.header_fix.bak_20261202`, `swift_run_failed_20261202_155616.log`로 이름을 바꿔 보존한다. 재생성 후 새 YAML SHA `ea9efff1...`을 확인한 뒤 실행한다.
+- 교훈: SWIFT 옵션은 공식 usage 출력으로 확인해야 한다. `-f`를 파라미터 파일로 가정한 것은 오류였다.
