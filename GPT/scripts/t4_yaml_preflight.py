@@ -35,12 +35,17 @@ import sys
 from pathlib import Path
 from typing import Any
 
-SCRIPT_VERSION = "2026-12-02.1"
+SCRIPT_VERSION = "2026-12-02.2"
 
 EXPECTED_COMBINED_SHA = "af570fdfad9d41cfe698ffd48221209d5ea9a62dd24c922ff3b9ed363f99ef28"
 EXPECTED_COMBINED_SIZE = 5_586_659
 EXPECTED_N = 118_327
 EXPECTED_MASS_CODE = 6.07707027991637
+
+# Official SWIFT YAMLs sometimes carry this derived value. SWIFT itself does
+# not read it: hydro_properties.c computes it from SPH:resolution_eta and
+# SPH:h_tolerance. Its absence from the T4 draft is therefore not a defect.
+DERIVED_KEYS = {"SPH.delta_neighbours"}
 
 KNOWN_EOS_SHA = {
     "ANEOS_forsterite_S19.txt": "81ca291e96262aea8f1006233a01764f96bac703d37533c65b27d7ed4013f1c7",
@@ -375,11 +380,19 @@ def main(argv: list[str] | None = None) -> int:
 
     # Key set comparison
     missing = sorted(set(official_flat) - set(draft_flat))
+    missing_required = [k for k in missing if k not in DERIVED_KEYS]
+    missing_derived = [k for k in missing if k in DERIVED_KEYS]
     extra = sorted(set(draft_flat) - set(official_flat))
-    if missing:
-        rep.f("YAML missing keys", ", ".join(missing))
+    if missing_required:
+        rep.f("YAML missing keys", ", ".join(missing_required))
     else:
         rep.p("YAML missing keys", "없음")
+    if missing_derived:
+        rep.i(
+            "YAML derived keys",
+            ", ".join(missing_derived)
+            + " — 공식 YAML에 있으나 SWIFT가 파생 계산하므로 T4 초안에 불필요",
+        )
     expected_extra = {"Restarts.delta_hours", "Restarts.onexit"}
     unexpected_extra = [k for k in extra if k not in expected_extra]
     if unexpected_extra:
