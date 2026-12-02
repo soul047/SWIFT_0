@@ -234,6 +234,34 @@ with h5py.File(sys.argv[1],'a') as f: f['RuntimePars'].attrs['PeriodicBoundaries
 PY
 run_expect 2 "periodic boundaries rejected" "${PY}" "${SCRIPT}" --target "${WORK}/target.hdf5" --impactor "${WORK}/bad_periodic.hdf5" --output "${WORK}/x5.hdf5"
 
+# T4-2 BoxSize override: a larger box must re-centre the COM, keep every
+# particle inside, and must never shrink a box that the particle extent or the
+# input Header already requires.
+BOX20="${WORK}/box20.hdf5"
+run_expect 0 "box override 20 write exit 0" "${PY}" "${SCRIPT}" --target "${WORK}/target.hdf5" --impactor "${WORK}/impactor.hdf5" --output "${BOX20}" --write --accept-unconfirmed --box-size-code 20 --json-report "${WORK}/box20.json"
+"${PY}" - "${BOX20}" <<'PY' >>"${LOG}" 2>&1
+import h5py, numpy as np, sys
+with h5py.File(sys.argv[1],'r') as f:
+    box=float(np.asarray(f['Header'].attrs['BoxSize']).reshape(-1)[0])
+    x=f['PartType0/Coordinates'][...]; m=f['PartType0/Masses'][...].astype(float)
+    com=np.einsum('ij,i->j',x,m)/m.sum()
+    assert np.isclose(box,20.0), box
+    assert np.allclose(com,box/2.0,atol=1e-6*box), (com,box)
+    assert x.min()>=0 and x.max()<=box
+print('box override 20 assertions OK')
+PY
+check "box override 20 content" test $? -eq 0
+run_expect 2 "negative box override rejected" "${PY}" "${SCRIPT}" --target "${WORK}/target.hdf5" --impactor "${WORK}/impactor.hdf5" --output "${WORK}/boxneg.hdf5" --box-size-code -1
+BOX5="${WORK}/box5.hdf5"
+run_expect 0 "small box override does not shrink" "${PY}" "${SCRIPT}" --target "${WORK}/target.hdf5" --impactor "${WORK}/impactor.hdf5" --output "${BOX5}" --write --accept-unconfirmed --box-size-code 5
+"${PY}" - "${BOX5}" <<'PY' >>"${LOG}" 2>&1
+import h5py, numpy as np, sys
+with h5py.File(sys.argv[1],'r') as f:
+    box=float(np.asarray(f['Header'].attrs['BoxSize']).reshape(-1)[0])
+    assert np.isclose(box,10.0), box
+print('small box override keeps 10 OK')
+PY
+check "small box override keeps required size" test $? -eq 0
 log "SUMMARY PASS=${PASS} FAIL=${FAIL}"
 log "log=${LOG}"
 if [ "${FAIL}" -ne 0 ]; then

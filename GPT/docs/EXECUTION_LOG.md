@@ -671,3 +671,13 @@ R99 확정 전 마지막 읽기 전용 감사를 WSL에서 완료하고 실제 J
 - 에너지: E_tot -1.798739e-4 → -1.803922e-4 code(-0.288%), 제거 에너지 7.085e-7, 잔차 -1.901e-7 code = **-0.106%**.
 - 판정: **Engineering PASS, Scientific Validation FAIL(엄격)/CONDITIONAL PASS(v1.0)**. 최종 잔존 5.979987 code(초기 98.40%), 결합 물질 귀환 시 6.035232 code(99.31%)로 약 0.9% 과소. T4는 완료 처리하지 않는다.
 - 보고서: `GPT/docs/T4_FINAL_REPORT.md`. T4-2 권고: BoxSize 4배(254,840 km), 별도 RUN_DIR, 별도 승인.
+
+## E-061 — T4-2 준비: BoxSize 4배 빌더 옵션·감사·사전검증 스크립트 (2026-12-02, Manus)
+T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결합 HDF5 생성과 SWIFT 실행은 하지 않았다.
+- 빌더 `GPT/scripts/t4_build_combined_ic.py`에 `--box-size-code` 최소값 옵션 추가. 기본값(None)에서는 T4-1과 동일하게 `max(입자 범위, 입력 Header BoxSize)`를 쓰고, 지정 시 그 값보다 작아지지 않는다. `shift=box/2`로 COM을 새 박스 중심에 두는 기존 로직을 그대로 사용한다. SHA-256 `6c059cac24343185f19f34c838fef3e0c77d30e716584d92e0754b926b07ef52`.
+- 리포트에 `box_size_km`, `box_size_override_code`, `domain_check`(좌표 min/max, 전체 포함, COM 중심거리, shift 전 max|x|), `geometry_code.r0_code`·`v_rel_code` 추가. 기존 키는 유지.
+- 합성 HDF5 회귀 `GPT/scripts/t4_conversion_regress.sh`: **PASS=23 FAIL=0**. 기존 18항목 + BoxSize 20 확대(COM 10, 전체 포함) + 음수 거부 + 5 지정 시 10 유지. 클라우드에는 woma가 없어 스텁으로 시험했고, WSL 실제 woma 시험은 사전검증에서 확인한다.
+- 독립 감사 `GPT/scripts/t4b_audit.py`(SHA `21757f3a089f160443f7e5869b1fc526dc97daa13e9516d51e6fbf4c1b1acec4`) 추가: T4-2 DRY-RUN 리포트와 T4-1 결합 HDF5를 비교해 BoxSize 254.84, COM 중심, 운동량 0, 전체 포함, 입자·질량·MaterialID 보존, target/impactor COM·bulk velocity·r0·v_rel 불변을 검사한다. 합성 시험 24/24 PASS, 기대 BoxSize 불일치 시 exit 2.
+- 읽기 전용 사전검증 `GPT/scripts/t4b_preflight.sh` 추가: T4-1 combined/YAML/binary SHA, T10 입력 SHA, snapshot 25개, 새 RUN_DIR 부재를 확인하고 빌더 DRY-RUN과 감사를 실행한 뒤 모든 SHA를 재확인한다. `--write`·`swift` 없음. 합성 환경 시험 **PASS=21 FAIL=0**.
+- 계획 `GPT/docs/T4B_PLAN.md`: 고정 조건, BoxSize 확대 방식, 산출물 경로, 검증 항목, 예상 비용(2.5–3.0시간), 잠정 목표(bound loss ≤0.2%, 미승인), 매니페스트 템플릿.
+- 다음: 사용자가 WSL에서 `t4b_preflight.sh`를 실행해 실제 T10 입력의 DRY-RUN 결과를 보고하면, 결합 HDF5 생성·YAML·실행 승인 여부를 판단한다. T4는 계속 미완료.

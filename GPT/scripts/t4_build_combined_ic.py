@@ -429,6 +429,11 @@ def build(target, impactor, args):
         b = np.asarray(body["header"]["BoxSize"]).reshape(-1).astype(float)
         boxes.append(float(np.max(b)))
     box = max([box_from_particles] + boxes)
+    box_override = getattr(args, "box_size_code", None)
+    if box_override is not None:
+        if not np.isfinite(box_override) or box_override <= 0:
+            raise ConversionError("--box-size-code must be finite and positive")
+        box = max(box, float(box_override))
     if not np.isfinite(box) or box <= 0:
         raise ConversionError("computed BoxSize is not positive")
     shift = box / 2.0
@@ -534,9 +539,25 @@ def build(target, impactor, args):
         "header": {
             "flag_entropy_ics": flag,
             "box_size_code": box,
-            "box_size_source": "max(2*(max|x|+5%Rmax), max input BoxSize)",
+            "box_size_km": box * ul / 1e5,
+            "box_size_override_code": box_override,
+            "box_size_source": (
+                "max(2*(max|x|+5%Rmax), max input BoxSize, --box-size-code)"
+                if box_override is not None
+                else "max(2*(max|x|+5%Rmax), max input BoxSize)"
+            ),
             "num_part_total": int(n),
             "periodic": int(np.asarray(target["runtime_pars"].get("PeriodicBoundariesOn", 0)).reshape(-1)[0]),
+        },
+        "domain_check": {
+            "coords_min_code": fmt_vec(np.min(np.vstack([x_t, x_i]), axis=0)),
+            "coords_max_code": fmt_vec(np.max(np.vstack([x_t, x_i]), axis=0)),
+            "all_particles_inside_box": bool(
+                np.all(x_t >= 0) and np.all(x_t <= box)
+                and np.all(x_i >= 0) and np.all(x_i <= box)
+            ),
+            "com_distance_from_centre_code": float(np.linalg.norm(com_rel)),
+            "max_abs_before_shift_code": max_abs,
         },
         "units": target["units"],
         "radii_code": {
@@ -556,6 +577,8 @@ def build(target, impactor, args):
             "impactor_place": fmt_vec(place_i),
             "target_bulk_vel": fmt_vec(bvel_t),
             "impactor_bulk_vel": fmt_vec(bvel_i),
+            "r0_code": float(np.linalg.norm(pos_i_rel_code)),
+            "v_rel_code": float(np.linalg.norm(vel_i_rel_code)),
         },
         "velocity_conversion": {
             "woma_velocity_si_m_s": fmt_vec(vel_i_rel),
@@ -640,6 +663,12 @@ def parse_args(argv):
     p.add_argument("--v-contact-vesc", type=float, default=1.0)
     p.add_argument("--time-to-contact-s", type=float, default=3600.0)
     p.add_argument("--radius-mode", choices=("r99", "r90", "r50", "rmax"), default="r99")
+    p.add_argument(
+        "--box-size-code",
+        type=float,
+        default=None,
+        help="optional minimum BoxSize in code units (T4-2 domain enlargement)",
+    )
     p.add_argument("--json-report", default=None)
     return p.parse_args(argv)
 

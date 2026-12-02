@@ -70,6 +70,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | T4 YAML 생성 | 확정 (2026-12-02, E-059 판) | 2,229 B, SHA `cea49271...`; 이전판·실패 로그 보존 |
 | T4 SWIFT 충돌 계산 | 완료: Engineering PASS / Scientific FAIL (2026-12-02 16:25–18:57) | `T4_FINAL_REPORT.md`, 25 snapshots, 2,045개/1.5975% 경계 제거, 결합 56.9% |
 | T4 과학 검증 | FAIL (엄격, 결합 물질 0.9091% 인공 손실) / CONDITIONAL PASS (v1.0 시연) | T4-2 큰 박스(4배) 별도 승인 필요 |
+| T4-2 BoxSize 4배 | 준비 완료, 읽기 전용 사전검증 대기 (실행 전) | `T4B_PLAN.md`, `t4b_preflight.sh`, 254.84 code/254,840 km, 합성 21/21 PASS |
 | 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
 | Flask 서버 | 로컬 기동 및 HTTP 검사 성공 | PID 54501, 127.0.0.1:8765 LISTEN, 네 라우트 HTTP 200 |
 | 3D 뷰어 화면 | 브라우저 로드 확인, 동작 검증 대기 | 1/14, 118,466 particles 표시. 시간 재생 및 프레임 간 변화는 미검증 |
@@ -319,3 +320,4 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 원인: SWIFT 2026.04는 실행 모드 플래그가 필요하다. T10 성공 명령은 `--hydro --self-gravity --threads=8`이었다.
 - 수정: 생성·실행 스크립트에 같은 플래그를 넣고, YAML 머리말 수정판 기대 SHA를 `cea49271...`로 갱신. 기존 YAML·실패 로그는 보존.
 - 2026-12-02 16:25–18:57 T4 실제 충돌 계산: **SWIFT_EXIT=0**, t=86,400 s, 스냅샷 25개, restart 1개. **Engineering PASS** (질량 잔차 -1.94e-10, 에너지 잔차 -0.106%, 원본 SHA 불변), **Scientific FAIL** (제거 1.5975% 중 결합 56.9% = 전체 0.9091% 인공 손실). 최종 잔존 98.40%. T4-2(BoxSize 4배, 254,840 km) 권고. 상세: `T4_FINAL_REPORT.md` (E-060).
+- 2026-12-02 19:35 T4-2 준비 완료(실행 전): 빌더에 `--box-size-code` 추가(기본 동작 불변, SHA `6c059cac...`), 합성 회귀 **PASS=23 FAIL=0**, 독립 감사 `t4b_audit.py` 합성 24/24 PASS, 읽기 전용 사전검증 `t4b_preflight.sh` 합성 **PASS=21 FAIL=0**. 실제 결합 HDF5·SWIFT 실행 없음. BoxSize 254.84 code(254,840 km), 나머지 조건 유지. 계획: `T4B_PLAN.md` (E-061).
