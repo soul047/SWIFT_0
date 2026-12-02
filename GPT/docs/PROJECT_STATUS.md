@@ -240,3 +240,9 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 수정본 실제 WSL 재실행(2026-12-02 11:33): **PASS=38, FAIL=0, WARN=3, exit 0**. 결합 HDF5 미생성, T10 원본 SHA 불변. 접촉 b/rc=0.7070989, 접촉 B=44.99936°, t=3599.969 s, v_rel=5228.17 m/s(포물선 초기속도와 0.0016% 일치). target/impactor 벌크 속도는 예상값과 정확히 일치. 내부 KE before=after.
 - WARN 3건: 입력 총 운동량(상대 5.15e-7), 결합 후 총 운동량(상대 9.4e-12), 미승인 기하. 물리적 실패 아님. 상대 운동량 기준은 제안만 하고 미적용.
 - 판정: **DRY-RUN 기술 검증 통과, T4 전체는 CONDITIONAL PASS 유지.** 다음은 물리조건(B=45°, v_c=1 v_esc, t=3600 s, R99) 승인과 결합 HDF5 생성 승인. 그 전에는 결합 HDF5 생성·SWIFT 실행 금지.
+
+## T4 반경 민감도 분석 준비 — 2026-12-02 (Manus)
+- 사용자가 WSL에서 R50/R90/R99/Rmax DRY-RUN을 실행해 `/tmp/T4_RADIUS_COMPARE.sc1gw5`에 JSON 4개를 생성했다. 원본 SHA-256 사전·사후 동일, 결합 HDF5 미생성.
+- 읽기 전용 도구 `GPT/scripts/t4_radius_report.py`, 절차 문서 `GPT/docs/T4_RADIUS_SENSITIVITY.md` 추가. 도구 커밋 `3eeeafca…`, SHA-256 `ab9f9a1f…`.
+- 실제 JSON 수치는 아직 미확보. 추정으로 표를 채우지 않으며, 사용자 실행 출력을 받은 뒤 Rmax/R99 차이·외곽 입자 민감도·R99 타당성·반대 의견을 분석한다.
+- T4는 **CONDITIONAL PASS 유지**. 결합 HDF5 생성·YAML 확정·SWIFT 충돌 계산·T4 완료·T5 이후 착수는 별도 승인 전까지 금지.

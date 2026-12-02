@@ -535,3 +535,10 @@ T3 스크립트 수정본(SHA-256 a4fa8f02…, 커밋 f9161eb0…)을 WSL에서 
 - WARN 3건: 입력 총 운동량 `1.636791e22 kg m/s`(상대 5.15e-7), 결합 후 총 운동량 `2.985958e17 kg m/s`(등가 4.9e-8 m/s, 상대 9.4e-12), 미승인 기하(B/v_c/t/R99). 앞의 두 WARN은 물리적 실패가 아니라 절대값 임계값의 한계다. 상대 기준 `|p|/(M_total*v_rel)<1e-6`을 제안했지만 적용하지 않았다.
 - 판정: DRY-RUN 기술 검증 통과. T4 전체는 CONDITIONAL PASS 유지. 실제 결합 HDF5 생성·SWIFT 충돌 계산은 별도 승인 전까지 금지.
 - 문서: `GPT/docs/T4_ACTUAL_DRYRUN.md` 11절에 실제 결과·WARN 판정·제안 기준 기록. `PROJECT_STATUS.md`, `T4.md`에도 반영.
+## E-050 — T4 반경 민감도 분석 도구·절차 준비 (2026-12-02, Manus)
+사용자가 WSL에서 R50/R90/R99/Rmax DRY-RUN을 실행했고, 출력 디렉터리는 `/tmp/T4_RADIUS_COMPARE.sc1gw5`다. r50.json·r90.json·r99.json·rmax.json과 모드별 stdout/stderr, `input.before.sha256`·`input.after.sha256`이 생성됐다. 사용자 보고 기준 원본 SHA-256 사전·사후 동일, 결합 HDF5 미생성. 다만 모드별 stdout이 헤더만 표시되어 실제 수치는 Manus에 아직 전달되지 않았다.
+- 추가 파일 1: `GPT/scripts/t4_radius_report.py` — JSON 4개를 읽기 전용으로 파싱해 target/impactor 반경, 접촉거리, 탈출속도, 초기 분리거리, 접촉 예상시간, 충돌각, `b_c/r_c`·`v_contact/v_esc`·`rp<=rc` 일관성, Rmax 대비 R99 차이를 표로 출력한다. `--write` 없음, HDF5·SWIFT 실행 없음. SciPy가 있으면 `solve_ivp`, 없으면 자체 RK4.
+- 추가 파일 2: `GPT/docs/T4_RADIUS_SENSITIVITY.md` — 실행 절차, 계산식, 해석 규칙, T2 설계값(45.05°/1.0008 v_esc/3601.5 s) 비교 방법, 실제 수치 미확보 시 추정 금지 원칙.
+- 도구 커밋: `3eeeafca9d49ce8077de727052e257d282bbf15a`. 스크립트 SHA-256 `ab9f9a1f4bc9a335a73542d3463bdb3b39b454554184d9c964e27e37d84c97d0`.
+- 가짜 4모드 JSON 시험: 접촉 B=44.9994°, t=3,599.969 s, b0/rc 열 포함 정상 출력. 실제 WSL JSON에는 미적용.
+- 판정: 분석 도구 준비 완료. 실제 수치 회수 전에는 반경 비교표를 채우지 않는다. T4는 CONDITIONAL PASS 유지, 결합 HDF5 생성·SWIFT 실행·T5 이후 착수 금지.
