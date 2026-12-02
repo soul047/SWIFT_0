@@ -506,3 +506,10 @@ T3 스크립트 수정본(SHA-256 a4fa8f02…, 커밋 f9161eb0…)을 WSL에서 
 - YAML 초안 `GPT/docs/T4_YAML_DRAFT.yml.txt`: 86400 s, 3600 s 스냅샷, 600 s 통계, restart 1/1 h는 **제안**이며 승인 전 공식 조건 아님. EOS는 T3 검증 경로 `../EoSTables/...`.
 - 가짜 HDF5 회귀 `GPT/scripts/t4_conversion_regress.sh`: target 6 + impactor 4, ID 교집합 4. PASS=17, FAIL=0. dry-run 무출력, write 성공, 필드·ID·질량·MaterialID·Header·COM·BoxSize·결정론, 오류 8종 거부.
 - 실제 T10 HDF5 변환·결합 파일 생성·SWIFT 실행은 하지 않았다. 다음: 실제 T10 dry-run(출력 없음) → 보고서 검토 → 물리조건 승인 → 결합 파일 생성 승인 → T4 전용 사전검증 → 실행 승인.
+## E-047 — T4 실제 T10 DRY-RUN 검증 래퍼 준비 (2026-12-02, Manus)
+사용자 지시에 따라 실제 T10 settling 최종 스냅샷을 읽기 전용으로 검사하고 변환 스크립트를 DRY-RUN으로 실행하는 래퍼 `GPT/scripts/t4_actual_dryrun.py`를 추가했다. Manus 클라우드는 WSL 파일에 접근할 수 없어 실제 실행은 WSL에서 사용자가 수행해야 한다.
+- 고정 변환 스크립트: 커밋 884bd4c9…, SHA-256 98786ff5….
+- 래퍼: `Header/Time`으로 최종 스냅샷 확인, 입력 SHA-256 사전·사후 비교, target/impactor N·ID·MaterialID·COM·v_com·내부 속도 RMS·R50/R90/R99/Rmax, 결합 기하(분리·b·B·v_esc·접촉속도·접촉시간·근점·중첩), 구조(필드·Units·Header·BoxSize·좌표 범위), 에너지(내부/궤도/상호 PE), 예상 파일 크기를 산출한다.
+- 안전: `--write`를 절대 전달하지 않고, 실행 전후 `/tmp/T4_COMBINED_DRYRUN.hdf5` 부재를 확인한다. T10 원본과 Git 작업 트리는 수정하지 않는다.
+- 가짜 HDF5 시험: PASS=31, FAIL=0, WARN=3, exit 0, 출력 HDF5 미생성. WARN은 SciPy 부재로 접촉 시간 미계산·미승인 물리조건 등이다.
+- 실제 T10 결과는 아직 없다. WSL 실행 명령과 판정 규칙은 `GPT/docs/T4_ACTUAL_DRYRUN.md`에 기록했다. 이 단계는 T4 완료나 SWIFT 실행 승인이 아니다.

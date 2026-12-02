@@ -233,4 +233,6 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 변환 초안 `t4_build_combined_ic.py`: dry-run 기본, 필드명 변환, target ID 보존·impactor 재부여, COM 재정렬·WoMa 충돌 배치, Header/Units/BoxSize 통합.
 - 가짜 HDF5 회귀 `t4_conversion_regress.sh`: PASS=17, FAIL=0. 실제 T10 HDF5에는 미적용.
 - YAML 초안 `T4_YAML_DRAFT.yml.txt`: 86400 s·3600 s 스냅샷·600 s 통계·restart 1은 제안이며 미승인.
-- 미확정: B=45°, v_c=1 v_esc, t=3600 s, R99. 다음은 실제 T10 dry-run과 사용자 승인.
+- 미확정: B=45°, v_c=1 v_esc, t=3600 s, R99.
+- 실제 T10 DRY-RUN 래퍼 `t4_actual_dryrun.py` 준비: 가짜 시험 PASS=31, FAIL=0, WARN=3. WSL 실제 실행 결과 대기.
+- 다음은 실제 T10 dry-run 결과 검토와 사용자 승인.
