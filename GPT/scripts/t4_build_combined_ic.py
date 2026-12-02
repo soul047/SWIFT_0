@@ -330,6 +330,18 @@ def fmt_vec(v):
     return "[" + ", ".join(f"{x:.9e}" for x in np.asarray(v).reshape(-1)) + "]"
 
 
+def si_velocity_to_code(v_si, unit_length_cgs, unit_time_s):
+    """Convert SI m/s to SWIFT code velocity.
+
+    SWIFT code velocity is U_L/U_t in cm/s.  A velocity in m/s therefore
+    becomes:  v_code = v_SI * 100 [cm/m] * U_t / U_L.
+    The factor 100 is essential; omitting it makes all bulk velocities 100x
+    too small (E-048).
+    """
+    v = np.asarray(v_si, dtype=float) * 100.0 * float(unit_time_s) / float(unit_length_cgs)
+    return float(v) if v.ndim == 0 else v
+
+
 def build(target, impactor, args):
     check_units(target, impactor)
     flag = check_header(target, impactor)
@@ -386,7 +398,9 @@ def build(target, impactor, args):
     vel_i_rel = np.asarray(vel_i_rel, dtype=np.float64).reshape(3)
     # Convert impactor-relative-to-target SI vectors to code units.
     pos_i_rel_code = pos_i_rel / (ul / 100.0)
-    vel_i_rel_code = vel_i_rel / (ul / ut)
+    # WoMa returns SI m/s.  Convert m -> cm (x100) before dividing by the
+    # SWIFT code velocity unit U_L/U_t (cm/s).  See E-048.
+    vel_i_rel_code = si_velocity_to_code(vel_i_rel, ul, ut)
 
     mtot = mt + mi
     # Target at rest at origin, impactor at pos_i_rel. Shift to COM.
@@ -542,6 +556,13 @@ def build(target, impactor, args):
             "impactor_place": fmt_vec(place_i),
             "target_bulk_vel": fmt_vec(bvel_t),
             "impactor_bulk_vel": fmt_vec(bvel_i),
+        },
+        "velocity_conversion": {
+            "woma_velocity_si_m_s": fmt_vec(vel_i_rel),
+            "code_velocity_unit_cm_s": ul / ut,
+            "si_m_s_to_code_factor": 100.0 * ut / ul,
+            "formula": "v_code = v_SI[m/s] * 100[cm/m] * U_t / U_L",
+            "note": "WoMa returns SI m/s; missing the 100 cm/m factor caused E-048",
         },
         "fields": {k: {"source": provenance[k], "dtype": str(v.dtype), "shape": list(v.shape)} for k, v in fields.items()},
         "swift_input_fields_present": [k for k in SWIFT_INPUT_FIELDS if k in fields],

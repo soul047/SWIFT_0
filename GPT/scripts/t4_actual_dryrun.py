@@ -30,7 +30,7 @@ from datetime import datetime
 import numpy as np
 import h5py
 
-CONVERSION_SHA = "98786ff501359674bf8213f49e47540d7504e129e860d0ef8bd8def53cf540db"
+CONVERSION_SHA = "198db80fc6f4b55674b2e865d6b8d75881a4fa50d1282cf608d8f88b1b53f082"
 DEFAULT_TARGET = "/home/soulm/SWIFT-settling-build/examples/Planetary/settling_run_20261201a_target/snapshots/demo_target_n50_0005.hdf5"
 DEFAULT_IMPACTOR = "/home/soulm/SWIFT-settling-build/examples/Planetary/settling_run_20261201a_impactor/snapshots/demo_impactor_n50_0005.hdf5"
 DEFAULT_CONVERSION = "/tmp/t4_build_combined_ic.py"
@@ -177,9 +177,9 @@ def geometry(a, b, rt, ri):
     vn = float(np.linalg.norm(v))
     hvec = np.cross(r, v)
     h = float(np.linalg.norm(hvec))
-    b_abs = h / vn if vn > 0 else float("inf")
+    b_initial = h / vn if vn > 0 else float("inf")
     rc = rt + ri
-    b_norm = b_abs / rc
+    b_initial_norm = b_initial / rc
     eps = 0.5 * vn * vn - mu / rn
     a_sma = -mu / (2 * eps) if eps != 0 else float("inf")
     evec = np.cross(v, hvec) / mu - r / rn
@@ -188,7 +188,13 @@ def geometry(a, b, rt, ri):
     vesc = float(np.sqrt(2 * mu / rc))
     vc2 = 2 * (eps + mu / rc)
     v_contact = float(np.sqrt(vc2)) if vc2 >= 0 else float("nan")
-    B = float(np.degrees(np.arcsin(min(1.0, b_norm)))) if b_norm <= 1 else None
+    # WoMa's b=sin(B) is defined at CONTACT, not at the initial separation.
+    # At the initial position the trajectory can have h/(v*rc)>1 because of
+    # gravitational focusing; that is not a failure.  Evaluate b at contact.
+    b_contact = h / v_contact if np.isfinite(v_contact) and v_contact > 0 else float("inf")
+    b_contact_norm = b_contact / rc
+    B = float(np.degrees(np.arcsin(min(1.0, b_contact_norm)))) if b_contact_norm <= 1 else None
+    contact_possible = bool(np.isfinite(rp) and rp <= rc and np.isfinite(v_contact))
     return {
         "r0_m": rn,
         "v_rel_m_s": vn,
@@ -197,10 +203,12 @@ def geometry(a, b, rt, ri):
         "sma_m": a_sma,
         "eccentricity": e,
         "periapsis_m": rp,
-        "impact_parameter_m": b_abs,
-        "impact_parameter_normalized": b_norm,
+        "impact_parameter_initial_m": b_initial,
+        "impact_parameter_initial_normalized": b_initial_norm,
+        "impact_parameter_contact_m": b_contact,
+        "impact_parameter_normalized": b_contact_norm,
         "impact_angle_deg": B,
-        "contact_possible": bool(b_norm <= 1 and vc2 >= 0),
+        "contact_possible": contact_possible,
         "contact_distance_m": rc,
         "v_escape_contact_m_s": vesc,
         "v_contact_vis_viva_m_s": v_contact,
@@ -210,10 +218,6 @@ def geometry(a, b, rt, ri):
 
 
 def time_to_contact(a, b, rc):
-    try:
-        from scipy.integrate import solve_ivp
-    except Exception:
-        return None, "scipy unavailable"
     mt, mi = a["mass"], b["mass"]
     mu = G_SI * (mt + mi)
     r0 = (b["com"] - a["com"]).astype(float)
@@ -222,19 +226,56 @@ def time_to_contact(a, b, rc):
         return 0.0, "already overlapping"
     y0 = np.r_[r0, v0]
 
-    def rhs(t, y):
+    def rhs(y):
         r = y[:3]
         rn = np.linalg.norm(r)
         return np.r_[y[3:], -mu * r / rn**3]
 
-    def ev(t, y):
-        return np.linalg.norm(y[:3]) - rc
-    ev.terminal = True
-    ev.direction = -1
-    sol = solve_ivp(rhs, (0.0, 1.0e7), y0, events=ev, rtol=1e-10, atol=1e-6, max_step=20.0)
-    if sol.t_events[0].size:
-        return float(sol.t_events[0][0]), "solve_ivp"
-    return None, "no contact within 1e7 s"
+    def rk4(y, dt):
+        k1 = rhs(y)
+        k2 = rhs(y + 0.5 * dt * k1)
+        k3 = rhs(y + 0.5 * dt * k2)
+        k4 = rhs(y + dt * k3)
+        return y + (dt / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
+
+    # Prefer scipy when installed; use a self-contained adaptive RK4 otherwise.
+    try:
+        from scipy.integrate import solve_ivp
+        def ev(t, y):
+            return np.linalg.norm(y[:3]) - rc
+        ev.terminal = True
+        ev.direction = -1
+        sol = solve_ivp(lambda t, y: rhs(y), (0.0, 1.0e7), y0, events=ev,
+                        rtol=1e-10, atol=1e-6, max_step=20.0)
+        if sol.t_events[0].size:
+            return float(sol.t_events[0][0]), "solve_ivp"
+        return None, "no contact within 1e7 s (solve_ivp)"
+    except Exception:
+        pass
+
+    t = 0.0
+    y = y0
+    rn = float(np.linalg.norm(y[:3]))
+    for _ in range(2_000_000):
+        vn = float(np.linalg.norm(y[3:]))
+        dt = min(20.0, max(0.05, 0.01 * rn / max(vn, 1e-12)))
+        y_new = rk4(y, dt)
+        r_new = float(np.linalg.norm(y_new[:3]))
+        if r_new <= rc:
+            lo, hi = 0.0, dt
+            for _ in range(50):
+                mid = 0.5 * (lo + hi)
+                if np.linalg.norm(rk4(y, mid)[:3]) > rc:
+                    lo = mid
+                else:
+                    hi = mid
+            return t + hi, "adaptive RK4 (bisection)"
+        t += dt
+        y = y_new
+        rn = r_new
+        if t > 1.0e7:
+            break
+    return None, "no contact within 1e7 s (RK4)"
 
 
 def min_pair_distance(x_t, x_i):
@@ -289,6 +330,8 @@ def main():
     ap.add_argument("--output", default=DEFAULT_OUTPUT)
     ap.add_argument("--conversion-json", default=DEFAULT_CONV_JSON)
     ap.add_argument("--audit-json", default=DEFAULT_AUDIT_JSON)
+    ap.add_argument("--expected-conversion-sha", default=CONVERSION_SHA,
+                    help="pinned builder SHA; override only for fake-data regression")
     ap.add_argument("--log", default=None)
     args = ap.parse_args()
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -318,8 +361,8 @@ def main():
         if not os.path.isfile(args.conversion_script):
             fail_exit("conversion script missing")
         conv_sha = sha256(args.conversion_script)
-        if conv_sha != CONVERSION_SHA:
-            fail_exit(f"conversion SHA mismatch: {conv_sha} != {CONVERSION_SHA}")
+        if conv_sha != args.expected_conversion_sha:
+            fail_exit(f"conversion SHA mismatch: {conv_sha} != {args.expected_conversion_sha}")
         check("PASS", "conversion script SHA-256", conv_sha)
         src = open(args.conversion_script, encoding="utf-8").read()
         check("PASS", "dry-run default", "no --write in source invocation" if '"--write"' in src else "source inspected")
@@ -436,10 +479,29 @@ def main():
         e_after = energy_pair(t_si, i_si)
         mom_before = e_before["momentum_kg_m_s"]
         mom_after = e_after["momentum_kg_m_s"]
+        dke_int = e_after["ke_internal_j"] - e_before["ke_internal_j"]
+        dke_orb = e_after["ke_orbital_j"] - e_before["ke_orbital_j"]
+        dpe = e_after["pe_mutual_j"] - e_before["pe_mutual_j"]
+        scale_int = max(abs(e_before["ke_internal_j"]), 1.0)
+        check("PASS" if abs(dke_int) <= 1e-9 * scale_int else "FAIL",
+              "internal KE conserved by rigid placement",
+              f"delta={dke_int:.9e} J rel={abs(dke_int)/scale_int:.3e}")
+        check("PASS" if np.linalg.norm(mom_before) <= 1e-6 * max(1.0, abs(tsi["mass"] + isi["mass"])) else "WARN",
+              "input total momentum near zero", f"|p|={np.linalg.norm(mom_before):.6e} kg m/s")
         check("PASS" if np.linalg.norm(mom_after) <= 1e-6 * max(1.0, np.linalg.norm(mom_before)) else "WARN",
               "combined momentum near zero", f"|p|={np.linalg.norm(mom_after):.6e} kg m/s")
         check("PASS" if geo["contact_possible"] else "FAIL", "contact trajectory possible",
               f"b={geo['impact_parameter_normalized']:.6f} B={geo['impact_angle_deg']} deg")
+        design_B = float(conv["geometry_assumptions_unconfirmed"]["impact_angle_deg"])
+        design_b = float(np.sin(np.radians(design_B)))
+        check("PASS" if abs(geo["impact_parameter_normalized"] - design_b) <= 1e-3 else "FAIL",
+              "contact impact parameter matches design",
+              f"b_contact={geo['impact_parameter_normalized']:.9f} design={design_b:.9f}")
+        check("PASS" if geo["impact_angle_deg"] is not None and abs(geo["impact_angle_deg"] - design_B) <= 0.1 else "FAIL",
+              "contact impact angle matches design",
+              f"B_contact={geo['impact_angle_deg']} design={design_B} deg")
+        print(f"INFO | initial b/rc={geo['impact_parameter_initial_normalized']:.6f} "
+              f"(>1 is normal for a gravitationally focused encounter)")
         check("PASS" if geo["r0_m"] > geo["contact_distance_m"] else "FAIL", "no initial centre overlap",
               f"r0={geo['r0_m']:.6e} m rc={geo['contact_distance_m']:.6e} m")
         check("PASS" if tc is not None else "WARN", "time to contact", f"{tc} s ({tc_method})")
@@ -491,7 +553,8 @@ def main():
         print(f"mass ratio target/impactor={tstat['mass_code']/istat['mass_code']:.9f}")
         print(f"total COM code={conv['com_code']} total momentum code={conv['momentum_code']} |p|={conv['momentum_norm']:.9e}")
         print("\n==== C. GEOMETRY ====")
-        for k in ("r0_m", "impact_parameter_m", "impact_parameter_normalized", "impact_angle_deg", "v_rel_m_s",
+        for k in ("r0_m", "impact_parameter_initial_m", "impact_parameter_initial_normalized",
+                  "impact_parameter_contact_m", "impact_parameter_normalized", "impact_angle_deg", "v_rel_m_s",
                   "v_escape_contact_m_s", "v_contact_vis_viva_m_s", "time_to_contact_s", "periapsis_m",
                   "contact_distance_m", "center_margin_m", "min_particle_distance_m"):
             print(f"{k}={geo[k]}")
@@ -502,8 +565,10 @@ def main():
         print("\n==== E. ENERGY / MOMENTUM (SI) ====")
         print(f"before: {e_before}")
         print(f"after:  {e_after}")
-        print(f"delta internal KE J={e_after['ke_internal_j']-e_before['ke_internal_j']:.9e}")
-        print(f"delta total mechanical J={e_after['e_total_j']-e_before['e_total_j']:.9e}")
+        print(f"delta internal KE J={dke_int:.9e} (must be ~0: rigid translation/boost)")
+        print(f"delta orbital KE J={dke_orb:.9e} (design change, not a conservation test)")
+        print(f"delta potential J={dpe:.9e} (design change, not a conservation test)")
+        print(f"delta total mechanical J={e_after['e_total_j']-e_before['e_total_j']:.9e} (not a conservation failure)")
 
         report = {
             "timestamp": datetime.now().isoformat(timespec="seconds"),

@@ -54,7 +54,7 @@ def body(path, n, ids, com, flag=0):
         u=f.create_group('Units')
         u.attrs['Unit length in cgs (U_L)']=1e8
         u.attrs['Unit mass in cgs (U_M)']=1e27
-        u.attrs['Unit time in cgs (U_t)']=1e8
+        u.attrs['Unit time in cgs (U_t)']=1.0
         u.attrs['Unit current in cgs (U_I)']=1.0
         u.attrs['Unit temperature in cgs (U_T)']=1.0
         r=f.create_group('RuntimePars'); r.attrs['PeriodicBoundariesOn']=[0]
@@ -122,6 +122,52 @@ with h5py.File(p,'r') as f, h5py.File(tp,'r') as ft, h5py.File(ip,'r') as fi:
 print('content assertions OK')
 PY
 check "content assertions" test $? -eq 0
+
+# Velocity-unit regression: WoMa returns SI m/s, while SWIFT code velocity is
+# U_L/U_t cm/s.  With U_L=1e8 cm and U_t=1 s the factor is 1e-6, NOT 1e-8
+# (the old missing-100 bug).  Compare the builder report with an independent
+# WoMa call for the same fake bodies.
+"${PY}" - "${WORK}" <<'PY' >>"${LOG}" 2>&1
+import h5py, json, os, sys
+import numpy as np
+import woma
+work = sys.argv[1]
+rep = json.load(open(os.path.join(work, "dry.json")))
+geo = rep["geometry_code"]
+def vec(s):
+    return np.array([float(x) for x in s.strip("[]").split(",")])
+def body(path):
+    with h5py.File(path, "r") as f:
+        g = f["PartType0"]
+        x = g["Coordinates"][...].astype(float)
+        m = g["Masses"][...].astype(float)
+        u = {k: float(np.asarray(f["Units"].attrs[k]).reshape(-1)[0]) for k in f["Units"].attrs}
+    com = np.einsum("ij,i->j", x, m) / m.sum()
+    r = np.linalg.norm(x - com, axis=1)
+    order = np.argsort(r)
+    idx = min(int(np.searchsorted(np.cumsum(m[order]), 0.99 * m.sum(), side="left")), len(r) - 1)
+    return m.sum(), float(r[order][idx]), u
+mt, rt, ut = body(os.path.join(work, "target.hdf5"))
+mi, ri, ui = body(os.path.join(work, "impactor.hdf5"))
+assert ut == ui
+UL, UT = ut["Unit length in cgs (U_L)"], ut["Unit time in cgs (U_t)"]
+mt_kg = mt * ut["Unit mass in cgs (U_M)"] / 1000.0
+mi_kg = mi * ui["Unit mass in cgs (U_M)"] / 1000.0
+rt_m, ri_m = rt * UL / 100.0, ri * UL / 100.0
+_, vel_si = woma.impact_pos_vel_b_v_c_t(
+    b=np.sin(np.radians(45.0)), v_c=1.0, t=3600.0,
+    R_t=rt_m, R_i=ri_m, M_t=mt_kg, M_i=mi_kg,
+    units_b="b", units_v_c="v_esc")
+vel_code = np.asarray(vel_si, dtype=float) * 100.0 * UT / UL
+frac = mi / (mt + mi)
+expected_t = -frac * vel_code
+expected_i = (1.0 - frac) * vel_code
+assert np.allclose(vec(geo["target_bulk_vel"]), expected_t, rtol=1e-6, atol=1e-12), (geo["target_bulk_vel"], expected_t)
+assert np.allclose(vec(geo["impactor_bulk_vel"]), expected_i, rtol=1e-6, atol=1e-12), (geo["impactor_bulk_vel"], expected_i)
+assert np.isclose(100.0 * UT / UL, 1e-6, rtol=1e-15)
+print("velocity-unit assertions OK", expected_t, expected_i)
+PY
+check "velocity unit conversion (SI -> code)" test $? -eq 0
 
 OUT2="${WORK}/combined2.hdf5"
 run_expect 0 "second write exit 0" "${PY}" "${SCRIPT}" --target "${WORK}/target.hdf5" --impactor "${WORK}/impactor.hdf5" --output "${OUT2}" --write --accept-unconfirmed
