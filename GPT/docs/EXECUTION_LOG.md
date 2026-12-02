@@ -804,3 +804,12 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - MaterialID 확인: 400 forsterite(맨틀), 402 Fe85Si15(핵). 재료 ID이며 천체 기원이 아니다. 두 천체 모두 400/402 보유.
 - Origin 확인: `t4_build_combined_ic.py`가 target ParticleID 0..101130 보존, impactor 101131..118326 재부여. ParticleID 범위로 Target/Impactor 구분 가능.
 - 다음: T4-2 스냅샷의 필드·단위·MaterialID 분포·ParticleID 범위 읽기 전용 조사.
+
+## E-080 — T5 시각화 HDF5 필드·단위 조사 (2026-12-03, Manus)
+- 필드: Coordinates, Densities, Entropies, InternalEnergies, Masses, MaterialIDs, ParticleIDs, Potentials, Pressures, ProgenitorParticleIDs, SmoothingLengths, SplitCounts, SplitTrees, Velocities.
+- 단위: U_L=1e8 cm, U_M=1e27 g, U_t=1 s. 밀도 단위 1e3 g/cm³, 비내부에너지 단위 1e16 erg/g.
+- Densities 0.0030789–0.012304 code = 3.08–12.30 g/cm³.
+- InternalEnergies 1.12375e-6–9.51379e-6 code = 1.12e10–9.51e10 erg/g = 1.12e6–9.51e6 J/kg.
+- MaterialID 400:82,843 / 402:35,484. ParticleID target 0..101130(101,131개) / impactor 101131..118326(17,196개). ProgenitorParticleIDs 동일 범위.
+- Entropies 전부 0.0, 온도 필드 없음. Internal Energy를 "Specific Internal Energy"로 표시하고 온도로 표기하지 않는다.
+- 다음: viewer static 파일 구조와 현재 렌더링 코드 확인.
