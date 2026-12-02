@@ -22,12 +22,12 @@
 cd /tmp && \
 curl -fsSL -o t4_build_combined_ic.py https://raw.githubusercontent.com/soul047/SWIFT_0/884bd4c9bb30b7680cfd198e77875780a783a788/GPT/scripts/t4_build_combined_ic.py && \
 echo "98786ff501359674bf8213f49e47540d7504e129e860d0ef8bd8def53cf540db  t4_build_combined_ic.py" | sha256sum -c - && \
-curl -fsSL -o t4_actual_dryrun.py https://raw.githubusercontent.com/soul047/SWIFT_0/<DRYRUN_COMMIT>/GPT/scripts/t4_actual_dryrun.py && \
+curl -fsSL -o t4_actual_dryrun.py https://raw.githubusercontent.com/soul047/SWIFT_0/252a7ded1b5cc769db3f850e15e02ed28d8e05ad/GPT/scripts/t4_actual_dryrun.py && \
 echo "b10b248c969ae1a7e464763b9ede4d9fdf9403ae2cb3d4714c5e034d35b6ab2c  t4_actual_dryrun.py" | sha256sum -c - && \
 /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python /tmp/t4_actual_dryrun.py
 ```
 
-`<DRYRUN_COMMIT>`는 이 문서를 포함한 커밋 SHA로 교체한다. 최종 보고서에 실제 값을 제공한다.
+`252a7ded1b5cc769db3f850e15e02ed28d8e05ad`는 래퍼를 포함한 고정 커밋이다. 이후 문서 갱신은 별도 커밋으로 한다.
 
 ## 3. 래퍼가 수행하는 검사
 

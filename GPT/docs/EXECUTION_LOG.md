@@ -512,4 +512,4 @@ T3 스크립트 수정본(SHA-256 a4fa8f02…, 커밋 f9161eb0…)을 WSL에서 
 - 래퍼: `Header/Time`으로 최종 스냅샷 확인, 입력 SHA-256 사전·사후 비교, target/impactor N·ID·MaterialID·COM·v_com·내부 속도 RMS·R50/R90/R99/Rmax, 결합 기하(분리·b·B·v_esc·접촉속도·접촉시간·근점·중첩), 구조(필드·Units·Header·BoxSize·좌표 범위), 에너지(내부/궤도/상호 PE), 예상 파일 크기를 산출한다.
 - 안전: `--write`를 절대 전달하지 않고, 실행 전후 `/tmp/T4_COMBINED_DRYRUN.hdf5` 부재를 확인한다. T10 원본과 Git 작업 트리는 수정하지 않는다.
 - 가짜 HDF5 시험: PASS=31, FAIL=0, WARN=3, exit 0, 출력 HDF5 미생성. WARN은 SciPy 부재로 접촉 시간 미계산·미승인 물리조건 등이다.
-- 실제 T10 결과는 아직 없다. WSL 실행 명령과 판정 규칙은 `GPT/docs/T4_ACTUAL_DRYRUN.md`에 기록했다. 이 단계는 T4 완료나 SWIFT 실행 승인이 아니다.
+- 실제 T10 결과는 아직 없다. WSL 실행 명령과 판정 규칙은 `GPT/docs/T4_ACTUAL_DRYRUN.md`에 기록했다. 래퍼 고정 커밋은 252a7ded…이다. 이 단계는 T4 완료나 SWIFT 실행 승인이 아니다.
