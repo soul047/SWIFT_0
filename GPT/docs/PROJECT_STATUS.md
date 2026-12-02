@@ -67,7 +67,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | 천체별 질량·속도·충돌각 검증 | 통과 (T2) | 0.8855/0.1328 M⊕, 45.05°, 접촉까지 3601.5 s — GPT/docs/T2_VALIDATION.md |
 | YAML/EOS/MaterialID 검증 | MaterialID·EOS 통과, YAML 경로는 T3 | ID 400/402, 전 입자 압력오차 ≤0.33%; YAML/EOS 경로 검증은 T3 |
 | T4 결합 HDF5 생성·독립 검증 | 완료 (2026-12-02, R99/B=45°/v_c=1.0 v_esc/t=3600 s) | `DemoImpactRun3/t4_combined_r99.hdf5`, STEP 4 PASS=42 FAIL=0 WARN=2 |
-| T4 YAML 생성 | 재생성 대기 (머리말 `-f` 오류 수정, E-057) | 수정판 2,199 B, SHA `ea9efff1...`, 기존판·실패 로그는 보존 |
+| T4 YAML 생성 | 수정판 재생성 완료 (2026-12-02 16:02), SWIFT 재실행 대기 | 2,199 B, SHA `ea9efff1...`; 기존판·실패 로그 보존 |
 | T4 SWIFT 충돌 계산 | 미실행, 실행 승인 대기 (스크립트 준비 완료) | `T4_SWIFT_RUN_PLAN.md`, `t4_run_swift.sh` 가짜 swift 시험 PASS=15 FAIL=0 |
 | 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
 | Flask 서버 | 로컬 기동 및 HTTP 검사 성공 | PID 54501, 127.0.0.1:8765 LISTEN, 네 라우트 HTTP 200 |
@@ -309,3 +309,7 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 원인: SWIFT 2026.04에서 `-f`는 `--cpu-frequency`이고 파라미터 파일은 위치 인자다. YAML 머리말의 명령이 잘못이었다.
 - 수정: 생성·실행 스크립트를 `swift -t 8 t4_impact_r99.yml`로 고치고, YAML 머리말 수정판 기대 SHA를 `ea9efff1...`로 갱신.
 - 보존: 기존 YAML `5f8a8d4e...`와 실패 로그 `swift_run.log`는 이름을 바꿔 남긴다. 삭제하지 않는다.
+## T4 YAML 머리말 수정판 재생성 — 2026-12-02 16:02 (Manus, E-058)
+- 결과: **PASS=41 FAIL=0, STATUS=PASS, exit 0**. 새 YAML 2,199 B, SHA-256 `ea9efff1...`, 결합 HDF5 SHA `af570fdf...` 불변.
+- 기존 YAML(2,202 B, `5f8a8d4e...`)과 실패 로그(8,007 B)는 이름을 바꿔 보존. 삭제 없음.
+- 다음: `swift -t 8 t4_impact_r99.yml` 포그라운드 재실행.

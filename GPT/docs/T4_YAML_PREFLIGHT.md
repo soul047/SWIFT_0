@@ -2,7 +2,7 @@
 
 - 작성: Manus
 - 작성일: 2026-12-02
-- 상태: **YAML 생성 PASS(15:51) 후 SWIFT 첫 실행이 CLI 오류(-f)로 실패. 머리말 수정판 재생성 대기**
+- 상태: **머리말 수정판 재생성 PASS (16:02, SHA `ea9efff1...`). SWIFT 재실행 대기**
 - 범위: T4 YAML 초안을 메모리에서만 `r99`로 치환해 공식 Demo YAML·실제 결합 HDF5·EOS·바이너리·SWIFT 소스와 대조한다.
 - 금지 준수: YAML 파일 생성·수정 없음, 결합 HDF5 수정 없음, `swift` 실행 없음, T4 완료 처리 없음.
 
@@ -326,3 +326,14 @@ swift_not_run=True
 - 초안 `GPT/docs/T4_YAML_DRAFT.yml.txt`는 이력으로 보존한다(SHA를 바꾸지 않는다). 대신 최종 YAML 머리말만 수정한다.
 - 수정판 기대값: 2,199 B, SHA-256 `ea9efff17a08caef4ae30b75b0703f4a87a6eddfe9bd050472bfb5eb221f9326`.
 - 기존 YAML(`5f8a8d4e...`)과 실패 로그는 삭제하지 않고 `t4_impact_r99.header_fix.bak_20261202`, `swift_run_failed_20261202_155616.log`로 보존한다.
+### 11.3 수정판 재생성 결과 — PASS (2026-12-02 16:02)
+
+```text
+PASS | final YAML SHA-256 | ea9efff17a08caef4ae30b75b0703f4a87a6eddfe9bd050472bfb5eb221f9326
+PASS | combined SHA-256 unchanged | af570fdf...
+size_bytes=2199
+PASS=41 FAIL=0
+STATUS=PASS
+```
+
+디렉터리 보존 상태: `t4_impact_r99.yml`(2,199 B, 새 파일), `t4_impact_r99.header_fix.bak_20261202`(2,202 B, 기존판), `swift_run_failed_20261202_155616.log`(8,007 B), `t4_combined_r99.hdf5`(5,586,659 B). 삭제된 파일은 없다.

@@ -641,3 +641,13 @@ R99 확정 전 마지막 읽기 전용 감사를 WSL에서 완료하고 실제 J
 - 수정: `t4_write_yaml.sh` 머리말을 `/home/soulm/SWIFT/swift -t 8 t4_impact_r99.yml`로 바꾸고 기대 최종 SHA를 `ea9efff17a08caef4ae30b75b0703f4a87a6eddfe9bd050472bfb5eb221f9326`으로 갱신했다. `t4_run_swift.sh`의 백그라운드·포그라운드 명령도 위치 인자로 바꿨다. 가짜 swift로 인자 `-t 8 t4_impact_r99.yml`가 전달되는 것을 확인했다.
 - WSL 처리: 기존 YAML(SHA `5f8a8d4e...`)과 실패 로그는 삭제하지 않고 `t4_impact_r99.header_fix.bak_20261202`, `swift_run_failed_20261202_155616.log`로 이름을 바꿔 보존한다. 재생성 후 새 YAML SHA `ea9efff1...`을 확인한 뒤 실행한다.
 - 교훈: SWIFT 옵션은 공식 usage 출력으로 확인해야 한다. `-f`를 파라미터 파일로 가정한 것은 오류였다.
+
+## E-058 — YAML 머리말 수정판 재생성 PASS (2026-12-02, Manus)
+
+사용자가 16:02에 수정 생성 스크립트(커밋 `83d52f34507157b75ff06a8727fef2f12ca2d467`, SHA `1e1f1be7...`)로 재생성했다.
+
+- 기존 `t4_impact_r99.yml`(2,202 B, SHA `5f8a8d4e...`)은 `t4_impact_r99.header_fix.bak_20261202`로, 실패 로그 8,007 B는 `swift_run_failed_20261202_155616.log`로 이름을 바꿔 보존했다. 삭제하지 않았다.
+- 결과: **PASS=41 FAIL=0, STATUS=PASS, exit 0**. `yaml_written=True`, `swift_not_run=True`.
+- 새 YAML: 2,199 B, SHA-256 `ea9efff17a08caef4ae30b75b0703f4a87a6eddfe9bd050472bfb5eb221f9326`. 머리말 실행 명령이 `swift -t 8 t4_impact_r99.yml`로 수정됐고, 본문 34키 값은 그대로다.
+- 결합 HDF5 SHA-256 `af570fdf...` 불변. 디렉터리에는 결합 HDF5, 새 YAML, 기존 YAML 백업, 실패 로그 4개 파일이 있다.
+- 다음: 수정 실행 스크립트(커밋 `83d52f34...`, SHA `3319d21d...`)로 포그라운드 재실행. T4는 CONDITIONAL PASS 유지.
