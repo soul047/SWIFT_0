@@ -689,3 +689,12 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `t4b_run_swift.sh`: 매니페스트 SHA 확인 후 `swift --hydro --self-gravity --threads=8 t4_impact_r99_box4.yml` 실행. 시작 전 snapshots/restart/log/PID/statistics 부재와 디스크 5 GB 확인, 시작 후 입력 SHA 재확인. 가짜 swift로 **PASS=16 FAIL=0**.
 - `t4_final_verify.py`: `--tag`, `--yaml-sha`, `--combined-sha`, `--binary`, `--binary-sha` 인자 추가. 기본 tag `r99`이면 T4-1 동작 그대로. T4-2는 `--tag r99_box4`로 실행.
 - 실제 T4-2 산출물은 아직 없다. 다음은 사용자가 `t4b_build_combined.sh`를 실행해 결합 HDF5를 생성하는 단계다.
+
+## E-063 — T4-2 결합 HDF5 생성 PASS (2026-12-02, Manus)
+사용자가 19:48:29 WSL에서 `t4b_build_combined.sh`를 실행했다. 결과는 **PASS=15 FAIL=0, STATUS=PASS, swift_not_run=True**.
+- RUN_DIR: `/home/soulm/SWIFT/examples/Planetary/DemoImpactRun4`
+- 결합 HDF5: `t4_combined_r99_box4.hdf5`, SHA-256 `a2b87984b175c2ed38d7c94a1da092f3af6f21e275580c44604256dd2f9cda02`
+- 빌더: `--box-size-code 254.84`, `--radius-mode r99`, B=45°, v_c=1.0 v_esc, t=3,600 s, `--write --accept-unconfirmed`
+- STEP 4 독립 검증 PASS(FAIL=0), 매니페스트 `DemoImpactRun4/t4b_manifest.json` 작성
+- T4-1 combined/YAML/binary SHA, T10 target/impactor SHA 모두 불변. `swift` 미실행.
+- 다음: `t4b_write_yaml.sh`로 `t4_impact_r99_box4.yml` 생성.
