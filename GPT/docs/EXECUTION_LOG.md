@@ -825,3 +825,25 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `loadSnapshot()`은 `/api/snapshot/<index>`의 `positions`만 사용. 색상 모드·시간 표시·스냅샷 번호 표시 없음.
 - v1 방향: 단일 `THREE.Points` + 정점 색상 + NormalBlending, 데이터 필드 기반 색상, 기존 재생·녹화·OrbitControls 유지.
 - 다음: `app.py`·`style.css` 읽고 최소 패치 위치 확정.
+
+## E-083 — T5 3D Scientific Visualization v1 구현 (2026-12-03, Manus)
+- 새 viewer 파일: `GPT/viewer/t5/backend_t5.py`, `index.html`, `app.js`, `style_additions.css`.
+- 백엔드: 기존 `/api/snapshot/<index>` 유지, `/api/snapshot/<index>/full`(base64 배열)와 `/api/snapshot/meta` 추가. HDF5는 읽기 전용.
+- 프론트: 단일 `THREE.Points`, 정점 색상, NormalBlending, depthWrite=true, alphaTest=0.30, toneMapped=false. 기존 2중 AdditiveBlending 제거.
+- 색상 모드: MaterialID(400/402), Density(g/cm³, log), Specific Internal Energy(erg/g, 선형), Origin(ParticleID 0..101130/101131..118326). 온도 표기 없음.
+- 파일 SHA-256: backend `aa8f185d...`, index `0b693242...`, app.js `43fc99dc...`, style `b03d9343...`.
+- 다음: 클라우드 모의 118,327개 검증.
+
+## E-084 — T5 v1 클라우드 검증 (2026-12-03, Manus)
+- 모의 HDF5 118,327개(target 101,131/impactor 17,196), MaterialID 400:82,843/402:35,484, Density 2.88–12.61 g/cm³, IE 1.12e10–9.48e10 erg/g.
+- Playwright/Chromium: 4색 모드 전환 정상, JS 오류 0, 초기 로딩 약 0.8초, rAF 약 6 fps(headless SwiftShader, GPU 아님).
+- 개선 전(old 2중 AdditiveBlending)은 target이 흰 덩어리, 개선 후는 MaterialID 표면 입자가 보임. 비교 이미지 `GPT/docs/assets/T5_before_after_viewport.png`.
+- 기존 `/api/snapshot/<index>`와 새 `/full`/`meta` 정상. `/full`/`meta`가 없을 때 positions-only 레거시 폴백 정상.
+- 패치된 실제 `app.py` 복사본에서 `IMPORT OK`, 라우트 10개(IC 포함), 적용 스크립트 PASS. 서버 재시작 없음.
+- 다음: WSL 적용 전 사용자 승인.
+
+## E-085 — T5 v1 WSL 적용 대기 (2026-12-03, Manus)
+- `GPT/scripts/t5_apply_visualization.py`: 백업 후 `app.py` T5 블록 삽입, static 3파일 교체, `py_compile`/`import app` 검사. 서버 재시작 없음.
+- `GPT/scripts/t5_verify_viewer.py`: 재시작 후 25개 스냅샷, 입자 수 118,327/118,220/117,418, 좌표 불변, MaterialID/Origin, HDF5/YAML SHA 검증.
+- 사용자 적용 명령과 재시작 명령은 `GPT/docs/T5_VISUALIZATION_V1.md` 8절. 재시작 전 승인 필요.
+- 실제 T4-2 화면·25개 검증은 아직 수행하지 않았다. T4 Scientific CONDITIONAL PASS 승계.

@@ -383,3 +383,10 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 우선 기존 viewer 녹화(WebM) → FFmpeg H.264 MP4 경로를 검토. 제안 1280×720, 30 fps, 1×, 출력 `DemoImpactRun4/T7_collision.mp4`.
 - 다음: ffmpeg/ffprobe 설치, viewer 녹화 코드, 서버 health 읽기 전용 확인. 패키지 설치는 별도 승인.
 - T4 CONDITIONAL PASS 라벨 유지.
+## T5 3D Scientific Visualization v1 — 2026-12-03 (Manus)
+- 상태: **코드·클라우드 검증 완료 / WSL 적용 대기**.
+- 기존 2중 AdditiveBlending(파란 glow + 흰 core)을 단일 Points + 정점 색상 + depthWrite=true로 교체. 118,327개 모의 데이터에서 중앙 흰색 과노출 제거.
+- 색상 모드 4종: MaterialID(400 forsterite/402 Fe85Si15), Density(g/cm³, log), Specific Internal Energy(erg/g, 온도 아님), Origin(ParticleID target 0..101130/impactor 101131..118326).
+- 기존 `/api/snapshot/<index>`, 재생·일시정지·시간 이동·녹화·OrbitControls 유지. 새 `/api/snapshot/<index>/full`, `/api/snapshot/meta` 추가.
+- HDF5·YAML·SWIFT 계산 변경 없음. WSL 서버 재시작은 아직 하지 않음. 적용·검증 명령은 `GPT/docs/T5_VISUALIZATION_V1.md`.
+- 실제 T4-2 25개 스냅샷 검증은 재시작 후 `GPT/scripts/t5_verify_viewer.py`로 수행. T4 CONDITIONAL PASS 승계.
