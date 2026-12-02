@@ -1,7 +1,7 @@
 # T4 충돌 초기조건 변환 설계 및 가짜 데이터 검증
 
 - 작성: Manus (2026-12-02)
-- 상태: **CONDITIONAL PASS** — T10 산출물 입력 적합성 확인, 변환 설계·초안·가짜 회귀 완료. 1차 실제 WSL DRY-RUN의 FAIL=1(속도 100배·초기 b 오판)을 분석해 수정했고, 수정본의 실제 재실행을 기다린다. **실제 결합 HDF5 생성과 SWIFT 충돌 계산은 하지 않았다.**
+- 상태: **CONDITIONAL PASS** — T10 산출물 입력 적합성 확인, 변환 설계·초안·가짜 회귀 완료. 1차 실제 WSL DRY-RUN의 FAIL=1(속도 100배·초기 b 오판)을 분석해 수정했고, 수정본 실제 재실행은 PASS=38·FAIL=0·WARN=3이었다. **실제 결합 HDF5 생성과 SWIFT 충돌 계산은 하지 않았다.**
 - 관련: T4_PREFLIGHT.md, T4_ACTUAL_DRYRUN.md, T4.md, T10_PLAN.md, E-046, E-048
 - 산출물: `GPT/scripts/t4_build_combined_ic.py`, `GPT/scripts/t4_conversion_regress.sh`, `GPT/docs/T4_YAML_DRAFT.yml.txt`
 
@@ -320,3 +320,12 @@ cd /home/soulm/SWIFT-settling-build/examples/Planetary
 ```
 
 `--write`는 위 명령에 `--write --accept-unconfirmed`를 붙이며, 실제 RUN_DIR과 승인된 조건이 확정된 뒤에만 사용한다.
+
+## 12. 수정본 실제 재실행 결과 — 2026-12-02
+
+- 결과: PASS=38, FAIL=0, WARN=3, exit 0. 결합 HDF5 미생성, T10 원본 SHA-256 불변.
+- 접촉 b/rc=0.7070989, 접촉 B=44.99936°, 접촉 시간 3,599.969 s, contact_possible=True.
+- target/impactor 벌크 속도 `[6.345617031e-4, -2.470563138e-4, 0]`/`[-4.237381010e-3, 1.649755615e-3, 0]` 코드. SI→코드 인자 1e-6.
+- 내부 KE before=after=`2.374816860067266e27 J`. 궤도 KE·PE 차이는 설계 배치 변경이며 보존 실패가 아니다.
+- WARN 3건: 입력 총 운동량(상대 5.15e-7), 결합 후 총 운동량(상대 9.4e-12), 미승인 기하. 상대 운동량 기준은 제안만 하고 적용하지 않았다.
+- 판정: DRY-RUN 기술 검증 통과, T4 전체는 CONDITIONAL PASS 유지. 실제 결합 HDF5 생성·SWIFT 실행은 별도 승인 전까지 금지.

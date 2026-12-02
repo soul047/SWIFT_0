@@ -525,3 +525,13 @@ T3 스크립트 수정본(SHA-256 a4fa8f02…, 커밋 f9161eb0…)을 WSL에서 
 - 가짜 회귀: 변환 18종 PASS=18, FAIL=0. 래퍼 PASS=37, FAIL=0, WARN=2, exit 0. 가짜 시험에서 초기 b/rc=1.2419465, 접촉 b/rc=0.7070989, 접촉 B=44.99936°, 접촉 시간 3599.97 s, 출력 HDF5 미생성.
 - 문서: `GPT/docs/T4_ACTUAL_DRYRUN.md`에 실제 1차 결과·원인·수정 후 기대값·WSL 재실행 명령·성공 기준을 갱신. `GPT/docs/T4_CONVERSION_PLAN.md`에 속도 변환식·접촉 b 정의·회귀 21번을 반영.
 - 남은 일: 사용자가 수정 커밋 `5ec26b64…`의 고정 URL로 WSL 재실행 → PASS/FAIL/WARN과 `/tmp/t4_dryrun.json`, `/tmp/t4_actual_dryrun_report.json` 제출 → Manus 검토. 그 전에는 실제 결합 HDF5 생성·SWIFT 실행·물리조건 승인을 하지 않는다.
+## E-049 — T4 수정본 실제 WSL DRY-RUN 통과 (2026-12-02, Manus)
+사용자가 수정 코드 커밋 `5ec26b6476f5177d33fb718269066f5b2029be90`의 고정 URL로 WSL에서 재실행했다. 로그 `/tmp/t4_actual_dryrun_20261202_113320.log`, 감사 JSON `/tmp/t4_actual_dryrun_report.json`, 변환 JSON `/tmp/t4_dryrun.json`.
+- 결과: PASS=38, FAIL=0, WARN=3, exit 0. `/tmp/T4_COMBINED_DRYRUN.hdf5` 미생성. T10 target/impactor SHA-256 사전·사후 동일. 실제 결합 HDF5 생성·SWIFT 실행 없음.
+- 기하: r0=29,676,788.45 m, rc=9,610,152.13 m, rp=4,804,943.32 m, 초기 b/rc=1.2425913367, 접촉 b/rc=0.7070989012, 접촉 B=44.9993615°, 접촉 시간=3,599.9694 s(solve_ivp), contact_possible=True.
+- 포물선 검증: v_rel=5,228.1662 m/s, v_esc=9,187.5530 m/s, v_esc*sqrt(rc/r0)=5,228.25 m/s로 0.0016% 이내 일치. 접촉 시 v_c=1.0 v_esc 조건과 일치.
+- 속도: WoMa SI 상대속도 `[-4871.942713, 1896.811928, 0] m/s`, SI→코드 인자 1e-6, target `[6.345617031e-4, -2.470563138e-4, 0]`, impactor `[-4.237381010e-3, 1.649755615e-3, 0]` 코드. E-048 수정 전 값의 정확히 100배이며 예상값과 일치.
+- 에너지: 내부 KE before=after=`2.374816860067266e27 J`. 궤도 KE `5.311980041e18 → 9.408709360e30 J`, 상호 PE `-1.231436543e37 → -9.409019501e30 J`. 차이는 설계 배치 변경이며 보존 실패가 아니다. after의 궤도 KE+PE 잔차 `3.1e26 J`는 G=6.67430e-11과 WoMa G=6.67408e-11의 상대차 3.3e-5와 일치.
+- WARN 3건: 입력 총 운동량 `1.636791e22 kg m/s`(상대 5.15e-7), 결합 후 총 운동량 `2.985958e17 kg m/s`(등가 4.9e-8 m/s, 상대 9.4e-12), 미승인 기하(B/v_c/t/R99). 앞의 두 WARN은 물리적 실패가 아니라 절대값 임계값의 한계다. 상대 기준 `|p|/(M_total*v_rel)<1e-6`을 제안했지만 적용하지 않았다.
+- 판정: DRY-RUN 기술 검증 통과. T4 전체는 CONDITIONAL PASS 유지. 실제 결합 HDF5 생성·SWIFT 충돌 계산은 별도 승인 전까지 금지.
+- 문서: `GPT/docs/T4_ACTUAL_DRYRUN.md` 11절에 실제 결과·WARN 판정·제안 기준 기록. `PROJECT_STATUS.md`, `T4.md`에도 반영.
