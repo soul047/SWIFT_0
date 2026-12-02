@@ -45,7 +45,7 @@ except Exception as exc:  # pragma: no cover
 
 G_SI = 6.67430e-11
 M_EARTH_KG = 5.9722e24
-SCRIPT_VERSION = "2026-12-02.1"
+SCRIPT_VERSION = "2026-12-02.2"
 
 
 def sha256_file(path):
@@ -133,6 +133,10 @@ def ratio(num, den):
 
 
 def py_scalar(v):
+    if isinstance(v, (bytes, np.bytes_)):
+        return bytes(v).decode("utf-8", errors="replace").rstrip("\x00")
+    if isinstance(v, np.str_):
+        return str(v)
     if isinstance(v, (np.floating,)):
         return float(v)
     if isinstance(v, (np.integer,)):
@@ -141,6 +145,8 @@ def py_scalar(v):
         return bool(v)
     if isinstance(v, np.ndarray):
         return v.tolist()
+    if isinstance(v, (complex, np.complexfloating)):
+        return [float(np.real(v)), float(np.imag(v))]
     return v
 
 
@@ -593,8 +599,10 @@ def main():
     def clean(obj):
         if isinstance(obj, dict):
             return {str(k): clean(v) for k, v in obj.items()}
-        if isinstance(obj, list):
+        if isinstance(obj, (list, tuple)):
             return [clean(v) for v in obj]
+        if isinstance(obj, np.ndarray):
+            return clean(obj.tolist())
         return py_scalar(obj)
 
     report = clean(report)
