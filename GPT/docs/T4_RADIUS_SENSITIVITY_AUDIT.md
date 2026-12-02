@@ -356,3 +356,9 @@ r_p = p/(1+e)
 7. E-049 R99 실제값과 접촉시간·각도·속도·근점을 대조한다.
 
 이 감사는 읽기 전용이며, 실제 결합 HDF5 생성·SWIFT 실행·T10 원본 수정을 포함하지 않는다.
+
+---
+
+## 16. 후속 외곽 감사 연결 (2026-12-02)
+
+R99 확정 전 마지막 읽기 전용 감사는 [T4_R99_BOUNDARY_AUDIT.md](T4_R99_BOUNDARY_AUDIT.md)에 기록한다. `GPT/scripts/t4_r99_boundary_audit.py`가 T10 target/impactor 최종 스냅샷의 `r>R99` 외곽 1% 입자, Potentials 기반 boundness, SmoothingLengths, cKDTree h/nn, 접촉 방향별 분포를 조사한다. 실제 WSL 출력 전에는 수치를 채우지 않는다. 현재 T4는 CONDITIONAL PASS 유지.

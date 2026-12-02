@@ -556,3 +556,13 @@ T3 스크립트 수정본(SHA-256 a4fa8f02…, 커밋 f9161eb0…)을 WSL에서 
 - T2 비교: T2 45.05°/1.0008 v_esc/3,601.5 s vs R99 44.999361°/0.9999947/3,599.9713 s. 차이 −0.050639°/−0.0008053/−1.5287 s(상대 −0.1124%/−0.0805%/−0.0424%). 차이 원인은 이번 감사에서 추적하지 않았다.
 - 판정: **R99 권고 확정 가능(조건부).** 외곽 1% 입자의 boundness와 22.64 km 중첩 대 SmoothingLength 비교가 남은 조건. T4는 CONDITIONAL PASS 유지.
 - 문서: `GPT/docs/T4_RADIUS_SENSITIVITY_AUDIT.md` 신규, `T4_RADIUS_SENSITIVITY.md` 8절에 연결. T4 티켓·PROJECT_STATUS 반영.
+## E-052 — T4 R99 외곽 1%·SmoothingLength 감사 스크립트 준비 (2026-12-02, Manus)
+R99를 T4 공식 반경으로 확정하기 전의 마지막 읽기 전용 감사를 준비했다. 실제 T10 HDF5는 Manus 클라우드에서 접근할 수 없으므로, 사용자가 WSL에서 실행할 스크립트와 절차를 먼저 작성했다.
+- 스크립트: `GPT/scripts/t4_r99_boundary_audit.py`. 커밋 `96d2f03727a45c5867e366e4935e4e3c9464eb59`, SHA-256 `ed28a78445aeb77e898b2ba2c8377f7bf5cddb2ddb21d046fa2685c2c9363a3a`.
+- 입력: T10 target `settling_run_20261201a_target/snapshots/demo_target_n50_0005.hdf5`, impactor `settling_run_20261201a_impactor/snapshots/demo_impactor_n50_0005.hdf5`. 읽기 전용, 실행 전후 SHA-256 비교.
+- 조사 항목: 질량 가중 R50/R90/R99/Rmax, `r>R99` 외곽 1%의 입자 수·질량·밀도·MaterialID·ParticleID·속도, Potentials 기반 boundness(보조: 구형 M_enc 근사), `ProgenitorParticleIDs`/`SplitCounts`/`SplitTrees` proxy, low-density heuristic, 0.9 R99–Rmax 20-bin radial profile, SmoothingLengths min/median/p90/p95/p99/max, 22.64 km 및 천체별 9.56/13.08 km 대 h 비율, cKDTree 최근접 이웃 h/nn, E-049 접촉 방향 forward/backward 분석.
+- collar 직접 flag는 HDF5에 없으므로 `NOT_AVAILABLE`로 남기고, `ProgenitorParticleIDs`·`SplitCounts`·저밀도 heuristic을 구분해 보고하도록 설계했다.
+- 문서: `GPT/docs/T4_R99_BOUNDARY_AUDIT.md`. 조사 방법, PENDING 표, 제안 판정 기준(A/B/C), 과학적 불확실성, 실행 후 기록 절차를 포함한다.
+- 가짜 HDF5 시험: 정상 500/200입자 합성 데이터에서 외곽 8/4입자, bound fraction, h 통계, cKDTree h/nn, radial profile, directional 분석 정상. 6/4입자 경계 데이터(외곽 0)와 Potentials/SmoothingLengths/Densities 결측 데이터도 정상 종료.
+- 다음: 사용자가 고정 URL로 WSL 실행 → stdout + `/tmp/t4_r99_boundary_audit.json` 제출 → Manus가 실제 값으로 PENDING 표를 채우고 A/B/C 판정(E-053).
+- 현재 T4는 CONDITIONAL PASS 유지. 실제 결합 HDF5 생성·SWIFT 실행 없음.
