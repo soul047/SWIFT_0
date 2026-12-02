@@ -17,7 +17,7 @@
 5. **R99 권고는 확정 가능하지만 조건부다.** 외곽 1% 입자가 실제로 bound된 물질인지, 22.64 km 중첩이 SPH smoothing length보다 충분히 작은지를 WSL 읽기 전용 검사로 확인해야 한다.
 6. T2 설계값 45.05° / 1.0008 v_esc / 3601.5초와 T4 독립 적분값 44.99936° / 0.999995 v_esc / 3599.97초는 각각 0.05°, 0.08%, 1.5초 차이로 일관된다. 충돌이 아니라 설계 반올림·솔버 차이로 판단한다.
 
-**최종 판정: R99 권고 확정 가능(조건부).** 조건 미충족 시 추가 물리 검증이 필요하다.
+**이 감사의 판정: R99 권고 확정 가능(조건부).** 당시 남은 조건은 외곽 1% boundness와 22.64 km/h 비교였다. 후속 E-053에서 두 조건을 실제 WSL JSON으로 확인했고, 최종 판정은 **A. R99 공식 기준 채택 권고**로 확정했다. T4는 CONDITIONAL PASS를 유지한다.
 
 ---
 
@@ -361,4 +361,11 @@ r_p = p/(1+e)
 
 ## 16. 후속 외곽 감사 연결 (2026-12-02)
 
-R99 확정 전 마지막 읽기 전용 감사는 [T4_R99_BOUNDARY_AUDIT.md](T4_R99_BOUNDARY_AUDIT.md)에 기록한다. `GPT/scripts/t4_r99_boundary_audit.py`가 T10 target/impactor 최종 스냅샷의 `r>R99` 외곽 1% 입자, Potentials 기반 boundness, SmoothingLengths, cKDTree h/nn, 접촉 방향별 분포를 조사한다. 실제 WSL 출력 전에는 수치를 채우지 않는다. 현재 T4는 CONDITIONAL PASS 유지.
+R99 확정 전 마지막 읽기 전용 감사를 WSL에서 완료했다. 상세 내용은 [T4_R99_BOUNDARY_AUDIT.md](T4_R99_BOUNDARY_AUDIT.md), 실행 기록은 E-053에 있다.
+
+- Target 외곽 `r>R99`: 1,011입자(0.9997%), 질량 5.284058e22 kg(0.9997%), 두께 9.558 km, 외곽/전체 밀도 비 0.710, bound 1.000, h_outer median 314.992 km, 22.64 km/h_outer median 0.0719, h/nn median 2.174.
+- Impactor 외곽 `r>R99`: 171입자(0.9944%), 질량 7.872094e21 kg(0.9945%), 두께 13.080 km, 외곽/전체 밀도 비 0.902, bound 1.000, h_outer median 303.835 km, 22.64 km/h_outer median 0.0745, h/nn median 1.362.
+- Low-density candidate 0, SplitCounts nonzero 0, ProgenitorParticleIDs=ParticleIDs 1.000. 외곽 1%는 저밀도 fluff/collar가 아니라 bound·고밀도 외곽 껍질이다.
+- 22.64 km 겹침의 lens 질량 상한은 target 1.1–1.6e19 kg(총질량의 2–3e−6), impactor 1.1–1.2e19 kg(1.4–1.5e−5). SPH h와 질량 모두에서 무시할 수준이다.
+- R99 vs Rmax: 접촉거리 +22.638 km(+0.2356%), 접촉시간 +0.0019 s, 접촉각 ≈0, 접촉속도비 +1.3e−6. Rmax의 단일 입자 민감도가 더 큰 비용이다.
+- 판정: **A. R99 공식 기준 채택 권고.** T4는 CONDITIONAL PASS 유지. 실제 결합 HDF5 생성·SWIFT 충돌 계산은 사용자 별도 승인.

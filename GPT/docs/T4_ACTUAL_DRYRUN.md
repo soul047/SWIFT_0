@@ -264,6 +264,12 @@ WARN 2건은 가짜 입력의 총 운동량과 미승인 물리조건에 대한 
 - **T4 전체: CONDITIONAL PASS 유지.** 실제 결합 HDF5 생성과 SWIFT 충돌 계산은 아직 승인되지 않았다.
 - 다음 단계는 사용자의 물리조건 승인(B=45°, v_c=1 v_esc, t=3600 s, R99)과 결합 HDF5 생성 승인이다.
 ### 11.6 반경 감도 감사 연결
-R50/R90/R99/Rmax 실제 JSON 요약과 독립 이체 적분 결과는 [T4_RADIUS_SENSITIVITY_AUDIT.md](T4_RADIUS_SENSITIVITY_AUDIT.md)에 기록했다. 네 모드 모두 접촉각 44.9993–44.9994°, v_c/v_esc 0.999995, 접촉시간 3,599.969–3,599.971초로 일관됐고, R99는 E-049와 접촉시간 0.002초·접촉각 0.0000004°·근점 0.001 km 이내로 일치했다. Rmax/R99 차이는 접촉거리 +0.236%에 불과하며, 외곽 중첩 상한은 R50 36.8%, R90 2.75%, R99 0.236%, Rmax 0이다. 판정은 **R99 권고 확정 가능(조건부)**이며, 외곽 1% 입자의 boundness와 SmoothingLength 비교가 남은 조건이다.
+R50/R90/R99/Rmax 실제 JSON 요약과 독립 이체 적분 결과는 [T4_RADIUS_SENSITIVITY_AUDIT.md](T4_RADIUS_SENSITIVITY_AUDIT.md)에 기록했다. 네 모드 모두 접촉각 44.9993–44.9994°, v_c/v_esc 0.999995, 접촉시간 3,599.969–3,599.971초로 일관됐고, R99는 E-049와 접촉시간 0.002초·접촉각 0.0000004°·근점 0.001 km 이내로 일치했다. Rmax/R99 차이는 접촉거리 +0.236%에 불과하며, 외곽 중첩 상한은 R50 36.8%, R90 2.75%, R99 0.236%, Rmax 0이다. 당시 판정은 **R99 권고 확정 가능(조건부)**이었고, 후속 E-053에서 외곽 1% boundness와 SmoothingLength 비교를 완료해 **A. R99 공식 기준 채택 권고**로 확정했다.
 ### 11.7 R99 외곽 감사 연결
-R99 확정 전 외곽 1% 입자와 SmoothingLength를 조사하는 읽기 전용 감사는 [T4_R99_BOUNDARY_AUDIT.md](T4_R99_BOUNDARY_AUDIT.md)에 기록한다. 스크립트 `GPT/scripts/t4_r99_boundary_audit.py`(커밋 `35a119073`, SHA-256 `517b8d23…`)는 T10 원본을 수정하지 않고 `r>R99` 외곽 입자, boundness, h 통계, h/nn, 접촉 방향별 분포를 계산한다. 실제 WSL 출력 전에는 PENDING으로 남긴다.
+R99 확정 전 외곽 1% 입자와 SmoothingLength를 조사하는 읽기 전용 감사를 WSL에서 완료했다. 상세 내용은 [T4_R99_BOUNDARY_AUDIT.md](T4_R99_BOUNDARY_AUDIT.md), 실행 기록은 E-053에 있다. 스크립트 `GPT/scripts/t4_r99_boundary_audit.py`(커밋 `35a119073`, SHA-256 `517b8d23…`)는 T10 원본을 수정하지 않았고, 실행 전후 SHA-256이 동일했다.
+
+- Target 외곽 `r>R99`: 1,011입자(0.9997%), 질량 5.284058e22 kg(0.9997%), 두께 9.558 km, 외곽/전체 밀도 비 0.710, bound 1.000, 22.64 km/h_outer median 0.0719, h/nn median 2.174.
+- Impactor 외곽 `r>R99`: 171입자(0.9944%), 질량 7.872094e21 kg(0.9945%), 두께 13.080 km, 외곽/전체 밀도 비 0.902, bound 1.000, 22.64 km/h_outer median 0.0745, h/nn median 1.362.
+- Low-density candidate 0, SplitCounts nonzero 0. 외곽 1%는 저밀도 fluff/collar가 아니라 bound·고밀도 외곽 껍질이다.
+- 22.64 km 겹침의 lens 질량 상한은 target 1.1–1.6e19 kg, impactor 1.1–1.2e19 kg으로 총질량의 10^-6–10^-5 수준이다.
+- 판정: **A. R99 공식 기준 채택 권고.** T4는 CONDITIONAL PASS 유지. 실제 결합 HDF5 생성·SWIFT 충돌 계산은 사용자 별도 승인.

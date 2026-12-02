@@ -568,3 +568,19 @@ R99를 T4 공식 반경으로 확정하기 전의 마지막 읽기 전용 감사
 - 가짜 HDF5 시험: 정상 500/200입자 합성 데이터에서 외곽 8/4입자, bound fraction, h 통계, cKDTree h/nn, radial profile, directional 분석 정상. 6/4입자 경계 데이터(외곽 0)와 Potentials/SmoothingLengths/Densities 결측 데이터도 정상 종료.
 - 다음: 사용자가 고정 URL로 WSL 실행 → stdout + `/tmp/t4_r99_boundary_audit.json` 제출 → Manus가 실제 값으로 PENDING 표를 채우고 A/B/C 판정(E-053).
 - 현재 T4는 CONDITIONAL PASS 유지. 실제 결합 HDF5 생성·SWIFT 실행 없음.
+## E-053 — T4 R99 외곽 1%·SmoothingLength 최종 감사 (2026-12-02, Manus)
+R99 확정 전 마지막 읽기 전용 감사를 WSL에서 완료하고 실제 JSON 값으로 판정했다. 스크립트 버전 `2026-12-02.3`, 커밋 `35a119073ec66779fed3146ed7e001dd0b93be70`, SHA-256 `517b8d234a9fb3dab19e3513da627b0f02a7b1ee18a754ff03470afb2654fc62`.
+- 입력 SHA-256: target `594d18919ea0cae8e5809b5ea18517a693f4377b479c5901b16ec3e5a29306ae`, impactor `cc6c255ecdedc26827d4e15fe2a264ed06891822f19ad0713894e1e6f7062080`. 실행 전후 동일, `inputs_sha_unchanged: true`.
+- Target: N=101,131, M=5.285543e24 kg, R99=6,178.419 km, Rmax=6,187.977 km, 외곽 `r>R99` 1,011입자(0.9997%), 질량 5.284058e22 kg(0.9997%), 외곽 두께 9.558 km, 외곽/전체 밀도 중앙값 3,148.53/4,435.06 kg/m³=0.710, bound(Potentials/point-mass)=1.000/1.000, `SplitCounts` nonzero 0, `ProgenitorParticleIDs=ParticleIDs` 1.000, low-density candidate 0.
+- Impactor: N=17,196, M=7.915274e23 kg, R99=3,431.733 km, Rmax=3,444.813 km, 외곽 171입자(0.9944%), 질량 7.872094e21 kg(0.9945%), 외곽 두께 13.080 km, 외곽/전체 밀도 중앙값 3,089.75/3,424.84 kg/m³=0.902, bound=1.000/1.000, `SplitCounts` nonzero 0, `ProgenitorParticleIDs=ParticleIDs` 1.000, low-density candidate 0.
+- SmoothingLength: target 전체 median 280.994 km, 외곽 median 314.992 km, p90 315.218, p99 315.453, max 315.589 km. Impactor 전체 median 293.555 km, 외곽 median 303.835 km, p90 303.964, p99 304.089, max 304.103 km.
+- 22.64 km/h_outer: target 0.0719(median)/0.0718(p90)/0.0718(p99)/0.0717(max), impactor 0.0745/0.0745/0.0745/0.0744. 천체별 `Rmax−R99`/h_body median은 target 0.0340, impactor 0.0446. 외곽 h median/외곽 두께는 target 32.96, impactor 23.23.
+- h/nn 외곽 median: target 2.174, impactor 1.362. p90/max는 target 6.396/47.305, impactor 5.248/10.044. 외곽 입자 간격은 불균일하지만 22.64 km가 h의 7% 수준이라 충돌 초기조건을 지배하지 않는다.
+- 접촉 방향: target forward/backward 202입자(19.98%)/192입자(18.99%), impactor 63입자(36.84%)/65입자(38.01%). 양쪽 모두 h·밀도·bound fraction이 대칭이며 특정 방향 collar에 몰리지 않았다.
+- Radial profile: target은 6,031–6,125 km가 비고 6,125–6,188 km에 고밀도 외곽 껍질, impactor는 3,249–3,391 km가 거의 비고 3,409–3,445 km에 고밀도 외곽 껍질. SEAGen의 nested shell 배치와 일치하며, SEAGen collar는 위도 영역이지 radial boundary가 아니다.
+- 22.64 km 겹침: R99 접촉거리 9,610.152 km에서 Rmax 구면 lens 부피 3.5589e15 m³, 질량 상한 target 1.1–1.6e19 kg(총질량의 2–3e−6), impactor 1.1–1.2e19 kg(1.4–1.5e−5). 각 외곽 1% 질량의 0.02%/0.14% 이하.
+- R99 vs Rmax: 접촉거리 +22.638 km(+0.2356%), 초기 분리 +9.036 km(+0.0305%), 초기 상대속도 −0.796 m/s(−0.0152%), 접촉시간 +0.0019 s, 접촉각 ≈0, 접촉속도비 +1.3e−6. Rmax의 겹침 0 이점보다 단일 최외곽 입자 민감도가 더 큰 비용.
+- 판정: **A. R99 공식 기준 채택 권고.** 사전 제안 A 기준 6개(외곽 질량 비, bound fraction, density ratio, overlap/h, collar proxy, h/nn) 모두 충족. T4는 CONDITIONAL PASS 유지.
+- 불확실성: collar 직접 flag 부재, SEAGen layer metadata 부재, SPH 경계 밀도 편향, Potentials 범위, 압력 지원 미포함, 구면 근사 겹침, 비선형 결과 미검증. 모두 비차단이며 추가 검증 제안으로 기록.
+- 문서: `GPT/docs/T4_R99_BOUNDARY_AUDIT.md`를 실제 값으로 완성. `T4_RADIUS_SENSITIVITY_AUDIT.md`, `T4_ACTUAL_DRYRUN.md`, `T4.md`, `PROJECT_STATUS.md`에 연결.
+- 실제 결합 HDF5 생성, `--write`, T4 YAML 확정·실행, SWIFT 충돌 계산, T4 완료, T5 이후 착수는 사용자 별도 승인 전 금지.
