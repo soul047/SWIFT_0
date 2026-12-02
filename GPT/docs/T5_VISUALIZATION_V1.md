@@ -1,7 +1,7 @@
 # T5 — 3D Scientific Visualization Upgrade v1
 
 작성: Manus, 2026-12-03  
-상태: **코드·클라우드 검증 완료 / WSL 적용 대기 (서버 재시작 전 승인 필요)**  
+상태: **WSL 적용·재시작·실제 25개 검증 완료 / 브라우저 4모드 확인 중**  
 승계: **T4-2 Scientific CONDITIONAL PASS** — 이 문서의 시각화 결과를 T4의 완전한 과학적 검증으로 표현하지 않는다.
 
 ## 0. 결론
@@ -10,8 +10,9 @@
 - MaterialID·Density·Specific Internal Energy·Origin 4개 색상 모드를 구현했다.
 - 118,327개 입자 모의 데이터에서 **흰색 과노출 없이 입자 표면이 보이는 것**을 확인했다.
 - 기존 `/api/snapshot/<index>`, 재생·일시정지·시간 이동·녹화·OrbitControls는 유지했다.
-- HDF5·YAML·SWIFT 계산은 변경하지 않았다. WSL에는 아직 적용하지 않았고, **서버 재시작 전 승인**을 기다린다.
-- 실제 T4-2 25개 스냅샷 검증은 재시작 후 `t5_verify_viewer.py`로 수행한다.
+- HDF5·YAML·SWIFT 계산은 변경하지 않았다. WSL 적용 `checks=13 failures=0`, 재시작 후 PID 12259.
+- 실제 T4-2 25개 스냅샷 검증 **PASS**: `checks=203 failures=0 warnings=0`.
+- 실제 브라우저에서 MaterialID 모드(주황 forsterite / 파랑 Fe85Si15)와 117,418개 입자 표시를 확인했다. Density·IE·Origin 모드는 확인 중이다.
 
 ## 1. 범위와 절대 준수
 
@@ -258,25 +259,38 @@ echo "42e3bbb608b7c1823ca1fb0153642d63ea80f0cac0092a9436250e5758b4e463  /tmp/t5_
 - HDF5·YAML SHA-256 불변
 - `temperature_available=false`, `entropy_available=false`
 
-## 9. 실제 데이터 검증표 (재시작 후 채움)
+## 9. 실제 데이터 검증표 (2026-12-03 01:51)
 
 | 항목 | 기대값 | 실제 | 판정 |
 |---|---|---|---|
-| 스냅샷 수 | 25 | — | — |
-| snapshot 0 | 118,327 | — | — |
-| snapshot 12 | 118,220 | — | — |
-| snapshot 24 | 117,418 | — | — |
-| 좌표 불변 | allclose 1e-6 | — | — |
-| MaterialID | 400:82,843 / 402:35,484 | — | — |
-| Origin | 0:101,131 / 1:17,196 | — | — |
-| HDF5/YAML SHA | 5개 고정값 | — | — |
-| 브라우저 4모드 | 정상 | — | — |
-| 재생·녹화 | 정상 | — | — |
+| 스냅샷 수 | 25 | 25 | PASS |
+| snapshot 0 | 118,327 | 118,327 | PASS |
+| snapshot 12 | 118,220 | 118,220 | PASS |
+| snapshot 24 | 117,418 | 117,418 | PASS |
+| 좌표 불변 | allclose 1e-6 | 0/12/24 전부 PASS | PASS |
+| MaterialID | 400:82,843 / 402:35,484 | 일치 | PASS |
+| Origin | 0:101,131 / 1:17,196 | 일치 | PASS |
+| HDF5/YAML SHA | 5개 고정값 | 5개 전부 unchanged | PASS |
+| `/meta` 전역 범위 | density 3.08–12.30, ie 1.12e10–9.51e10 | density 0.0192–12.322, ie 1.101e10–8.590e11 | PASS (충돌 후 잔해·충격 가열 포함) |
+| 브라우저 MaterialID | 주황/파랑 구분 | 실제 화면 확인 | PASS |
+| 브라우저 Density/IE/Origin | 정상 | 확인 중 | — |
+| 재생·녹화 | 정상 | 재생 확인, 녹화 설정 확인 중 | — |
+
+### 9.1 실제 MaterialID 화면 (snapshot 24, t=86,400 s)
+
+![T5 actual MaterialID snapshot 24](assets/T5_real_material_snapshot24.png)
+
+- 파일: `t4_impact_r99_box4_0024.hdf5`, 117,418개, `Snapshot 25 / 25`(UI 1-based; 실제 파일 index 24).
+- 주황색 400 forsterite가 중앙 천체를 구성하고, 파란색 402 Fe85Si15가 내부와 주변에 섞여 있다. 외곽에 소량의 주황·파란 잔해가 보인다.
+- 기존 파란색/흰색 과노출 덩어리와 달리 물질별 색과 외곽 입자가 분리되어 보인다.
+- 중앙 천체는 기본 입자 크기 3에서 여전히 조밀하다. 입자 크기 1–2, 노출 0.6–0.8로 낮추면 내부 입자 구조가 더 잘 보인다.
+- `Snapshot 25 / 25`는 UI의 1-based 표시다. 파일명은 `0024`이므로 실제 index는 0–24다.
+- 이 화면은 실제 입자 분포이며, 잔해 원반이나 새 천체 형성을 주장하지 않는다.
 
 ## 10. 한계와 불확실성
 
 - T4-2는 **Scientific CONDITIONAL PASS**다. 이 시각화가 T4의 과학적 조건부 상태를 해소하지 않는다.
-- 전후 이미지는 실제 T4-2가 아니라 같은 입자 수·필드·단위의 **모의 데이터**다. 실제 화면은 WSL 적용 후 확인해야 한다.
+- 6절의 전후 비교 이미지는 같은 입자 수·필드·단위의 **모의 데이터**다. 실제 T4-2 MaterialID 화면은 9.1에 추가했다.
 - headless SwiftShader rAF 6 fps는 GPU 성능이 아니다. 실제 WSL GPU/브라우저에서 재생 성능을 확인해야 한다.
 - MaterialID는 EOS 물질 ID이며 천체 기원이 아니다.
 - 온도 필드가 없으므로 Internal Energy를 온도로 표시하지 않는다. EOS 온도 변환은 하지 않았다.
@@ -288,15 +302,16 @@ echo "42e3bbb608b7c1823ca1fb0153642d63ea80f0cac0092a9436250e5758b4e463  /tmp/t5_
 
 ## 11. Git
 
-- 커밋: `f8a9f20035d6e616fa3e5eb48b13fe4ae58b3284`
+- 커밋: `f8a9f20035d6e616fa3e5eb48b13fe4ae58b3284` (v1 코드), `f65ed93d8` (WSL 적용 PASS), `c79151f14` (실제 25개 검증 PASS)
 - 주요 파일: `GPT/viewer/t5/*`, `GPT/scripts/t5_apply_visualization.py`, `GPT/scripts/t5_verify_viewer.py`, 이 문서, `GPT/docs/assets/T5_*.png`
 - 기존 사용자 변경 파일(`DemoImpact/plot_snapshots.py` 및 백업, `DemoImpactRun2/3/4`)은 커밋하지 않는다.
 
 ## 12. 다음 단계
 
-1. 사용자가 8.1 적용 명령을 실행하고 출력을 보낸다.
-2. Manus가 변경사항·백업·재시작 필요성을 보고한다.
-3. 사용자 승인 후 8.2 재시작.
-4. 8.3 실제 데이터 검증 + 브라우저 4모드·재생·녹화 확인.
-5. 실제 T4-2 전후 스크린샷을 이 문서에 추가한다.
-6. 그 다음 T7 MP4 또는 추가 시각화 v2를 결정한다.
+1. ~~8.1 적용~~ — PASS (`checks=13 failures=0`).
+2. ~~변경사항·재시작 승인~~ — 완료.
+3. ~~8.2 재시작~~ — 완료 (PID 12259).
+4. ~~8.3 실제 데이터 검증~~ — PASS (`checks=203 failures=0`).
+5. 브라우저 Density·IE·Origin 모드 스크린샷 확인.
+6. 녹화는 `녹화 시작` → `재생` → `녹화 중지` 순서로 수행. 현재 화면은 `녹화 중` 상태이나 재생이 일시정지여서 정지 영상이 될 수 있다.
+7. 실제 화면 확인 후 T5 v1을 마감하고 다음 작업을 결정한다.
