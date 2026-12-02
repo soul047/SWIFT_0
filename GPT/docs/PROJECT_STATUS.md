@@ -68,7 +68,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | YAML/EOS/MaterialID 검증 | MaterialID·EOS 통과, YAML 경로는 T3 | ID 400/402, 전 입자 압력오차 ≤0.33%; YAML/EOS 경로 검증은 T3 |
 | T4 결합 HDF5 생성·독립 검증 | 완료 (2026-12-02, R99/B=45°/v_c=1.0 v_esc/t=3600 s) | `DemoImpactRun3/t4_combined_r99.hdf5`, STEP 4 PASS=42 FAIL=0 WARN=2 |
 | T4 YAML 생성 | 완료 (2026-12-02 15:51), SWIFT 실행 승인 대기 | `DemoImpactRun3/t4_impact_r99.yml`, 2,202 B, SHA `5f8a8d4e...`, 생성 PASS=41 FAIL=0 |
-| T4 SWIFT 충돌 계산 | 미실행, 별도 승인 필요 | T4 YAML 확정·실행 승인 전 금지. T4는 CONDITIONAL PASS 유지 |
+| T4 SWIFT 충돌 계산 | 미실행, 실행 승인 대기 (스크립트 준비 완료) | `T4_SWIFT_RUN_PLAN.md`, `t4_run_swift.sh` 가짜 swift 시험 PASS=15 FAIL=0 |
 | 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
 | Flask 서버 | 로컬 기동 및 HTTP 검사 성공 | PID 54501, 127.0.0.1:8765 LISTEN, 네 라우트 HTTP 200 |
 | 3D 뷰어 화면 | 브라우저 로드 확인, 동작 검증 대기 | 1/14, 118,466 particles 표시. 시간 재생 및 프레임 간 변화는 미검증 |
