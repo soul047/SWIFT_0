@@ -1,8 +1,10 @@
 # T7 MP4 변환 v1 결과 — WebM → H.264
 
 작성: Manus, 2026-12-03  
-상태: **기능 변환 PASS / 픽셀 포맷 보정 필요 / 썸네일 육안 확인 대기**  
+상태: **v1 중간 산출물 — v2 `yuv420p` PASS로 대체**  
 승계: T4-2 **Engineering PASS / Scientific CONDITIONAL PASS** — 이 영상은 조건부 결과의 시각화이며 고화질 완성본이 아니다.
+
+> **후속 기록 (2026-12-03 13:46):** v2 `T7_collision_v2.mp4`가 H.264 1280×720 30 fps, `yuv420p`, 25/25 PASS로 검증됐다. v1은 보존하며, 최종 판정은 `GPT/docs/T7_CONVERSION_FINAL.md`를 따른다.
 
 ## 1. 입력과 출력
 

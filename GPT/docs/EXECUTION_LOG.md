@@ -862,3 +862,13 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - density/ie 전역 범위가 초기 스냅샷보다 넓은 것은 충돌 후 저밀도 잔해·충격 가열 입자를 포함하기 때문. 초기 스냅샷 0 값은 3.08–12.30 g/cm³, 1.12e10–9.51e10 erg/g.
 - `t5_verify_viewer.py`: checks=203 failures=0 warnings=0, `STATUS=PASS`. 25개 전부 로딩, count 118,327/118,220/117,418, legacy/full 좌표 allclose 1e-6, MaterialID 82,843/35,484, Origin 101,131/17,196, SHA 5개 unchanged.
 - 다음: 브라우저 4색 모드·재생·카메라·녹화 확인 및 실제 스크린샷 확보.
+
+## E-088 — T7 MP4 v1/v2 변환 및 검증 (2026-12-03, Manus)
+- v1 `DemoImpactRun4/T7_collision.mp4`: H.264 1280×720 30 fps 31.333333 s, 1,706,162 B, SHA-256 `418821b2ecf458a7853d03ce8ebafe84724e3693fe35731a80fb5d532e17f8db`, `yuvj420p`. 25 checks / 1 FAIL(픽셀 포맷).
+- v2 `DemoImpactRun4/T7_collision_v2.mp4`: H.264 1280×720 30 fps 31.333333 s, 1,652,121 B, SHA-256 `fbd3be57f9f590b888219eb2915ae627ba8c39558670469866953f80248dfd0d`, **`yuv420p`**. 25 checks / **0 FAIL**. v1 보존.
+- 소스 `(3).webm`: SHA-256 `33d148de1d5886e170ce354555cc695be95f4020e07cc451868fad70bfcd57f8`, VP9 1132×635 31.30283 s, color_range=pc. 원본 불변.
+- v2 보정: `scale=...:in_range=full:out_range=tv,pad=...,format=yuv420p` + `-color_range tv -pix_fmt yuv420p`. `--tv-range` 스크립트 SHA-256 `25c892c46774a13ce0407e7cf37d568a8b6a661f452ed694ae0d7fa43fa04458`, 커밋 `807241e42`.
+- v1 썸네일 6장 육안 확인: 초기 원시지구+테이아 분리 → 중간 병합 천체+잔해 호 → 후기 잔해 확산. 소스와 MP4 장면 일치, 세 프레임 SHA 모두 다름. v2도 첫/중간/끝 프레임 SHA 모두 다름.
+- T7 체크리스트 7개 기술 검증 PASS. 상세: `GPT/docs/T7_CONVERSION_FINAL.md`.
+- 화질 한계: 1132×635→1280×720 업스케일, 프레임 보간 없음, 25개 스냅샷 약 1초 간격. T7 기능 검증용이며 고화질 완성본 아님.
+- **T4-2 Engineering PASS / Scientific CONDITIONAL PASS 유지.** Issue #7은 OPEN, 사용자 최종 완료 승인 대기. MP4/WebM/HDF5는 Git 제외.

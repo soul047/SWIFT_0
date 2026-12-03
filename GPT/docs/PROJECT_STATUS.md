@@ -73,12 +73,12 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | T4-2 BoxSize 4배 | 완료: **Engineering PASS / Scientific CONDITIONAL PASS** (2026-12-02 19:50–22:53) | `T4B_FINAL_REPORT.md`, 25 snapshots, 제거 909개/0.7083%, bound loss 0.07756% (잠정 목표 0.2% 달성), PASS=23 FAIL=0 WARN=0 |
 | **T4 전체** | **CONDITIONAL PASS로 마감 (2026-12-03 00:25, A안 승인)** | T4-2를 v1.0 기준 충돌 결과로 채택. T4-1은 FAIL로 보존 |
 | T4-3 (5배 박스) | v1.0 필수 작업 제외, 후속 민감도 실험으로 이관 | 별도 승인 전 실행 금지 |
-| T5 준비 | 착수 (2026-12-03) | `T5_PLAN.md`, Flask/IC 뷰어 읽기 전용 검증 계획. T4의 조건부 과학 상태 승계 |
+| T5 3D 시각화 v1 | **완료 (2026-12-03)** | 4색 모드, WSL 적용 PASS, `t5_verify_viewer.py` checks=203 failures=0. T4 조건부 과학 상태 승계 |
 | 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
 | Flask 서버 | **완료 (T5, 2026-12-03)** | 127.0.0.1:8765 LISTEN, 6개 라우트 HTTP 200 |
 | 3D 뷰어 화면 | **완료 (T5, 2026-12-03)** | `/ic` BOTH, 원시지구 101,131개·테이아 17,196개 점 구름, 단면·읽기 전용 정상 |
-| T6 충돌 스냅샷 재생 | 준비 (2026-12-03) | `T6_PLAN.md`, T4-2 25개 스냅샷 읽기 전용 인벤토리 대기 |
-| MP4 | 대기 | T6 재생 검증 후 |
+| T6 충돌 스냅샷 재생 | **완료 (2026-12-03)** | 25개 스냅샷, 118,205개 입자, 충돌 애니메이션 PASS. Issue #6 CLOSED |
+| T7 MP4 | **기능 검증 PASS (2026-12-03)** | v2 H.264 1280×720 30 fps `yuv420p`, 25/25 PASS. Issue #7 OPEN, 최종 승인 대기 |
 
 ## 주요 실행 경로
 
@@ -408,3 +408,13 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - `GPT/scripts/t7_preflight_readonly.py` 작성 (SHA-256 `e4882248740a6fceb667f19d81d3f3db513c1e5a389625d5d0ad9f3431e5afac`).
 - 확인: FFmpeg/FFprobe·libx264·MP4 muxer, MediaRecorder(`captureStream(30)`, VP9 WebM, 16 Mbps), 서버·`/meta`, 25개 스냅샷, SHA 5개, 기존 WebM/MP4 후보, 디스크·로그.
 - 아직 녹화·변환·패키지 설치·서버 재시작 없음. 사용자 실행 출력 대기.
+
+## T7 MP4 v1/v2 — 2026-12-03 13:46 (Manus)
+- 소스 `(3).webm`: VP9 1132×635, 31.30283 s, 2,883,244 B, SHA-256 `33d148de1d5886e170ce354555cc695be95f4020e07cc451868fad70bfcd57f8`, color_range=pc.
+- v1 `T7_collision.mp4`: H.264 1280×720 30 fps, 31.333333 s, 1,706,162 B, SHA-256 `418821b2ecf458a7853d03ce8ebafe84724e3693fe35731a80fb5d532e17f8db`, `yuvj420p`. 25 checks / 1 FAIL(픽셀 포맷).
+- v2 `T7_collision_v2.mp4`: H.264 1280×720 30 fps, 31.333333 s, 1,652,121 B, SHA-256 `fbd3be57f9f590b888219eb2915ae627ba8c39558670469866953f80248dfd0d`, **`yuv420p`**. 25 checks / **0 FAIL**. v1 보존.
+- v1 썸네일 6장: 초기 두 천체 분리 → 중간 병합·잔해 → 후기 잔해. 소스와 MP4 장면 일치, 세 프레임 SHA 모두 다름. v2도 첫/중간/끝 프레임 SHA 모두 다름.
+- v2 보정: full-range(pc) → TV range, `format=yuv420p`, `-color_range tv`. 스크립트 `--tv-range` SHA-256 `25c892c46774a13ce0407e7cf37d568a8b6a661f452ed694ae0d7fa43fa04458`, 커밋 `807241e42`.
+- T7 체크리스트 7개 기술 검증 PASS. 상세: `GPT/docs/T7_CONVERSION_FINAL.md`.
+- 이 영상은 기능 검증용이다. 1132×635→1280×720 업스케일, 25개 스냅샷 약 1초 간격, 프레임 보간 없음. 고화질 완성본 아님.
+- **T4-2 Engineering PASS / Scientific CONDITIONAL PASS 유지.** Issue #7은 OPEN, 사용자 최종 완료 승인 대기.
