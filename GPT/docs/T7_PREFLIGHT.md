@@ -1,7 +1,7 @@
 # T7 사전검증 — 충돌 시뮬레이션 MP4 파이프라인
 
 작성: Manus, 2026-12-03  
-상태: **코드측 사전검증 완료 / WSL 읽기 전용 실행 대기**  
+상태: **WSL 읽기 전용 사전검증 PASS / MP4 변환 승인 대기**  
 승계: T4-2 **Engineering PASS / Scientific CONDITIONAL PASS** — 이 영상은 조건부 결과의 시각화이며 완전한 과학적 검증이 아니다.
 
 ## 1. T6 정리 결과
@@ -139,3 +139,48 @@ echo "e4882248740a6fceb667f19d81d3f3db513c1e5a389625d5d0ad9f3431e5afac  /tmp/t7_
 5. T7 티켓·EXECUTION_LOG·PROJECT_STATUS 갱신.
 
 FFmpeg가 없거나 `libx264`가 없으면 설치하지 않고 결과를 보고한 뒤 승인을 받는다. 화질 개선(고해상도, 입자 디테일, 부드러운 전환)은 T7 기본 파이프라인 완료 후 별도 과제로 분리한다.
+
+## 7. WSL 읽기 전용 실행 결과 — 2026-12-03 13:21
+
+`t7_preflight_readonly.py` 실행 결과: **checks=40 failures=0 warnings=0, STATUS=PASS**.
+
+| 항목 | 실제 값 | 판정 |
+|---|---|---|
+| FFmpeg | 8.0.1-3ubuntu2, `/usr/bin/ffmpeg` | PASS |
+| FFprobe | 8.0.1-3ubuntu2, `/usr/bin/ffprobe` | PASS |
+| libx264 | 있음 (`h264`, `libx264`, `libx264rgb`, NVENC/QSV/VAAPI/Vulkan도 목록) | PASS |
+| MP4 muxer | 있음 | PASS |
+| WebM demuxer | `webm/matroska` 있음 | PASS |
+| static/app.js SHA | `43fc99dc...` (T5 v1과 일치) | PASS |
+| MediaRecorder | `captureStream(30)`, VP9 WebM, 16 Mbps, canvas 크기 기반 | PASS |
+| 서버 | PID 12259, 8765 LISTEN, `/health` ok | PASS |
+| 스냅샷 | 25개, 0000–0024, 372,169,159 B | PASS |
+| `/meta` | count=25, density 0.01922–12.32205, ie 1.10143e10–8.58994e11, origin 101,131/17,196 | PASS |
+| HDF5/YAML SHA | 5개 전부 unchanged | PASS |
+| 서버 로그 | 500/Traceback 없음, 최근 요청 200 | PASS |
+| 디스크/CPU/RAM | 1,019.5 GB free / 12 CPU / 31 GiB | PASS |
+
+### 7.1 기존 WebM (실제 녹화)
+
+| 파일 | 길이 | 크기 | 코덱 | 해상도 | 컨테이너 fps | 비트레이트 |
+|---|---:|---:|---|---:|---:|---:|
+| `universe_simulator_recording (3).webm` | 31.30283 s | 2,883,244 B | VP9 | 1132×635 | 60/1 | 736,864 bps |
+| `universe_simulator_recording (2).webm` | 54.254566 s | 4,419,130 B | VP9 | 1132×616 | 60/1 | 651,614 bps |
+| `universe_simulator_recording (1).webm` | 242.233765 s | 2,089,217 B | VP9 | 1132×616 | 60000/1001 | 68,998 bps |
+| `universe_simulator_recording.webm` (11/30) | — | 189,943 B | — | — | — | — |
+
+- `(3).webm`이 2026-12-03 13:08:59 생성, 31.3초로 25초 애니메이션과 가장 잘 맞는다.
+- `(2).webm`은 54.3초로 반복 재생 가능성이 있다. `(1).webm`은 242초·69 kbps로 정지 화면 비중이 높다.
+- 컨테이너는 60 fps지만 `avg_frame_rate=0/0`(가변)이고, 실제 입자 변화는 1초당 1장면이다. 30 fps MP4로 정규화해도 움직임은 1 fps 수준이다.
+- 16 Mbps를 요청했지만 실제 비트레이트는 0.65–0.74 Mbps로 낮다. VP9가 단순/정지 구간을 강하게 압축한 결과다. 화질 개선은 후속 과제다.
+- 1132×635는 16:9(1.7827)에 가깝다. 1280×720으로 스케일·레터박스하면 1px 내외의 패딩으로 맞는다.
+
+## 8. 판정과 다음 단계
+
+- 기본 파이프라인 경로 A(기존 WebM → FFmpeg H.264 MP4)가 **가능**하다. 패키지 설치가 필요 없다.
+- 권장 소스: `universe_simulator_recording (3).webm`.
+- 제안 출력: `DemoImpactRun4/T7_collision.mp4`, H.264, 1280×720, 30 fps, CRF 18, `yuv420p`, `+faststart`.
+- 720p/30fps는 기술 검증용 제안값이며 최종 화질 기준이 아니다. 1132×635 소스를 업스케일하므로 디테일이 좋아지지는 않는다.
+- 변환 전에 소스 첫/중간/끝 프레임을 `/tmp`에 추출해 실제 T5 화면인지 확인하고, 세 프레임이 모두 같으면 정지 영상으로 판단해 변환을 중단한다.
+- 변환은 쓰기 작업이므로 사용자 승인 후 별도 스크립트로 수행한다. HDF5/YAML/SWIFT는 건드리지 않는다.
+- T4-2 **Engineering PASS / Scientific CONDITIONAL PASS** 라벨을 유지한다.
