@@ -81,6 +81,7 @@ def main() -> int:
     parser.add_argument('--crf', default='18')
     parser.add_argument('--preset', default='medium')
     parser.add_argument('--allow-static', action='store_true')
+    parser.add_argument('--tv-range', action='store_true', help='force limited-range yuv420p output')
     args = parser.parse_args()
     source = Path(args.source)
     output = Path(args.output)
@@ -103,6 +104,7 @@ def main() -> int:
     print('source:', source)
     print('output:', output)
     print('frame_dir:', frame_dir)
+    print('tv_range:', args.tv_range)
 
     check('source exists', source.is_file(), str(source))
     check('output does not exist (no overwrite)', not output.exists(), str(output))
@@ -153,10 +155,16 @@ def main() -> int:
         print('STATUS=FAIL')
         return 1
 
-    vf = (
-        'scale=1280:720:force_original_aspect_ratio=decrease,'
-        'pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=black'
-    )
+    if args.tv_range:
+        vf = (
+            'scale=1280:720:force_original_aspect_ratio=decrease:in_range=full:out_range=tv,'
+            'pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=black,format=yuv420p'
+        )
+    else:
+        vf = (
+            'scale=1280:720:force_original_aspect_ratio=decrease,'
+            'pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=black'
+        )
     cmd = [
         'ffmpeg', '-hide_banner', '-loglevel', 'error', '-n',
         '-i', str(source),
@@ -167,6 +175,8 @@ def main() -> int:
         '-metadata', 'comment=T4-2 Engineering PASS / Scientific CONDITIONAL PASS; visualization only',
         str(output)
     ]
+    if args.tv_range:
+        cmd[cmd.index('-pix_fmt'):cmd.index('-pix_fmt')] = ['-color_range', 'tv']
     print('ffmpeg_cmd:', ' '.join(cmd))
     rc, out, err = run(cmd, timeout=900)
     if rc != 0:
@@ -214,6 +224,7 @@ def main() -> int:
     json_out.write_text(json.dumps({
         'time': datetime.now().astimezone().isoformat(),
         'source': str(source),
+        'tv_range': bool(args.tv_range),
         'source_sha256': source_sha,
         'source_ffprobe': src_info,
         'source_frame_sha256': src_frame_hashes,
