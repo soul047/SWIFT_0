@@ -2,6 +2,16 @@
 
 기준일: 2026-12-04
 
+## 2026-12-04 운영 플랫폼 재계획
+
+- T4 전체는 CONDITIONAL PASS로 마감됐다. T4-1 Scientific FAIL, T4-2 Scientific CONDITIONAL PASS이며 90% 비결합 기준은 완화하지 않았다.
+- T4-1 원본 snapshot/Restart는 현재 조사된 로컬 범위에서 미발견이다. 외부 Shadow Copy/OneDrive/외장 백업 조사는 T12에서 진행한다.
+- T4-2 T24 무결성 감사는 CONDITIONAL이다. 과거 full-SHA 기준선이 없는 파일은 현재 SHA를 새로 수집해도 과거 동일성을 소급 증명하지 못한다.
+- T8 Phase 2 13/13, Phase 3 31/31 PASS는 Sandbox 보고다. 실제 WSL 적용, Supabase 연결, D: 연동은 아직 없다.
+- D:\SWIFT_DATA는 사용자가 생성했다고 보고했다. /mnt/d mount, filesystem, free space, I/O, rename/lock semantics는 T13에서 검증한다.
+- Supabase 프로젝트는 아직 생성되지 않았다. PostgreSQL에는 metadata/events/metrics/incidents/artifact pointers만 저장하고 대용량 HDF5/Restart/영상은 저장하지 않는다.
+- 다음 순서: T12 → T8 → T13 → T14 → T15. T11은 PC별 profile 문서화를 병행한다.
+
 ## 연구 목표
 
 SWIFT로 원시지구(proto-Earth, 0.887 M⊕)와 테이아(Theia, 0.133 M⊕)의 거대 충돌을 중력 + SPH로 계산하고, HDF5 스냅샷을 3D 뷰어에서 재생한 뒤 MP4로 제작한다.
@@ -74,12 +84,16 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | **T4 전체** | **CONDITIONAL PASS로 마감 (2026-12-03 00:25, A안 승인)** | T4-2를 v1.0 기준 충돌 결과로 채택. T4-1은 FAIL로 보존 |
 | T4-3 (5배 박스) | v1.0 필수 작업 제외, 후속 민감도 실험으로 이관 | 별도 승인 전 실행 금지 |
 | T5 3D 시각화 v1 | **완료 (2026-12-03)** | 4색 모드, WSL 적용 PASS, `t5_verify_viewer.py` checks=203 failures=0. T4 조건부 과학 상태 승계 |
-| 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
+| T4-2 충돌 HDF5 스냅샷 | 25개 보존 보고 | T24 historical full-SHA baseline 불완전; T12에서 파일별 current baseline/historical evidence 분리 |
 | Flask 서버 | **완료 (T5, 2026-12-03)** | 127.0.0.1:8765 LISTEN, 6개 라우트 HTTP 200 |
 | 3D 뷰어 화면 | **완료 (T5, 2026-12-03)** | `/ic` BOTH, 원시지구 101,131개·테이아 17,196개 점 구름, 단면·읽기 전용 정상 |
 | T6 충돌 스냅샷 재생 | **완료 (2026-12-03)** | 25개 스냅샷, 118,205개 입자, 충돌 애니메이션 PASS. Issue #6 CLOSED |
 | T7 MP4 | **완료 (2026-12-03 14:14)** | v2 H.264 1280×720 30 fps `yuv420p`, 25/25 PASS + 사용자 육안 PASS. Issue #7 CLOSED |
 | T8 재현성 | **Sandbox Phase 2/3 보고 PASS, WSL 적용 미완료 (2026-12-04)** | Phase 2 13/13, Phase 3 31/31 Sandbox 보고; WSL preflight 13/0/10 WARN; T24 CONDITIONAL; 실제 WSL Registry/Supabase/D: 연동 미적용 |
+| T12 T4-1 복구·T4-2 baseline | **OPEN — P0** | 외부 백업 조사, 43개 파일 inventory 및 SHA 증거 수준 확정 |
+| T13 D:\\SWIFT_DATA 저장소 | **OPEN — P2** | D: 생성 보고; WSL mount/I/O/filesystem semantics 검증 대기 |
+| T14 Supabase 영구 장부 | **OPEN — P3** | PostgreSQL schema/RLS/events/incidents/local outbox 구축 대기 |
+| T15 FHD 렌더링 | **OPEN — P4** | 1920×1080 FFmpeg streaming, 중간 PNG 장기 보관 금지 |
 
 ## 주요 실행 경로
 
@@ -92,7 +106,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 
 ## 우선순위
 
-T1 Python/venv 및 SWIFT 빌드 기준선 → T9 WoMa/SEAGen 프로파일 → T10 개별 settling의 증거 확인 → T2 충돌 초기조건 물리 검증 → T3 YAML/EOS 검증 → T4 실제 충돌 → T5/T6 뷰어 → T7 MP4. T8 재현성 관리는 전 단계에 적용한다.
+완료된 과학 파이프라인(T1 → T9 → T10 → T2 → T3 → T4 → T5 → T6 → T7)은 반복하지 않는다. 다음 운영 플랫폼 순서는 T12 → T8 → T13 → T14 → T15 → T11이다. T8은 전 단계 공통 안전 Gate다.
 
 
 ## T1 Viewer 진단 추가 결과 — 2026-12-01
