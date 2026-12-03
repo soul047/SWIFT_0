@@ -398,3 +398,13 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 서버 재시작 PID 12259, `/api/snapshot/meta` count=25, density 0.0192–12.322 g/cm³, ie 1.101e10–8.590e11 erg/g, origin 101,131/17,196.
 - `t5_verify_viewer.py` **PASS**: checks=203, failures=0, warnings=0. 25개 로딩·좌표 불변·MaterialID/Origin·SHA 5개 확인.
 - 다음: 브라우저 4색 모드·재생·카메라·녹화 실제 확인 및 스크린샷.
+
+## T6 Issue #6 종료 — 2026-12-03 13:17 (Manus)
+- 체크리스트 7개를 E-073–E-078, E-087 증거와 대조. 6개 직접 PASS, 7번째(브라우저 콘솔)는 서버 200·콘솔 별도 캡처 없음으로 `PASS*`.
+- 상세 표: `GPT/docs/T6_CLOSURE.md`. `soul047/SWIFT_0#6`에 증거 코멘트 후 **CLOSED**.
+- T6 작업은 반복하지 않는다. T4-2 Engineering PASS / Scientific CONDITIONAL PASS 유지.
+
+## T7 읽기 전용 사전검증 — 2026-12-03 13:19 (Manus)
+- `GPT/scripts/t7_preflight_readonly.py` 작성 (SHA-256 `e4882248740a6fceb667f19d81d3f3db513c1e5a389625d5d0ad9f3431e5afac`).
+- 확인: FFmpeg/FFprobe·libx264·MP4 muxer, MediaRecorder(`captureStream(30)`, VP9 WebM, 16 Mbps), 서버·`/meta`, 25개 스냅샷, SHA 5개, 기존 WebM/MP4 후보, 디스크·로그.
+- 아직 녹화·변환·패키지 설치·서버 재시작 없음. 사용자 실행 출력 대기.
