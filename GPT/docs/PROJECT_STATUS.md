@@ -78,7 +78,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | Flask 서버 | **완료 (T5, 2026-12-03)** | 127.0.0.1:8765 LISTEN, 6개 라우트 HTTP 200 |
 | 3D 뷰어 화면 | **완료 (T5, 2026-12-03)** | `/ic` BOTH, 원시지구 101,131개·테이아 17,196개 점 구름, 단면·읽기 전용 정상 |
 | T6 충돌 스냅샷 재생 | **완료 (2026-12-03)** | 25개 스냅샷, 118,205개 입자, 충돌 애니메이션 PASS. Issue #6 CLOSED |
-| T7 MP4 | **기능 검증 PASS (2026-12-03)** | v2 H.264 1280×720 30 fps `yuv420p`, 25/25 PASS. Issue #7 OPEN, 최종 승인 대기 |
+| T7 MP4 | **완료 (2026-12-03 14:14)** | v2 H.264 1280×720 30 fps `yuv420p`, 25/25 PASS + 사용자 육안 PASS. Issue #7 CLOSED |
 
 ## 주요 실행 경로
 
@@ -417,4 +417,11 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - v2 보정: full-range(pc) → TV range, `format=yuv420p`, `-color_range tv`. 스크립트 `--tv-range` SHA-256 `25c892c46774a13ce0407e7cf37d568a8b6a661f452ed694ae0d7fa43fa04458`, 커밋 `807241e42`.
 - T7 체크리스트 7개 기술 검증 PASS. 상세: `GPT/docs/T7_CONVERSION_FINAL.md`.
 - 이 영상은 기능 검증용이다. 1132×635→1280×720 업스케일, 25개 스냅샷 약 1초 간격, 프레임 보간 없음. 고화질 완성본 아님.
-- **T4-2 Engineering PASS / Scientific CONDITIONAL PASS 유지.** Issue #7은 OPEN, 사용자 최종 완료 승인 대기.
+- **T4-2 Engineering PASS / Scientific CONDITIONAL PASS 유지.** Issue #7은 CLOSED.
+
+## T7 완료 — 2026-12-03 14:14 (Manus)
+- 사용자가 **v2 최종 육안 검토 PASS**를 명시했다. 기술 검증 25/25 PASS와 육안 검토 PASS를 함께 완료 근거로 기록한다.
+- v2 `T7_collision_v2.mp4`: H.264 1280×720 30 fps 31.333333 s, `yuv420p`, 1,652,121 B, SHA-256 `fbd3be57f9f590b888219eb2915ae627ba8c39558670469866953f80248dfd0d`.
+- v1 `T7_collision.mp4`는 `yuvj420p` 중간 산출물로 보존. 원본 WebM SHA-256 `33d148de...fcd57f8` 불변.
+- T7 체크리스트 7/7 PASS. `soul047/SWIFT_0#7` **CLOSED (completed)**. 상세: `GPT/docs/T7_CLOSURE.md`.
+- T7은 완료 처리하며 반복하지 않는다. T4-2 **Engineering PASS / Scientific CONDITIONAL PASS** 유지.
