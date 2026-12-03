@@ -24,7 +24,7 @@ SWIFT를 이용한 **중력 + SPH 기반 원시지구(proto-Earth)와 테이아(
 | 시작 시점 | 최초 접촉 약 1시간 전 |
 | 명목 입자 해상도 | n50 |
 
-현재 결합 HDF5의 Header에는 118,466개 입자가 기록되어 있다. 파일 열기 검사는 성공했지만 천체별 질량·속도·충돌 기하 검증은 완료되지 않았다.
+원본 배포 초기조건 HDF5에는 118,466개 입자가 기록되어 있다. T2에서 충돌 초기조건의 질량·속도·충돌각을 검증했고, T4 R99 결합 HDF5에는 118,327개 입자가 기록됐다. T4-2는 Engineering PASS / Scientific CONDITIONAL PASS이며 T4 전체는 CONDITIONAL PASS로 마감했다.
 
 ## 표준 계산 흐름
 
@@ -45,6 +45,7 @@ WoMa의 정수압 평형 프로파일 생성과, SWIFT가 입자 집합에 대�
 - 원본 SWIFT: /home/soulm/SWIFT
 - 정착용 worktree: /home/soulm/SWIFT-settling-build
 - 뷰어: /home/soulm/SWIFT/universe_simulator
+- 대용량 저장소 후보: D:\\SWIFT_DATA (WSL /mnt/d/SWIFT_DATA, T13에서 검증 예정)
 - CPU: Intel Core i7-8700
 - GPU: GTX 1060
 - 계산 스레드 목표: 8
@@ -85,22 +86,31 @@ WoMa의 정수압 평형 프로파일 생성과, SWIFT가 입자 집합에 대�
 - docs/PATH_POLICY.md — 정본·로컬 경로·YAML·EOS·HDF5·Viewer 경로 규칙
 - docs/EXECUTION_LOG.md — 실행/재실행 기록
 
+## 운영 아키텍처
+
+- SWIFT: 물리 계산 엔진.
+- WSL ext4: 실행 제어, RUN_ID lock, local registry/outbox.
+- D:\SWIFT_DATA: 대용량 HDF5/Restart/archive/render workspace/final MP4 후보 저장소. 실제 사용 전 T13 검증.
+- Supabase PostgreSQL: 영구 실험 장부 및 운영/장애 이벤트 DB. 대용량 파일 payload는 저장하지 않는다.
+- Offline Renderer → FFmpeg pipe: FHD 1920×1080 기본. 중간 PNG sequence 장기 보관은 기본 금지.
+
+상세 문서:
+- [Platform Rebaseline](docs/PLATFORM_REBASELINE_2026-12-04.md)
+- [Supabase Ledger Design](docs/SUPABASE_LEDGER_DESIGN.md)
+- [Data Lifecycle Policy](docs/DATA_LIFECYCLE_POLICY.md)
+- [Rendering Pipeline](docs/RENDERING_PIPELINE_PLAN.md)
+- [Ticket Index](TICKETS.md)
+
 ## 프로젝트 TICKET
 
-현재 이 포크에서는 GitHub Issues 기능이 비활성화되어 있어 T1~T10을 Markdown으로 보존한다.
+GitHub Issues는 활성화되어 있으며 각 Issue가 작업 체크리스트와 완료 기준의 기준이다.
 
-전체 색인: [TICKETS.md](TICKETS.md)
-
-- [T1 환경·바이너리 기준선](tickets/T1.md)
-- [T2 충돌 초기조건 물리 검증](tickets/T2.md)
-- [T3 YAML/EOS 검증](tickets/T3.md)
-- [T4 실제 충돌 계산](tickets/T4.md)
-- [T5 Flask 서버](tickets/T5.md)
-- [T6 3D 뷰어](tickets/T6.md)
-- [T7 MP4 제작](tickets/T7.md)
-- [T8 재현성·백업](tickets/T8.md)
-- [T9 WoMa/SEAGen](tickets/T9.md)
-- [T10 SWIFT settling](tickets/T10.md)
+- [T8 실행 안전 Epic](https://github.com/soul047/SWIFT_0/issues/8)
+- [T11 PC 이식성](https://github.com/soul047/SWIFT_0/issues/11)
+- [T12 T4-1 복구 및 T4-2 baseline](https://github.com/soul047/SWIFT_0/issues/12)
+- [T13 D:\SWIFT_DATA 저장소](https://github.com/soul047/SWIFT_0/issues/13)
+- [T14 Supabase 영구 장부](https://github.com/soul047/SWIFT_0/issues/14)
+- [T15 FHD FFmpeg streaming](https://github.com/soul047/SWIFT_0/issues/15)
 
 ## 안전 규칙
 
