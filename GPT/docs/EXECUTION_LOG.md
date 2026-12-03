@@ -881,3 +881,11 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - T7 체크리스트 7/7 PASS. `soul047/SWIFT_0#7`에 사용자 v2 육안 PASS 증거를 포함한 코멘트를 남기고 **CLOSED (completed)**.
 - T7은 완료 처리하며 반복하지 않는다. 상세: `GPT/docs/T7_CLOSURE.md`.
 - **T4-2 Engineering PASS / Scientific CONDITIONAL PASS 유지.** 다음은 T8 읽기 전용 사전점검.
+
+## E-090 — T8 읽기 전용 사전점검 준비 (2026-12-03, Manus)
+- T8 구현 전 RUN_ID·매니페스트·로그·Restart·백업·Git 상태를 읽는 사전점검을 시작했다. 수정·재실행·서버 재시작 없음.
+- 스크립트 `GPT/scripts/t8_preflight_readonly.py` (505줄, SHA-256 `483c031876ddce95af031397443076983b32b36efe87f5f477362d8f12e4e5ac`, 커밋 `706bbd60d`). 출력은 `/tmp/t8_preflight_<timestamp>.json|log`만.
+- 저장소 쪽 확인: T9/T10은 RUN_ID와 기존 디렉터리 거부 선례가 있다. 그러나 T4B `run_id=T4B-r99-box4` vs 디렉터리 `DemoImpactRun4` vs YAML `r99_box4`가 혼재하고, T4B manifest의 execution start/end/exit_code는 null이다.
+- `.gitignore`는 `*.hdf5`, `snapshots`, `restart`, examples MP4를 제외한다. 현재 Cloud 저장소에 추적된 HDF5/MP4/WebM은 없다. 다만 대용량 보관 위치·보존 기간·복구 절차는 문서화되지 않았다.
+- 백업 흔적: `/home/soulm/SWIFT-build-backups/20261201-172524`, T1 백업, viewer `.bak_*`가 문서에 있으나 중앙 인덱스가 없다.
+- 상태: **WSL 읽기 전용 실행 결과 대기**. 상세: `GPT/docs/T8_PREFLIGHT.md`. T4-2 조건부 상태 유지.

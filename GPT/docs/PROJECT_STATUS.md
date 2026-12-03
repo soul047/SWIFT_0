@@ -79,6 +79,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | 3D 뷰어 화면 | **완료 (T5, 2026-12-03)** | `/ic` BOTH, 원시지구 101,131개·테이아 17,196개 점 구름, 단면·읽기 전용 정상 |
 | T6 충돌 스냅샷 재생 | **완료 (2026-12-03)** | 25개 스냅샷, 118,205개 입자, 충돌 애니메이션 PASS. Issue #6 CLOSED |
 | T7 MP4 | **완료 (2026-12-03 14:14)** | v2 H.264 1280×720 30 fps `yuv420p`, 25/25 PASS + 사용자 육안 PASS. Issue #7 CLOSED |
+| T8 재현성 | **읽기 전용 사전점검 준비 (2026-12-03)** | `t8_preflight_readonly.py` 커밋, WSL 실행 결과 대기. 구현·수정 없음 |
 
 ## 주요 실행 경로
 
@@ -425,3 +426,10 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - v1 `T7_collision.mp4`는 `yuvj420p` 중간 산출물로 보존. 원본 WebM SHA-256 `33d148de...fcd57f8` 불변.
 - T7 체크리스트 7/7 PASS. `soul047/SWIFT_0#7` **CLOSED (completed)**. 상세: `GPT/docs/T7_CLOSURE.md`.
 - T7은 완료 처리하며 반복하지 않는다. T4-2 **Engineering PASS / Scientific CONDITIONAL PASS** 유지.
+
+## T8 준비 — 읽기 전용 사전점검 (2026-12-03, Manus)
+- T8 구현 전 현재 RUN_ID·매니페스트·로그·Restart·백업·Git 상태를 읽는 사전점검을 시작했다. RUN_ID 통일·매니페스트 수정·백업 생성·Git 정리는 아직 하지 않는다.
+- 스크립트 `GPT/scripts/t8_preflight_readonly.py` (505줄, SHA-256 `483c031876ddce95af031397443076983b32b36efe87f5f477362d8f12e4e5ac`, 커밋 `706bbd60d`).
+- 쓰기 범위는 `/tmp/t8_preflight_<timestamp>.json|log`뿐이다. HDF5·YAML·SWIFT·viewer·서버는 수정하지 않는다.
+- 저장소 쪽 확인: T9/T10은 RUN_ID와 기존 디렉터리 거부 선례가 있으나, T4B `run_id=T4B-r99-box4`와 디렉터리 `DemoImpactRun4`, YAML `r99_box4`가 혼재한다. T4B manifest의 `execution.start/end/exit_code`는 모두 null이다. `.gitignore`는 HDF5/snapshots/restart를 제외하지만 대용량 보관·복구 정책은 미문서화다.
+- 상태: **WSL 읽기 전용 실행 결과 대기**. 상세: `GPT/docs/T8_PREFLIGHT.md`. T4-2 조건부 상태 유지.
