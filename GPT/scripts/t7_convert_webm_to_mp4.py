@@ -117,6 +117,8 @@ def main() -> int:
         print('STATUS=FAIL')
         return 1
 
+    source_sha = sha256_file(source)
+    print('source_sha256:', source_sha)
     src_info = ffprobe(source)
     print('source_ffprobe:', json.dumps(src_info, ensure_ascii=False))
     check('source is WebM/Matroska', 'webm' in str(src_info.get('format_name', '')).lower(), str(src_info.get('format_name')))
@@ -130,6 +132,7 @@ def main() -> int:
 
     # Source thumbnails at start/middle/end.
     src_frames = []
+    src_frame_hashes = []
     for label, seconds in [('first', 0.5), ('middle', duration / 2), ('last', max(0.0, duration - 1.0))]:
         path = frame_dir / f'source_{label}.png'
         ok, detail = extract_frame(source, seconds, path)
@@ -138,6 +141,7 @@ def main() -> int:
             src_frames.append(path)
     if len(src_frames) == 3:
         hashes = [sha256_file(p) for p in src_frames]
+        src_frame_hashes = hashes
         print('source_frame_sha256:', hashes)
         static = len(set(hashes)) == 1
         if static and not args.allow_static:
@@ -178,12 +182,14 @@ def main() -> int:
     check('output codec is h264', out_info.get('video_codec') == 'h264', str(out_info.get('video_codec')))
     check('output is 1280x720', out_info.get('width') == 1280 and out_info.get('height') == 720, f"{out_info.get('width')}x{out_info.get('height')}")
     check('output pix_fmt is yuv420p', out_info.get('pix_fmt') == 'yuv420p', str(out_info.get('pix_fmt')))
+    check('output frame rate is 30 fps', str(out_info.get('r_frame_rate')) in ('30/1', '30000/1001'), str(out_info.get('r_frame_rate')))
     out_duration = out_info.get('duration_s') or 0
     check('output duration >= 25 s', out_duration >= 25, f'{out_duration:.3f} s')
     check('output duration within 2 s of source', abs(out_duration - duration) <= 2.0, f'source {duration:.3f} s / output {out_duration:.3f} s')
 
     # Output thumbnails at start/middle/end.
     out_frames = []
+    out_frame_hashes = []
     for label, seconds in [('first', 0.5), ('middle', out_duration / 2), ('last', max(0.0, out_duration - 1.0))]:
         path = frame_dir / f'mp4_{label}.png'
         ok, detail = extract_frame(output, seconds, path)
@@ -192,15 +198,36 @@ def main() -> int:
             out_frames.append(path)
     if len(out_frames) == 3:
         hashes = [sha256_file(p) for p in out_frames]
+        out_frame_hashes = hashes
         print('output_frame_sha256:', hashes)
         check('output frames are not all identical', len(set(hashes)) > 1, 'frames differ' if len(set(hashes)) > 1 else 'identical')
 
+    output_sha = sha256_file(output)
     print('output_size_bytes:', output.stat().st_size)
-    print('output_sha256:', sha256_file(output))
+    print('output_sha256:', output_sha)
     print('thumbnail_dir:', frame_dir)
     print('==== SUMMARY ====')
     print(f'checks={checks} failures={failures}')
-    print('STATUS=' + ('PASS' if failures == 0 else 'FAIL'))
+    status = 'PASS' if failures == 0 else 'FAIL'
+    print('STATUS=' + status)
+    json_out = Path(f'/tmp/t7_convert_{stamp}.json')
+    json_out.write_text(json.dumps({
+        'time': datetime.now().astimezone().isoformat(),
+        'source': str(source),
+        'source_sha256': source_sha,
+        'source_ffprobe': src_info,
+        'source_frame_sha256': src_frame_hashes,
+        'output': str(output),
+        'output_sha256': output_sha,
+        'output_ffprobe': out_info,
+        'output_frame_sha256': out_frame_hashes,
+        'output_size_bytes': output.stat().st_size,
+        'thumbnail_dir': str(frame_dir),
+        'checks': checks,
+        'failures': failures,
+        'status': status,
+    }, indent=2, ensure_ascii=False))
+    print('json:', json_out)
     return 0 if failures == 0 else 1
 
 
