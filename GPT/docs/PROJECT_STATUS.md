@@ -1,6 +1,6 @@
 # 프로젝트 현황
 
-기준일: 2026-12-03
+기준일: 2026-12-04
 
 ## 연구 목표
 
@@ -79,7 +79,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | 3D 뷰어 화면 | **완료 (T5, 2026-12-03)** | `/ic` BOTH, 원시지구 101,131개·테이아 17,196개 점 구름, 단면·읽기 전용 정상 |
 | T6 충돌 스냅샷 재생 | **완료 (2026-12-03)** | 25개 스냅샷, 118,205개 입자, 충돌 애니메이션 PASS. Issue #6 CLOSED |
 | T7 MP4 | **완료 (2026-12-03 14:14)** | v2 H.264 1280×720 30 fps `yuv420p`, 25/25 PASS + 사용자 육안 PASS. Issue #7 CLOSED |
-| T8 재현성 | **읽기 전용 사전점검 준비 (2026-12-03)** | `t8_preflight_readonly.py` 커밋, WSL 실행 결과 대기. 구현·수정 없음 |
+| T8 재현성 | **Sandbox Phase 2/3 보고 PASS, WSL 적용 미완료 (2026-12-04)** | Phase 2 13/13, Phase 3 31/31 Sandbox 보고; WSL preflight 13/0/10 WARN; T24 CONDITIONAL; 실제 WSL Registry/Supabase/D: 연동 미적용 |
 
 ## 주요 실행 경로
 
@@ -433,3 +433,32 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 쓰기 범위는 `/tmp/t8_preflight_<timestamp>.json|log`뿐이다. HDF5·YAML·SWIFT·viewer·서버는 수정하지 않는다.
 - 저장소 쪽 확인: T9/T10은 RUN_ID와 기존 디렉터리 거부 선례가 있으나, T4B `run_id=T4B-r99-box4`와 디렉터리 `DemoImpactRun4`, YAML `r99_box4`가 혼재한다. T4B manifest의 `execution.start/end/exit_code`는 모두 null이다. `.gitignore`는 HDF5/snapshots/restart를 제외하지만 대용량 보관·복구 정책은 미문서화다.
 - 상태: **WSL 읽기 전용 실행 결과 대기**. 상세: `GPT/docs/T8_PREFLIGHT.md`. T4-2 조건부 상태 유지.
+
+
+## 플랫폼 재기준선 — 2026-12-04
+
+### 저장소 및 데이터 계층 결정
+- WSL ext4: SWIFT source/build/venv, RUN_ID reservation, lock, local Registry 및 durable outbox.
+- D:\\SWIFT_DATA: 사용자가 root directory 생성 완료를 보고. WSL /mnt/d, filesystem, free space, 물리 디스크 관계, IO 및 rename/copy 의미론은 T13에서 검증 후 사용한다.
+- Supabase PostgreSQL: runs, attempts, artifacts metadata, metrics summaries, append-only events, incidents, render_jobs, backups metadata를 관리한다. HDF5/Restart/대용량 frame은 기본 업로드하지 않는다.
+- 원본 HDF5/Restart/YAML/log는 불변 보존. 임시 렌더링 파일은 최종 영상 검증 이후에만 정리 후보가 된다.
+- 기본 영상은 FHD 1920×1080, H.264/yuv420p, 24/30 encoded FPS. 4K는 후속 profile.
+
+### T8 증거 상태
+- WSL read-only preflight: PASS=13, FAIL=0, WARN=10, STATUS=WARN.
+- Phase 2 Sandbox report: 13/13 PASS. Phase 3 Sandbox report: 31/31 PASS.
+- Sandbox PASS는 WSL ext4 실증이나 실제 WSL 적용이 아니다.
+- T24 audit는 CONDITIONAL: 0000/0013/0024 prefix-only, 나머지 22 snapshots, Restart 2개, XMF, statistics.txt, swift_run.log의 historical full SHA baseline unavailable.
+- 실제 WSL Registry/RUNS_ROOT/Manifest, Supabase project/schema, D: storage integration은 아직 생성/적용되지 않았다.
+
+### 다음 ticket 순서
+1. T12 — T4-1 external recovery search 및 T4-2 전체 evidence baseline.
+2. T8 — WSL ext4 local Registry, no-overwrite guard, lock, manifest, outbox 실증.
+3. T13 — D:\\SWIFT_DATA WSL storage 검증 및 artifact lifecycle.
+4. T14 — Supabase Permanent Ledger, RLS, local outbox sync, operations/incident events.
+5. T15 — FHD offline renderer와 FFmpeg pipe.
+6. T11은 PC별 profile/이식성 문서화를 병행한다.
+
+T4-1/T4-2/T4 전체의 기존 scientific verdict는 변경하지 않는다. 신규 SWIFT 실행은 T8/T13/T14 안전 gate와 별도 사용자 승인 전 금지한다.
+
+상세 계획: GPT/docs/PLATFORM_REBASELINE_2026-12-04.md.

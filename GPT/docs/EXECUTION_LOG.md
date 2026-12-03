@@ -889,3 +889,19 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `.gitignore`는 `*.hdf5`, `snapshots`, `restart`, examples MP4를 제외한다. 현재 Cloud 저장소에 추적된 HDF5/MP4/WebM은 없다. 다만 대용량 보관 위치·보존 기간·복구 절차는 문서화되지 않았다.
 - 백업 흔적: `/home/soulm/SWIFT-build-backups/20261201-172524`, T1 백업, viewer `.bak_*`가 문서에 있으나 중앙 인덱스가 없다.
 - 상태: **WSL 읽기 전용 실행 결과 대기**. 상세: `GPT/docs/T8_PREFLIGHT.md`. T4-2 조건부 상태 유지.
+
+
+## E-091 — T8 Phase 0–3 Sandbox 및 WSL 증거 상태 정리 (2026-12-04, Manus/user report)
+- T8 Phase 0–1 문서 작성과 E-091 기록은 이전 Manus 작업에서 완료됐다고 보고됐으나, 이 시점의 remote master(c825736a)에는 해당 문서가 반영되지 않은 상태였다. 이번 재기준선 PR에서 canonical planning documents로 반영한다.
+- WSL read-only preflight 사용자 실행 결과: PASS=13, FAIL=0, WARN=10, STATUS=WARN. Dirty worktrees, *.h5/*.webm ignore gap, incomplete manifests, RUN_ID/directory mismatch를 후속 항목으로 남겼다.
+- Phase 2 Sandbox report: 13/13 PASS. Phase 3 Sandbox report: 31/31 PASS. 이들은 Sandbox 결과이며 WSL ext4 실증이 아니다.
+- T24 WSL evidence audit 최종 CONDITIONAL. snapshots 0000/0013/0024 prefix-only; 나머지 22 snapshots, Restart 2개, XMF, statistics.txt, swift_run.log의 historical full-SHA baseline unavailable.
+- 실제 WSL Phase 3 적용, Registry/RUNS_ROOT/Manifest 생성, SWIFT 계산, Flask restart는 수행하지 않았다.
+
+## E-092 — SWIFT platform rebaseline 및 ticket 순서 재정렬 (2026-12-04, ChatGPT/GitHub)
+- 사용자 승인 방향: WSL ext4를 실행 제어/Registry/outbox 계층으로, D:\\SWIFT_DATA를 대용량 artifact/render 저장소로, Supabase PostgreSQL을 영구 실험/운영 장부로 분리한다.
+- FHD 1920×1080을 기본 렌더링 목표로 정하고, frame stream을 FFmpeg pipe로 전달해 중간 PNG sequence 장기 보관을 피한다. 4K는 후속 profile.
+- canonical next sequence: T12 incident recovery/evidence baseline → T8 WSL execution safety → T13 D: storage validation/lifecycle → T14 Supabase ledger/RLS/operations → T15 FHD offline renderer. T11 portability/profile work runs in parallel.
+- GitHub issue #4 T4는 사용자 승인 CONDITIONAL PASS를 반영해 closed; issue #5 T5 service objective is closed. #8 and #11 remain open. Existing #12–#15 are canonical new platform tickets.
+- Duplicate draft issues #16–#21 were closed as duplicates and linked to canonical #12–#15; no duplicate workstream remains.
+- Planning documents and ticket index are committed on a dedicated branch for review. No WSL files, D: contents, Supabase project, HDF5/YAML/Restart, SWIFT process or Flask server were changed.

@@ -1,26 +1,68 @@
-# TICKET 색인
+# SWIFT Ticket Index
 
-T1~T10은 이전 `soul047/swift` 저장소에서 관리하던 프로젝트 이슈를 `soul047/SWIFT_0`로 이관한 것이다.
+기준일: 2026-12-04  
+Canonical repository: https://github.com/soul047/SWIFT_0
 
-모든 TICKET은 새 저장소에서 실제 GitHub Issue로 생성되었고, 자세한 목표·선행 조건·작업 체크리스트·완료 기준은 각 이슈 본문에서 관리한다. `GPT/tickets/`에는 이관 당시의 원문 사본도 보존한다.
+T1–T10은 이전 저장소에서 이관된 프로젝트 작업이다. 상세 실행 체크리스트와 판정은 각 GitHub Issue를 기준으로 관리하고, GPT/tickets/에는 이관 당시 원문 사본을 보존한다.
 
-- [T1 — [T1] 실행 환경·경로·바이너리 기준선 검증](https://github.com/soul047/SWIFT_0/issues/1) · [원문 사본](tickets/T1.md)
-- [T2 — [T2] 충돌 초기 조건 HDF5의 물리량 검증](https://github.com/soul047/SWIFT_0/issues/2) · [원문 사본](tickets/T2.md)
-- [T3 — [T3] 충돌 YAML 및 EOS 경로 검증](https://github.com/soul047/SWIFT_0/issues/3) · [원문 사본](tickets/T3.md)
-- [T4 — [T4] SWIFT 실제 행성 충돌 계산 및 HDF5 스냅샷 생성](https://github.com/soul047/SWIFT_0/issues/4) · [원문 사본](tickets/T4.md)
-- [T5 — [T5] universe_simulator Flask 서버 기동 오류 해결](https://github.com/soul047/SWIFT_0/issues/5) · [원문 사본](tickets/T5.md)
-- [T6 — [T6] 3D 뷰어에서 실제 HDF5 스냅샷 로딩 및 재생](https://github.com/soul047/SWIFT_0/issues/6) · [원문 사본](tickets/T6.md)
-- [T7 — [T7] 충돌 시뮬레이션 MP4 영상 제작 및 검증](https://github.com/soul047/SWIFT_0/issues/7) · [원문 사본](tickets/T7.md)
-- [T8 — [T8] 재실행 방지·실행 ID·로그·백업 체계 확립](https://github.com/soul047/SWIFT_0/issues/8) · [원문 사본](tickets/T8.md)
-- [T9 — [T9] WoMa 설치·버전·EOS 연동 및 초기 조건 생성 검증](https://github.com/soul047/SWIFT_0/issues/9) · [원문 사본](tickets/T9.md)
-- [T10 — [T10] 원시지구와 테이아의 SWIFT fixed-entropy 정착 검증](https://github.com/soul047/SWIFT_0/issues/10) · [원문 사본](tickets/T10.md)
+## 기존 과학·엔지니어링 단계
 
-- [T11 — 실행 환경 이식성 확보: 공통 설정·PC별 프로파일 분리 및 설치 재현](https://github.com/soul047/SWIFT_0/issues/11)
+| Ticket | 주제 | 상태 | 비고 |
+|---|---|---|---|
+| [T1](https://github.com/soul047/SWIFT_0/issues/1) | 실행 환경·경로·바이너리 기준선 | CLOSED | 대체 기준 승인 |
+| [T2](https://github.com/soul047/SWIFT_0/issues/2) | 충돌 초기조건 물리량 검증 | CLOSED | 물리량 검증 완료 |
+| [T3](https://github.com/soul047/SWIFT_0/issues/3) | YAML·EOS 경로 검증 | CLOSED | 실행 전 검증 완료 |
+| [T4](https://github.com/soul047/SWIFT_0/issues/4) | 실제 행성 충돌 계산 | CLOSED | CONDITIONAL PASS. T4-1 FAIL / T4-2 Scientific CONDITIONAL PASS |
+| [T5](https://github.com/soul047/SWIFT_0/issues/5) | Flask·viewer 서버 | CLOSED | 서버·HTTP 및 T5 v1 검증 완료 |
+| [T6](https://github.com/soul047/SWIFT_0/issues/6) | HDF5 3D 로딩·재생 | CLOSED | 25 snapshots 재생 |
+| [T7](https://github.com/soul047/SWIFT_0/issues/7) | MP4 기술 검증 | CLOSED | 720p 기능 검증본. 고화질 완성본 아님 |
+| [T8](https://github.com/soul047/SWIFT_0/issues/8) | 실행 안전·RUN_ID·Registry·백업 | OPEN | Sandbox 통과 보고, WSL 적용 및 ext4 검증 미완 |
+| [T9](https://github.com/soul047/SWIFT_0/issues/9) | WoMa/SEAGen 초기조건 생성 | CLOSED | 생성 경로 검증 완료 |
+| [T10](https://github.com/soul047/SWIFT_0/issues/10) | Fixed-entropy settling | CLOSED | 기존 완료 보고 유지 |
+| [T11](https://github.com/soul047/SWIFT_0/issues/11) | 환경 이식성·PC별 프로파일 | OPEN | D: storage profile 추가 반영 |
 
-## 권장 실행 순서
+## 신규 플랫폼·복구 단계
 
-T1 → T9 → T10 → T2 → T3 → T4 → T5 → T6 → T7
+| Ticket | 주제 | 상태 | 선행 관계 |
+|---|---|---|---|
+| [T12](https://github.com/soul047/SWIFT_0/issues/12) | T4-1 사고 복구 및 T4-2 전체 증거 기준선 | OPEN | 최우선 |
+| [T13](https://github.com/soul047/SWIFT_0/issues/13) | D:\\SWIFT_DATA 저장소·Archive·수명주기 | OPEN | T12와 병행 가능, T8 제어계층 원칙 준수 |
+| [T14](https://github.com/soul047/SWIFT_0/issues/14) | Supabase 영구 실험 장부·운영 DB | OPEN | T8·T13 설계와 연동 |
+| [T15](https://github.com/soul047/SWIFT_0/issues/15) | FHD 오프라인 렌더링·FFmpeg 스트리밍 | OPEN | T13 storage 검증 및 T14 metadata contract 이후 |
 
-T8(재실행 방지·RUN_ID·로그·백업)은 전 단계에 적용한다. 검증 근거가 없는 항목은 완료로 표시하지 않는다.
+## 현재 확정된 프로젝트 판정
 
-T11의 공통화·문서화는 전 단계와 병행한다. 부모 PC 실제 설치 및 재현 시험은 기존 PC 완성 후 별도 승인으로 진행한다.
+- T4-1: Engineering PASS / Scientific FAIL. 2026-12-03 비계획 Run3 재실행으로 원본 snapshots/Restart가 덮어써진 것으로 조사됐다. 현재 Run3는 T4-1 대체물이 아니다.
+- T4-2: Engineering PASS / Scientific CONDITIONAL PASS. bound loss 0.07756%, energy residual -0.0483%, final mass 99.29%. unbound fraction 89.051%로 90% 기준에 0.949%p 미달하며 기준은 완화하지 않는다.
+- T4 전체: 사용자 승인에 따라 CONDITIONAL PASS. T4-3는 후속 민감도 실험으로 이관.
+- T5/T6/T7: 기능·시각화·MP4 기술 검증은 완료. 기존 T7 산출물은 1280×720, 25개 고유 snapshots 기반이며 FHD/고프레임 완성본이 아니다.
+- T24 WSL evidence audit: CONDITIONAL. 0000/0013/0024는 8자리 SHA prefix only, 나머지 22 snapshots, Restart 2개, XMF, statistics.txt, swift_run.log의 historical full-SHA baseline은 확보되지 않았다.
+
+## T8 상태 — 중요한 구분
+
+- WSL read-only preflight: PASS=13, FAIL=0, WARN=10, STATUS=WARN.
+- Phase 2 Sandbox test report: 13/13 PASS.
+- Phase 3 Sandbox implementation/test report: 31/31 PASS.
+- Phase 2/3는 Manus Sandbox에서의 시험 보고이며 WSL ext4에서의 실증이나 실제 저장소 적용을 의미하지 않는다.
+- 실제 WSL Registry/RUNS_ROOT/Manifest, Supabase project/schema, D: integration은 아직 생성·적용되지 않았다.
+- 사용자가 D:\\SWIFT_DATA root를 만들었다고 보고했으며 WSL path, filesystem, free space, physical disk relationship, IO performance는 T13에서 확인한다.
+
+## 순차 실행 계획
+
+1. **T12 — 복구·증거 동결:** T4-1 외부 복구 가능성 마지막 조사, T4-2 전체 파일 inventory와 현재 SHA 기준선 수집. 과거 SHA가 없는 파일은 현재 SHA를 과거 기준선으로 소급하지 않는다.
+2. **T8 — 로컬 실행 안전:** Sandbox 코드를 정본에 반영·리뷰하고 WSL ext4에서 lock, atomic reservation, symlink, concurrency, crash recovery, local outbox를 재검증한다. 완료 전 신규 장시간 SWIFT 계산 금지.
+3. **T13 — D: storage foundation:** D:\\SWIFT_DATA와 /mnt/d 경로, 물리 디스크, 여유 공간, 파일시스템 의미론, IO 및 copy/restore를 검사한다. 제어 DB/lock은 WSL ext4에 둔다.
+4. **T14 — Supabase Permanent Ledger:** PostgreSQL schema, RLS, immutable events, RUN_ID/attempt/artifact/metrics/incidents/render_jobs/backup metadata, local outbox idempotent sync를 구현한다. 대용량 HDF5/Restart/frame은 DB에 넣지 않는다.
+5. **T15 — FHD renderer:** 기존 HDF5에서 오프라인 렌더링, 프레임→FFmpeg pipe, FHD 1920×1080, H.264/yuv420p, 24/30fps를 검증한다. 실제 물리 상태 수와 MP4 인코딩 FPS를 구분한다.
+
+T11은 위 단계와 병행해 PC별 프로파일·경로 문서화를 진행한다. T13/T14/T8 완료 및 사용자 승인 전에는 기존 RUN_DIR을 이동·삭제하거나 실제 SWIFT 계산을 시작하지 않는다.
+
+## 아키텍처 기본 원칙
+
+- SWIFT: 물리 계산 엔진.
+- WSL ext4: 소스/빌드/venv, local RUN_ID reservation, locks, local Registry/outbox.
+- D:\\SWIFT_DATA: 대용량 staging, raw archive, render work, final video, manifests, failed-job evidence.
+- Supabase PostgreSQL: 영구 metadata/event/operations ledger. 대용량 과학 원본 저장소가 아니다.
+- Archive: D:와 독립된 물리 저장 위치를 포함한 복구 체계. 같은 D: volume의 두 번째 폴더는 독립 백업이 아니다.
+
+상세: [Platform Rebaseline](docs/PLATFORM_REBASELINE_2026-12-04.md), [Supabase Ledger Design](docs/SUPABASE_LEDGER_DESIGN.md), [Data Lifecycle Policy](docs/DATA_LIFECYCLE_POLICY.md), [Rendering Pipeline](docs/RENDERING_PIPELINE_PLAN.md).

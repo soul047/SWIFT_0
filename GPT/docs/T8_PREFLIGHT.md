@@ -1,7 +1,7 @@
 # T8 읽기 전용 사전점검 — 재실행 방지·RUN_ID·로그·백업
 
 작성: Manus, 2026-12-03  
-상태: **읽기 전용 사전점검 스크립트 준비 완료 / WSL 실행 결과 대기**  
+상태: **WSL preflight 실행 결과 수신(PASS=13/FAIL=0/WARN=10); Phase 2/3 Sandbox 보고 PASS; WSL 실제 적용 및 ext4 실증 대기**  
 원칙: 이번 단계는 T8 구현이 아니다. WSL 프로젝트 파일·HDF5·YAML·SWIFT·viewer를 수정하지 않고 현재 상태만 읽는다.
 
 ## 1. T8 목표와 이번 단계의 경계
@@ -112,3 +112,34 @@ WSL 출력이 오면 다음 순서로 판정한다.
 6. 원본 복구 절차가 검증 가능한가?
 
 이 6개 중 미충족 항목만 T8 구현 범위로 제안한다. T4-2의 과학적 조건부 상태는 그대로 유지한다.
+
+
+## 8. 2026-12-04 재기준선 및 T8 후속 증거
+
+### WSL read-only preflight 결과
+사용자가 2026-12-03 실행 결과를 제공했다.
+- PASS=13, FAIL=0, WARN=10, STATUS=WARN.
+- JSON: /tmp/t8_preflight_20261203_142608.json.
+- 주요 WARN: Impact/Settling/viewer worktree modified/untracked, .gitignore에 *.h5 및 *.webm 규칙 누락, T4B manifests 일부 필드 누락, manifest RUN_ID와 디렉터리 이름 불일치.
+- 이 결과는 read-only preflight의 실행 성공을 뜻하며 T8 구현 완료를 뜻하지 않는다.
+
+### Sandbox test reports (사용자 전달 결과)
+- Phase 2: 필수 11/11 + 추가 2/2 = 13/13 PASS. fixture는 Sandbox /tmp에만 생성.
+- Phase 3: 전체 31/31 자동 PASS (Phase 2 회귀 13, 신규 10, 추가 방어 8).
+- Sandbox는 Linux Sandbox 파일시스템에서 실행됐다. WSL ext4 및 Windows D:/DrvFS 동작을 검증한 것이 아니다.
+- Phase 3 code, Registry, RUNS_ROOT, Manifest를 실제 WSL에 적용하지 않았다. Sandbox artifact package는 현재 remote master에 포함되어 있지 않다.
+
+### T24 WSL audit 최종 판정
+- 결론: CONDITIONAL. T4-2 결합 HDF5/YAML은 full SHA 기준선과 일치한다고 사용자 보고됐으나, snapshot 0000/0013/0024는 8자리 prefix match only.
+- 나머지 22 snapshots, Restart 2개, XMF, statistics.txt, swift_run.log는 historical full-SHA baseline unavailable.
+- T4B_SHA256_MANIFEST.txt는 현재 조사 기록에서 발견되지 않았다.
+- 새로 생성하는 SHA 목록은 current-state baseline일 뿐 과거 시점의 무결성을 소급 증명하지 않는다.
+
+### 저장소 아키텍처 결정
+- WSL ext4: RUN_ID reservation, locks, local Registry, durable outbox.
+- D:\\SWIFT_DATA (사용자 생성 보고): 대용량 staging/archive/render/video 저장소 후보. /mnt/d, filesystem, capacity, physical disk, IO/rename/copy behavior는 T13에서 검사한다.
+- Supabase: metadata, run attempts, artifacts, metrics, events, incidents, render jobs, backup records. Raw HDF5/Restart/frame sequences는 기본 업로드하지 않는다.
+- FHD 1920×1080 기본. Renderer는 frame stream을 FFmpeg pipe로 전달하며 중간 PNG sequence의 장기 보관을 기본 금지한다.
+
+### 미실행 및 금지 사항
+실제 WSL 코드 적용, Registry/Manifest 생성, D: 폴더 생성/이동, Supabase project/schema 생성, SWIFT run, Flask restart, 기존 HDF5/YAML/Restart/log 이동·삭제·압축은 수행되지 않았다. 이 단계의 결과는 설계 및 ticket 재정렬이며, 각 후속 ticket의 별도 Gate를 유지한다.
