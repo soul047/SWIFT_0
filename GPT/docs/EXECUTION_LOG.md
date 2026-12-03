@@ -904,4 +904,4 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - canonical next sequence: T12 incident recovery/evidence baseline → T8 WSL execution safety → T13 D: storage validation/lifecycle → T14 Supabase ledger/RLS/operations → T15 FHD offline renderer. T11 portability/profile work runs in parallel.
 - GitHub issue #4 T4는 사용자 승인 CONDITIONAL PASS를 반영해 closed; issue #5 T5 service objective is closed. #8 and #11 remain open. Existing #12–#15 are canonical new platform tickets.
 - Duplicate draft issues #16–#21 were closed as duplicates and linked to canonical #12–#15; no duplicate workstream remains.
-- Planning documents and ticket index are committed on a dedicated branch for review. No WSL files, D: contents, Supabase project, HDF5/YAML/Restart, SWIFT process or Flask server were changed.
+- Planning documents and ticket index were fast-forward uploaded to master in commit d27d9557e26dc26c21de92a65b35ba391e45e3c4 (base c825736a); no local WSL files or runtime services were changed. No WSL files, D: contents, Supabase project, HDF5/YAML/Restart, SWIFT process or Flask server were changed.
