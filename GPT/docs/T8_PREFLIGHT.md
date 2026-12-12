@@ -1,7 +1,7 @@
 # T8 읽기 전용 사전점검 — 재실행 방지·RUN_ID·로그·백업
 
 작성: Manus, 2026-12-03  
-상태: **WSL preflight 실행 결과 수신(PASS=13/FAIL=0/WARN=10); Phase 2/3 Sandbox 보고 PASS; WSL 실제 적용 및 ext4 실증 대기**  
+상태: **WSL preflight 실행 결과 수신(PASS=13/FAIL=0/WARN=10); Phase 2/3 Sandbox 보고 PASS; T12 CLOSED (2026-12-12); T8 OPEN; WSL 실제 적용 및 ext4 실증 대기**  
 원칙: 이번 단계는 T8 구현이 아니다. WSL 프로젝트 파일·HDF5·YAML·SWIFT·viewer를 수정하지 않고 현재 상태만 읽는다.
 
 ## 1. T8 목표와 이번 단계의 경계
@@ -125,7 +125,7 @@ WSL 출력이 오면 다음 순서로 판정한다.
 
 ### Sandbox test reports (사용자 전달 결과)
 - Phase 2: 필수 11/11 + 추가 2/2 = 13/13 PASS. fixture는 Sandbox /tmp에만 생성.
-- Phase 3: 전체 31/31 자동 PASS (Phase 2 회귀 13, 신규 10, 추가 방어 8).
+- Phase 3: 전체 31/31 자동 PASS (Phase 2 회귀 13, 신규 10, 추가 방어 8). (2026-12-12 정정: 정확한 표기는 Phase 3 17/17 + Phase 2 13/13 = **30/30**이다. 31/31은 T24 1건을 합산한 역사적 표현이며, T24는 별도 **33/33 MATCH**다.)
 - Sandbox는 Linux Sandbox 파일시스템에서 실행됐다. WSL ext4 및 Windows D:/DrvFS 동작을 검증한 것이 아니다.
 - Phase 3 code, Registry, RUNS_ROOT, Manifest를 실제 WSL에 적용하지 않았다. Sandbox artifact package는 현재 remote master에 포함되어 있지 않다.
 
@@ -137,9 +137,27 @@ WSL 출력이 오면 다음 순서로 판정한다.
 
 ### 저장소 아키텍처 결정
 - WSL ext4: RUN_ID reservation, locks, local Registry, durable outbox.
-- D:\\SWIFT_DATA (사용자 생성 보고): 대용량 staging/archive/render/video 저장소 후보. /mnt/d, filesystem, capacity, physical disk, IO/rename/copy behavior는 T13에서 검사한다.
+- D:\\SWIFT_DATA (사용자 생성 보고): 렌더링 작업·대용량 임시 파일·최종 MP4 우선 영역. 과학 원본 HDF5/Restart/YAML/log는 WSL ext4에 유지하며 자동 이전하지 않는다. /mnt/d, filesystem, capacity, physical disk, IO/rename/copy behavior는 T13에서 검사한다.
 - Supabase: metadata, run attempts, artifacts, metrics, events, incidents, render jobs, backup records. Raw HDF5/Restart/frame sequences는 기본 업로드하지 않는다.
 - FHD 1920×1080 기본. Renderer는 frame stream을 FFmpeg pipe로 전달하며 중간 PNG sequence의 장기 보관을 기본 금지한다.
 
 ### 미실행 및 금지 사항
-실제 WSL 코드 적용, Registry/Manifest 생성, D: 폴더 생성/이동, Supabase project/schema 생성, SWIFT run, Flask restart, 기존 HDF5/YAML/Restart/log 이동·삭제·압축은 수행되지 않았다. 이 단계의 결과는 설계 및 ticket 재정렬이며, 각 후속 ticket의 별도 Gate를 유지한다.
+실제 WSL 코드 적용, Registry/Manifest 생성, D: 폴더 생성/이동, Supabase schema 생성, SWIFT run, Flask restart, 기존 HDF5/YAML/Restart/log 이동·삭제·압축은 수행되지 않았다. (2026-12-12 정정: Supabase 프로젝트 `swift-run-registry`는 존재하지만 schema/RLS/SWIFT 연동은 미구축이다.) 이 단계의 결과는 설계 및 ticket 재정렬이며, 각 후속 ticket의 별도 Gate를 유지한다.
+
+## 9. 2026-12-12 T12 종료 후 정정
+
+### T12 최종 상태
+- T12: **CLOSED (2026-12-12)**. 사용자 승인으로 T4-1 추가 복구 조사를 종료했다.
+- T4-1: **NOT_RECOVERED / SEARCH_CLOSED_BY_USER**. 현재 41개 중 원본 7개 보존, 2026-12-03 재실행 덮어쓰기 34개. 원본 snapshots/Restart/statistics는 미복구다.
+- T4-2: **43/43 파일 존재**, **35/43 과거 SHA 기준선**, **T24 33/33 MATCH**, mismatch 0, missing 0, **no-baseline 8**. Historical integrity는 **CONDITIONAL** 유지다.
+- T4-2 Scientific: **CONDITIONAL PASS 유지**. 90% 비결합 기준은 완화하지 않는다.
+
+### T8 상태
+- T8은 **OPEN**이다. T12 종료 시점 Sandbox 시험은 Phase 2 13/13 + Phase 3 17/17 = **30/30**이며 역사적 스냅샷이다.
+- WSL ext4에서의 실제 적용·재시험, Registry/RUNS_ROOT/Manifest 생성은 아직 수행되지 않았다. T8 신규 시험과 구현 변경은 이 문서 범위 밖이며 별도 개발 기록에서 다룬다.
+
+### 플랫폼 현황
+- Supabase `swift-run-registry`는 **ACTIVE_HEALTHY**, PostgreSQL 17, public tables 0, migrations 0으로 확인됐다. schema/RLS/SWIFT 연동은 아직 미구축이다.
+- `D:\SWIFT_DATA`는 렌더링 작업·대용량 임시 파일·최종 MP4 우선 영역이다. 과학 원본은 WSL ext4에 유지하며 자동 이전하지 않는다. T13에서 filesystem/I/O/capacity를 검증한다.
+
+아래 2026-12-04 기록은 역사값으로 보존하며, 최신 T12/T8/Supabase/D 판정은 이 9절을 따른다.
