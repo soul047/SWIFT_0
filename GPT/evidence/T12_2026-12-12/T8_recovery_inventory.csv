@@ -1,0 +1,21 @@
+category,path,relative_path,description,size_bytes,sha256
+phase2_source,/home/ubuntu/T8_work/ref/t8_common.py,ref/t8_common.py,Phase 2 common module,8465,5647bbf95aa1c29b10d0c633cdb5ee4a273507d1ab6b5c2ed0750744d26722cc
+phase2_source,/home/ubuntu/T8_work/ref/preflight_validator.py,ref/preflight_validator.py,Phase 2 preflight validator,11566,311278581c6b40d9d5c159d3f7e7cc1288a997148e354eeac592fb284cb2b6fb
+phase2_source,/home/ubuntu/T8_work/ref/manifest_validator.py,ref/manifest_validator.py,Phase 2 manifest validator,21843,4356581826faf41b1ee622a8aa8f21eed7c00ac9e191ccedd8d2076e44af4f46
+phase2_source,/home/ubuntu/T8_work/ref/run_phase2_tests.py,ref/run_phase2_tests.py,Phase 2 test runner,20269,f52fdd597e6f90b604811451cbf28a72743ed8ed9b009293320693bd16aecb40
+phase2_report,/home/ubuntu/T8_work/ref/PHASE2_REPORT.md,ref/PHASE2_REPORT.md,Phase 2 report,12406,88358e11da658f0f8103e7e7b2f8164942ef0d744c0e0f69ce87a177071c0cf9
+phase2_design_ref,/home/ubuntu/T8_work/ref/T8_MANIFEST_SCHEMA.json,ref/T8_MANIFEST_SCHEMA.json,Manifest schema,18411,1674c26a30eec3f9aa5cf1f87993ba0960cf9ef7082b6dea1ae02b3c54f4bee9
+phase2_design_ref,/home/ubuntu/T8_work/ref/T8_REGISTRY_SCHEMA.json,ref/T8_REGISTRY_SCHEMA.json,Registry schema,6180,d916cf902ff3f483a679e27be906e83394cce4b604add787a2499dfc3ee321fc
+phase3_source,/home/ubuntu/T8_work/deliverables/phase3/src/t8_common3.py,deliverables/phase3/src/t8_common3.py,Phase 3 common module,9177,72532bede88ff26052865102f35d99e758f885b4e6ba657e60b8a9a49025341e
+phase3_source,/home/ubuntu/T8_work/deliverables/phase3/src/t8_registry.py,deliverables/phase3/src/t8_registry.py,Phase 3 registry,26746,763427f0ec69b2c4952e3bc79045fd010b56082c2e2be482b40b8e8d35c6cc8d
+phase3_source,/home/ubuntu/T8_work/deliverables/phase3/src/t8_lock.py,deliverables/phase3/src/t8_lock.py,Phase 3 lock,6585,d0f7c5b0d7c829b530e4c1323d469a1a1f65d63f60f711fff612423530aa220e
+phase3_source,/home/ubuntu/T8_work/deliverables/phase3/src/t8_manifest.py,deliverables/phase3/src/t8_manifest.py,Phase 3 manifest,48840,465c90da2eb1c569a3391a1101fcee6b6b0f9a60b3960535885ada21a7012474
+phase3_source,/home/ubuntu/T8_work/deliverables/phase3/src/t8_run_guard.py,deliverables/phase3/src/t8_run_guard.py,Phase 3 run guard,39011,44f8ca3a11ba2b9dff90b0c93002e1a4e931c76976ed3403cac64318ab30bad3
+phase3_source,/home/ubuntu/T8_work/deliverables/phase3/src/fake_swift.py,deliverables/phase3/src/fake_swift.py,Phase 3 fake SWIFT,2554,368b3ec7238644c87755a70dae3f0362687ea43828508298fd616eb1a566dd5a
+phase3_source,/home/ubuntu/T8_work/deliverables/phase3/src/run_phase3_tests.py,deliverables/phase3/src/run_phase3_tests.py,Phase 3 test runner,45054,1c8eb38bed8b43b0ed224bf27b9e256ace3e2ef4a187efe5dca773ee6b76b119
+phase3_source,/home/ubuntu/T8_work/deliverables/phase3/src/build_evidence.py,deliverables/phase3/src/build_evidence.py,Phase 3 evidence builder,5423,bd9c133803d8e1a758cd64556381eb255a547a34e54c4c1a0f404eb37e79f2ad
+phase3_result,/home/ubuntu/T8_work/deliverables/phase3_results.json,deliverables/phase3_results.json,Phase 3 machine results,7808,79e22fa485628218965c6539db95547516f01abbc011f66fd590b10be412952b
+phase3_result,/home/ubuntu/T8_work/deliverables/TEST_RESULTS.md,deliverables/TEST_RESULTS.md,Phase 3 test table,4989,d03358dc4bfabdfd4bbd8be21bd06c23cda65cad1792339ae2375f42e44e8d26
+phase3_result,/home/ubuntu/T8_work/deliverables/PHASE3_REPORT.md,deliverables/PHASE3_REPORT.md,Phase 3 report,15411,48a89b0934437e12d9a573fe7f2fa353ef8d5c831db844c0f7e842708fa43964
+phase3_zip,/home/ubuntu/T8_work/deliverables/T8_PHASE3_IMPLEMENTATION.zip,deliverables/T8_PHASE3_IMPLEMENTATION.zip,Full Phase 3 package,481611,ec4ea236100c12d2ed4d6835919d9b853a21a80a59ada4ffad6db2fc983f9b7e
+phase3_zip_sha,/home/ubuntu/T8_work/deliverables/T8_PHASE3_IMPLEMENTATION.zip.sha256,deliverables/T8_PHASE3_IMPLEMENTATION.zip.sha256,ZIP SHA sidecar,95,93ede1014e76c7270e3466313ac82143bbba74a05917655171dfcbc16f043dcd
