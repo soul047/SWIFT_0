@@ -1,0 +1,15 @@
+{
+  "all_paths_under_sandbox": true,
+  "checked_utc": "2026-12-03T13:09:56Z",
+  "outside_paths_absent": true,
+  "outside_tmp_absent": true,
+  "phase2_source_hashes_match_report": true,
+  "project_repo_present": false,
+  "real_registry_absent": true,
+  "real_registry_created": false,
+  "sandbox_prefix_ok": true,
+  "swift_processes": [],
+  "swift_processes_live": [],
+  "wsl_mount_absent": true,
+  "wsl_path_present": false
+}

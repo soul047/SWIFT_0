@@ -1,0 +1,11 @@
+{
+  "sandbox": "/tmp/t8-clean-final-scratch/phase2",
+  "required_tests": 11,
+  "required_passed": 11,
+  "required_failed": 0,
+  "optional_tests": 2,
+  "optional_passed": 2,
+  "optional_failed": 0,
+  "results": "/tmp/t8-clean-final-scratch/phase2/results/phase2_results.json",
+  "table": "/tmp/t8-clean-final-scratch/phase2/results/TEST_RESULTS.md"
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "t8.pathguard_regression_fix.v2",
+  "date": "2026-12-12",
+  "purpose": "Reproduce pre-fix path-guard defects on synthetic fixtures and show fixed behavior.",
+  "old_source": {
+    "path": "GPT/evidence/T8_2026-12-12/pre_fix_t8_pathguard.py",
+    "sha256": "1e15df659eab91c2ab25fc2c7d5b00ba45fb77e26ba45408e378ef1a4c87abad",
+    "note": "preserved pre-fix snapshot; evidence only, never imported by production"
+  },
+  "new_source": {
+    "path": "GPT/scripts/t8/phase3/t8_pathguard.py",
+    "sha256": "42149f807ac7548e03500bac193ba9ff508b7a441c4ca363250fb03eb3827e17"
+  },
+  "fixture_root": "/tmp/t8-pathguard-regression-srjp3b_m",
+  "fixtures": {
+    "allowed_input": {
+      "path": "/tmp/t8-pathguard-regression-srjp3b_m/input.yml",
+      "content": "input\n"
+    },
+    "bad_yaml": {
+      "path": "/tmp/t8-pathguard-regression-srjp3b_m/run/bad.yml",
+      "content": "Snapshots:\n  output_dir: /tmp/t8-pathguard-regression-srjp3b_m/input.yml\n"
+    },
+    "good_yaml": {
+      "path": "/tmp/t8-pathguard-regression-srjp3b_m/run/good.yml",
+      "content": "Snapshots:\n  subdir: snapshots\n  basename: snapshot_\n"
+    }
+  },
+  "cases": {
+    "output_aliases_allowed_input": {
+      "old": {
+        "decision": "NO_ERROR",
+        "value": 1
+      },
+      "new": {
+        "decision": "ERROR",
+        "type": "PathGuardError",
+        "code": "PATH_OUTPUT_OVERLAPS_INPUT",
+        "message": "YAML line 2 section='Snapshots' key='output_dir' role=output: output path aliases an allowed input: /tmp/t8-pathguard-regression-srjp3b_m/input.yml"
+      },
+      "expected_new_code": "PATH_OUTPUT_OVERLAPS_INPUT"
+    },
+    "wrong_yml_command_argument": {
+      "old": {
+        "decision": "NO_ERROR",
+        "value": 0
+      },
+      "new": {
+        "decision": "ERROR",
+        "type": "PathGuardError",
+        "code": "PATH_COMMAND_YAML_MISMATCH",
+        "message": "command YAML 'wrong.yml' does not match verified input 'good.yml'"
+      },
+      "expected_new_code": "PATH_COMMAND_YAML_MISMATCH"
+    },
+    "matching_yml_command_argument": {
+      "old": {
+        "decision": "NO_ERROR",
+        "value": 0
+      },
+      "new": {
+        "decision": "NO_ERROR",
+        "value": 1
+      },
+      "expected_new_decision": "NO_ERROR"
+    }
+  },
+  "verdict": "PASS: old code accepted output/input alias and skipped wrong.yml; new code rejects both and accepts the matching YAML."
+}

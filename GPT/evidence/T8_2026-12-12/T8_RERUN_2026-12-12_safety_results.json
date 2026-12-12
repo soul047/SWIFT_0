@@ -1,0 +1,97 @@
+{
+  "sandbox": "/home/ubuntu/T12_work/clean_clone_apply_run/safety",
+  "schema_version": "1.0",
+  "source_dir": "/home/ubuntu/T12_work/clean_clone_apply/GPT/scripts/t8/phase3",
+  "suite": "t8-safety-sandbox",
+  "summary": {
+    "fail": 0,
+    "pass": 12,
+    "total": 12
+  },
+  "tests": [
+    {
+      "actual": "code=PATH_OUTSIDE_RUN_DIR; run_dir_not_created",
+      "detail": "",
+      "id": "S01",
+      "name": "S01_yaml_outside",
+      "result": "PASS"
+    },
+    {
+      "actual": "code=PATH_TRAVERSAL; run_dir_not_created",
+      "detail": "",
+      "id": "S02",
+      "name": "S02_yaml_traversal",
+      "result": "PASS"
+    },
+    {
+      "actual": "code=PATH_EXISTING_RUN_DIR; run_dir_not_created",
+      "detail": "",
+      "id": "S03",
+      "name": "S03_yaml_existing",
+      "result": "PASS"
+    },
+    {
+      "actual": "code=PATH_SYMLINK_ESCAPE",
+      "detail": "",
+      "id": "S04",
+      "name": "YAML symlink escape",
+      "result": "PASS"
+    },
+    {
+      "actual": "code=PATH_OUTSIDE_RUN_DIR; run_dir_not_created",
+      "detail": "",
+      "id": "S05",
+      "name": "command argument outside RUN_DIR",
+      "result": "PASS"
+    },
+    {
+      "actual": "decision=PASS; timeout_reached=True; kill_requested=False; elapsed=3.3s; timeout_no_kill_event",
+      "detail": "",
+      "id": "S06",
+      "name": "timeout without --kill-on-timeout leaves process running",
+      "result": "PASS"
+    },
+    {
+      "actual": "code=TIMEOUT; failure=TIMEOUT; exit=124; kill_requested=True",
+      "detail": "",
+      "id": "S07",
+      "name": "explicit --kill-on-timeout produces TIMEOUT failure",
+      "result": "PASS"
+    },
+    {
+      "actual": "decision=PASS; guard_stall.json; suspected_stall=True; stall_since=2026-12-12T12:25:59Z",
+      "detail": "",
+      "id": "S08",
+      "name": "suspected stall diagnostics are preserved",
+      "result": "PASS"
+    },
+    {
+      "actual": "code=INPUT_COPY_FAILED; scope=early_failure; status=failed; validator=PASS",
+      "detail": "",
+      "id": "S09",
+      "name": "early failure manifest has early_failure scope",
+      "result": "PASS"
+    },
+    {
+      "actual": "decision=PASS; fd_exec=/proc/self/fd/3; identity_sha_stable; changed=False",
+      "detail": "",
+      "id": "S10",
+      "name": "binary execution uses verified fd identity",
+      "result": "PASS"
+    },
+    {
+      "actual": "child_ready; code=BINARY_CHANGED; failure=BINARY_CHANGED; original_binary_executed; fd_exec=/proc/self/fd/3; changed=True",
+      "detail": "",
+      "id": "S11",
+      "name": "path swap after start cannot change the executed fd",
+      "result": "PASS"
+    },
+    {
+      "actual": "data_status_enums=[['intact', 'intact_unverified', 'partial', 'lost', 'unknown', 'quarantined']]; manifest_scope_enums=[['planned_reservation', 'run_dir', 'early_failure']]; execution.monitor schema",
+      "detail": "",
+      "id": "S12",
+      "name": "schema and code enums are consistent",
+      "result": "PASS"
+    }
+  ]
+}

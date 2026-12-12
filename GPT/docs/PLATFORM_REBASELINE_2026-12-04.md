@@ -31,6 +31,7 @@ T24 감사 최종 판정은 **33/33 MATCH**, T4-2는 **43/43 존재, 35/43 과�
 - WSL read-only preflight: PASS=13, FAIL=0, WARN=10, STATUS=WARN.
 - Phase 2 Sandbox 보고: 13/13 PASS.
 - Phase 3 Sandbox 보고: **17/17 PASS** (Phase 2 13/13과 합산 **30/30**). 기존 31/31 표기는 T24 1건을 합산한 역사적 오기로 정정한다.
+- T8 B1/B2 개발 브랜치: Phase 2 13/13 + Phase 3 17/17 + Safety 16/16 = **46/46 PASS**, T14 계약 **11/11 PASS**. 단일 Linux Sandbox clean clone 결과이며 WSL ext4 운영 PASS가 아니다.
 - Sandbox 테스트는 Linux Sandbox에서 실행된 것으로, WSL ext4/NTFS DrvFS의 lock/atomic rename 의미론을 증명하지 않는다.
 - 실제 WSL에 Phase 3 코드를 적용하거나 실제 Registry/RUNS_ROOT/Manifest를 생성하지 않았다.
 - Supabase `swift-run-registry`는 ACTIVE_HEALTHY(PostgreSQL 17, public tables 0, migrations 0)지만 schema/RLS/SWIFT 연동은 아직 미구축이다.
@@ -180,3 +181,13 @@ T8 신규 시험·구현 변경은 이 문서에 포함하지 않는다. T12 종
 - `GPT/evidence/T12_2026-12-12/T24_vs_T12_comparison.csv`
 - `GPT/evidence/T12_2026-12-12/T4-2_43_evidence_levels.csv`
 - `GPT/evidence/T12_2026-12-12/T4-1_41_classification.csv`
+
+## 12. 2026-12-12 T8 B1/B2 개발 브랜치
+
+T12 종료 후 T8 개발은 `t8/phase3-safety-v2` 브랜치에서 B1과 B2로 분리한다. 기준 master는 `eaaec43ea322634c16f98406356ed1b64d8722aa`다.
+
+B1은 T8 실행 보호 코드, Phase 2/3 시험, Safety S01–S16, clean-clone 46/46 증거, ChatGPT 독립 42/42 원본 JSON, 기존 설계·시험 증거, T8 상태 문서를 포함한다. 검증 결과는 Phase 2 **13/13**, Phase 3 **17/17**, Safety **16/16**, 전체 **46/46 PASS**다.
+
+B2는 T14 UUIDv7 데이터 계약, Host Profile 계약, T14 Outbox schema, 동기화 인터페이스 계약과 시험을 포함한다. 검증 결과는 positive **4/4**, negative **7/7**, 합계 **11/11 PASS**다. JSONL Outbox를 유지하고 SQLite 통합은 별도 승인 전 **DEFERRED**로 기록한다.
+
+T8은 계속 **OPEN**이다. 46/46과 11/11은 단일 Linux Sandbox의 clean clone 결과이며 WSL ext4 운영 PASS가 아니다. WSL 재시험, last-good 정책, early failure manifest WSL 확인, binary TOCTOU 잔여 창, O-01 실제 Registry/RUNS_ROOT 생성, Supabase schema/RLS는 별도 Gate다. 실제 SWIFT 계산, WSL 운영 적용, 기존 과학 데이터 변경, Supabase 실제 변경, master merge는 수행하지 않는다.

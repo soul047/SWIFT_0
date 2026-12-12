@@ -1,0 +1,28 @@
+T8 Registry schema data_status enum validation evidence
+Date: 2026-12-12 (KST)
+Validator: jsonschema 4.26.0, Draft 2020-12
+Schema: GPT/scripts/t8/schemas/T8_REGISTRY_SCHEMA.json
+Test object: minimal registry with one run, data_status="quarantined"
+Test object is synthetic; no real Registry or RUN_DIR was created.
+
+Current schema enum:
+  ["intact", "intact_unverified", "partial", "lost", "unknown"]
+
+Result with current schema:
+  CURRENT_SCHEMA_ERRORS 1
+  PATH ['runs', 0, 'data_status']
+  MSG 'quarantined' is not one of ['intact', 'intact_unverified', 'partial', 'lost', 'unknown']
+
+Result with candidate schema (quarantined appended):
+  PATCHED_SCHEMA_ERRORS 0
+
+Interpretation:
+- The code's internal DATA_STATUSES and mark_quarantined() accept quarantined.
+- The published JSON Schema rejects it.
+- T31 passes because it uses the internal validator, not the schema file.
+- This is a real contract mismatch, not a cosmetic documentation issue.
+
+Recommended action:
+- Add "quarantined" to the data_status enum.
+- Add a schema-based validation test for T31.
+- Update the design document's data_status table and state-transition description.

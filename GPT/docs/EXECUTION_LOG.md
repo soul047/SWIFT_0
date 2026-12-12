@@ -923,3 +923,12 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `D:\SWIFT_DATA`의 우선 용도는 렌더링 작업·대용량 임시 파일·최종 MP4다. 과학 원본 HDF5/Restart/YAML/log는 WSL ext4에 유지하며 자동 이전하지 않는다. WSL mount, filesystem, capacity, I/O, rename/copy semantics는 T13에서 검증한다.
 - T8은 OPEN이며 T12 종료 시점 Sandbox 30/30은 역사값이다. T8 신규 시험·구현은 이 A2 기록에 포함하지 않는다.
 - 실제 WSL 적용, SWIFT 계산, 운영 Registry/RUNS_ROOT 생성, Supabase 변경, Flask 재시작은 수행하지 않았다.
+
+## E-095 — T8 B1/B2 개발 브랜치 통합: 46/46 및 T14 11/11 (2026-12-12, Manus)
+
+- 기준 master는 T12 PR #22 merge commit `eaaec43ea322634c16f98406356ed1b64d8722aa`다. T8은 `t8/phase3-safety-v2` 개발 브랜치에서 B1(T8 실행 보호 코드·시험·증거)과 B2(T14/Host Profile/Outbox 계약)로 분리한다. T12 변경은 중복 적용하지 않았고 T12 evidence tree도 변경하지 않았다.
+- B1 검증: Phase 2 **13/13**, Phase 3 **17/17**, Safety S01–S16 **16/16**, 전체 **46/46 PASS**. `t8_pathguard.py`의 output/input 역할 분리와 command YAML binding 결함을 synthetic fixture로 재현·수정했고, S13–S16, fd 기반 binary exec, early failure manifest `manifest_scope=early_failure`를 포함했다.
+- B2 검증: T14 event schema positive **4/4**, negative **7/7**, 합계 **11/11 PASS**. UUIDv7 `event_id`/`run_uid`/`attempt_uid`/`idempotency_key`, JSONL append-only Outbox, `sync_state.json` 분리, Supabase idempotent sync interface를 계약으로 고정했다. SQLite Registry+Outbox 통합은 T8 source-of-truth 변경이므로 별도 승인 전 **DEFERRED**다.
+- ChatGPT 독립 42/42 JSON 원본을 B1 증거로 보존한다. SHA-256은 `5eeb05cd8367764b49093aac6dedf20c9027365faed3abd9d52423be7ad30654`이며, 이는 46/46 clean-clone 결과와 별개의 역사적 독립 검증이다.
+- T8은 **OPEN**이다. 46/46과 11/11은 단일 Linux Sandbox clean clone 결과이며 WSL ext4 운영 PASS가 아니다. WSL 재시험, last-good 정책, early failure manifest WSL 확인, binary TOCTOU 잔여 창, O-01 실제 Registry/RUNS_ROOT 생성, Supabase schema/RLS는 별도 Gate다.
+- 실제 SWIFT 계산, WSL 운영 적용, 운영 Registry/RUNS_ROOT 생성, 기존 HDF5/YAML/log/Restart 변경, Supabase 실제 변경, Flask 재시작, master merge는 수행하지 않았다.

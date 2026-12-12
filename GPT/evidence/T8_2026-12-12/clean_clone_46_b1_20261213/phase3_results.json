@@ -1,0 +1,192 @@
+{
+  "ended_utc": "2026-12-12T19:12:28Z",
+  "safety": {
+    "all_paths_under_sandbox": false,
+    "outside_paths_absent": true,
+    "phase2_source_hashes_match_report": true,
+    "project_repo_present": true,
+    "real_registry_created": false,
+    "swift_processes": [],
+    "wsl_path_present": null
+  },
+  "sandbox": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase3",
+  "schema_version": "1.0",
+  "started_utc": "2026-12-12T19:12:01Z",
+  "suite": "t8-phase3-sandbox",
+  "summary": {
+    "fail": 0,
+    "pass": 17,
+    "phase2_regression": "13/13",
+    "total": 17
+  },
+  "t24": {
+    "commands": [
+      "S=SWIFT/examples/Planetary/DemoImpactRun4/snapshots",
+      "stat -c '%y | %s | %n' \"$S\"/t4_impact_r99_box4_0000.hdf5 \"$S\"/t4_impact_r99_box4_0013.hdf5 \"$S\"/t4_impact_r99_box4_0024.hdf5",
+      "sha256sum \"$S\"/t4_impact_r99_box4_0000.hdf5 \"$S\"/t4_impact_r99_box4_0013.hdf5 \"$S\"/t4_impact_r99_box4_0024.hdf5"
+    ],
+    "expected": {
+      "0000": "e26ce6f8...",
+      "0013": "8e4ac0e9...",
+      "0024": "255feafc..."
+    },
+    "id": "T24",
+    "note": "WSL is not mounted in this sandbox. The user must run the read-only sha256sum/stat commands and provide output.",
+    "status": "PENDING_USER_EVIDENCE"
+  },
+  "tests": [
+    {
+      "actual": "passes=1; reject=RUN_ID_DUPLICATE; run_dirs=1; manifest_count",
+      "detail": "",
+      "evidence": [],
+      "expected": "one PASS, one REJECT; one RUN_DIR",
+      "id": "T14",
+      "name": "동시 RUN 2건 중 1건만 생성",
+      "result": "PASS"
+    },
+    {
+      "actual": "first=LOCK_STALE; lock_preserved=True; break=LOCK_BROKEN; quarantine=1 records=1; retry=RUN_ID_DUPLICATE; live_break=LOCK_ALIVE",
+      "detail": "",
+      "evidence": [],
+      "expected": "LOCK_STALE, manual quarantine, live lock LOCK_ALIVE",
+      "id": "T15",
+      "name": "stale lock 자동 삭제 금지·수동 break",
+      "result": "PASS"
+    },
+    {
+      "actual": "run_dir_symlink=RUN_DIR_IS_SYMLINK; setup_run=COMPLETED; output_symlink=OUTPUT_OUTSIDE_RUN_DIR; binary_symlink=COMPLETED; resolved_recorded=binary_resolved=/home/ubuntu/T12_work/b1_clean_clone_scratch/phase3/fixture/T16_binary_symlink/inputs/fake_swift_target; runs_root_symlink=COMPLETED; runs_root_recorded=binary_resolved=/home/ubuntu/T12_work/b1_clean_clone_scratch/phase3/fixture/T16_runs_root_symlink/inputs/fake_swift; runs_root_resolved=/home/ubuntu/T12_work/b1_clean_clone_scratch/phase3/fixture/T16_runs_root_symlink/real_runs",
+      "detail": "",
+      "evidence": [],
+      "expected": "RUN_DIR symlink/output symlink rejected; binary and RUNS_ROOT symlinks accepted with realpath",
+      "id": "T16",
+      "name": "symlink 방어",
+      "result": "PASS"
+    },
+    {
+      "actual": "'../escape'->INVALID_RUN_ID; 'a/b'->INVALID_RUN_ID; '..'->INVALID_RUN_ID; '/abs/path'->INVALID_RUN_ID; escape_created=False; setup_run=COMPLETED; traversal=OUTPUT_OUTSIDE_RUN_DIR",
+      "detail": "",
+      "evidence": [],
+      "expected": "all invalid RUN_ID rejected; output traversal rejected",
+      "id": "T17",
+      "name": "path traversal 방어",
+      "result": "PASS"
+    },
+    {
+      "actual": "count0=PASS; count2=PASS; statistics/restart_absent",
+      "detail": "",
+      "evidence": [],
+      "expected": "count=0 and count=2 running manifests PASS",
+      "id": "T18",
+      "name": "running manifest 미생성 산출물 비필수",
+      "result": "PASS"
+    },
+    {
+      "actual": "planned=PASS; completed_setup=COMPLETED; completed=PASS; failed_setup=NONZERO_EXIT; failed=PASS; early_failed=PASS; reverse_completed=COMPLETED_IMMUTABLE; reverse_failed=FAILED_IMMUTABLE; manifest_unchanged; missing_history=MANIFEST_FIELD_MISSING",
+      "detail": "",
+      "evidence": [],
+      "expected": "forward PASS, reverse REJECT, history required",
+      "id": "T19",
+      "name": "planned→running→completed/failed 전이",
+      "result": "PASS"
+    },
+    {
+      "actual": "reserve_a=RESERVED; recovered_reserve=RESERVED; corrupt_files=1; runs=2 revision=2; no_last_good=REGISTRY_CORRUPT_NO_LAST_GOOD; empty_registry_created=False",
+      "detail": "",
+      "evidence": [],
+      "expected": "corrupt quarantined + last-good restore; no last-good fail closed",
+      "id": "T20",
+      "name": "Registry 손상 복구",
+      "result": "PASS"
+    },
+    {
+      "actual": "preflight=DISK_SPACE_LOW; no_run_dir_on_low_disk; diskfull=ENOSPC; failure_kind=disk_full; registry=failed/partial; enospc=MANIFEST_WRITE_FAILED; manifest_status=running; registry_status=running",
+      "detail": "",
+      "evidence": [],
+      "expected": "preflight reject; ENOSPC failed; manifest write ENOSPC preserves running",
+      "id": "T21",
+      "name": "디스크 공간 부족 모의",
+      "result": "PASS"
+    },
+    {
+      "actual": "sigterm_ready; sigterm=SIGNAL_SIGTERM; signal=SIGTERM; exit=143; partial_snapshot_preserved; retry=RUN_DIR_EXISTS; timeout=TIMEOUT; timeout_exit=124; timeout_failure=TIMEOUT; timeout_partial_snapshot; sigkill_ready; running_manifest_preserved; lock_preserved; retry2=RUN_DIR_EXISTS; break=LOCK_BROKEN; retry3=RUN_DIR_EXISTS; new_run=COMPLETED; old_snapshot_preserved",
+      "detail": "",
+      "evidence": [],
+      "expected": "SIGTERM failed manifest; SIGKILL stale; new RUN_ID only",
+      "id": "T22",
+      "name": "강제 종료 후 재개",
+      "result": "PASS"
+    },
+    {
+      "actual": "--force->FORCE_NOT_ALLOWED; -f->FORCE_NOT_ALLOWED; --force=true->FORCE_NOT_ALLOWED; no_run_dir_after_force; allow_empty_existing=OPTION_REMOVED; unknown_exit=2",
+      "detail": "",
+      "evidence": [],
+      "expected": "all force forms rejected; unknown option argparse exit 2",
+      "id": "T23",
+      "name": "--force 거부",
+      "result": "PASS"
+    },
+    {
+      "actual": "passes=4; revision=4; runs=4; unique_run_ids",
+      "detail": "",
+      "evidence": [],
+      "expected": "revision +4, no lost update",
+      "id": "T25",
+      "name": "Registry 동시 writer 4건",
+      "result": "PASS"
+    },
+    {
+      "actual": "reserve=RESERVED; quarantined=1; tmp_moved",
+      "detail": "",
+      "evidence": [],
+      "expected": "tmp quarantined; registry valid",
+      "id": "T26",
+      "name": "Registry tmp 파일 중단",
+      "result": "PASS"
+    },
+    {
+      "actual": "run_manifest.json:COMPLETED_IMMUTABLE, unchanged=True; run_manifest.json:FAILED_IMMUTABLE, unchanged=True; setup_runs",
+      "detail": "",
+      "evidence": [],
+      "expected": "COMPLETED_IMMUTABLE, FAILED_IMMUTABLE, bytes unchanged",
+      "id": "T27/T28",
+      "name": "completed/failed manifest 불변",
+      "result": "PASS"
+    },
+    {
+      "actual": "setup=COMPLETED; absolute=OUTPUT_OUTSIDE_RUN_DIR; outside_not_created",
+      "detail": "",
+      "evidence": [],
+      "expected": "OUTPUT_OUTSIDE_RUN_DIR",
+      "id": "T29",
+      "name": "output 절대경로 거부",
+      "result": "PASS"
+    },
+    {
+      "actual": "pre_exec=BINARY_CHANGED_BEFORE_START; failure=BINARY_CHANGED_BEFORE_START; binary_not_executed; selfmod=BINARY_CHANGED; selfmod_failure=BINARY_CHANGED",
+      "detail": "",
+      "evidence": [],
+      "expected": "BINARY_CHANGED before start and during run",
+      "id": "T30",
+      "name": "binary SHA 실행 전후 불일치",
+      "result": "PASS"
+    },
+    {
+      "actual": "setup=COMPLETED; verify=OUTPUT_SHA_MISMATCH; data_status=quarantined",
+      "detail": "",
+      "evidence": [],
+      "expected": "SHA verify FAIL + quarantined",
+      "id": "T31",
+      "name": "completed 후 run.log 변경",
+      "result": "PASS"
+    },
+    {
+      "actual": "lock_timeout=REGISTRY_LOCK_TIMEOUT; no_run_dir",
+      "detail": "",
+      "evidence": [],
+      "expected": "REGISTRY_LOCK_TIMEOUT, no RUN_DIR",
+      "id": "T32",
+      "name": "Registry lock 획득 timeout",
+      "result": "PASS"
+    }
+  ]
+}

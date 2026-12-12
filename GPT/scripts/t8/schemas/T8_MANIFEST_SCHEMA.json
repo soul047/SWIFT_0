@@ -1,0 +1,996 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:swift0:t8:manifest:1.0",
+  "title": "SWIFT_0 T8 run manifest and planned reservation",
+  "description": "Status-specific manifest schema. planned is a registry-side reservation record; run_dir manifests use running, completed, or failed. aborted is represented as failed with failure.kind=aborted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_scope",
+    "run_id",
+    "stage",
+    "body",
+    "created_utc",
+    "git",
+    "environment",
+    "inputs",
+    "execution",
+    "outputs",
+    "verification",
+    "backup",
+    "status_history"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "manifest_scope": {
+      "enum": [
+        "planned_reservation",
+        "run_dir",
+        "early_failure"
+      ]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^swift0-(ic|settle|impact|analysis)-[0-9]{8}-[0-9]{2}(_(target|impactor|combined))?$"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "stage": {
+      "enum": [
+        "ic",
+        "settle",
+        "impact",
+        "analysis"
+      ]
+    },
+    "body": {
+      "enum": [
+        null,
+        "target",
+        "impactor",
+        "combined"
+      ]
+    },
+    "legacy_dir": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "run_dir": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "git": {
+      "$ref": "#/$defs/git"
+    },
+    "environment": {
+      "$ref": "#/$defs/environment"
+    },
+    "inputs": {
+      "$ref": "#/$defs/inputs"
+    },
+    "execution": {
+      "$ref": "#/$defs/execution"
+    },
+    "outputs": {
+      "$ref": "#/$defs/outputs"
+    },
+    "verification": {
+      "$ref": "#/$defs/verification"
+    },
+    "backup": {
+      "$ref": "#/$defs/backup"
+    },
+    "reservation": {
+      "$ref": "#/$defs/reservation"
+    },
+    "failure": {
+      "$ref": "#/$defs/failure"
+    },
+    "status_history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/status_event"
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "execution": {
+            "properties": {
+              "status": {
+                "const": "planned"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reservation"
+        ],
+        "properties": {
+          "manifest_scope": {
+            "const": "planned_reservation"
+          },
+          "run_dir": {
+            "type": "null"
+          },
+          "execution": {
+            "required": [
+              "start_utc",
+              "end_utc",
+              "pid",
+              "exit_code",
+              "wall_seconds"
+            ],
+            "properties": {
+              "status": {
+                "const": "planned"
+              },
+              "start_utc": {
+                "type": "null"
+              },
+              "end_utc": {
+                "type": "null"
+              },
+              "pid": {
+                "type": "null"
+              },
+              "exit_code": {
+                "type": "null"
+              },
+              "wall_seconds": {
+                "type": "null"
+              }
+            }
+          },
+          "outputs": {
+            "properties": {
+              "snapshots": {
+                "properties": {
+                  "count": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "verification": {
+            "properties": {
+              "preflight": {
+                "const": "PENDING"
+              },
+              "postflight": {
+                "const": "NOT_RUN"
+              }
+            }
+          },
+          "backup": {
+            "properties": {
+              "status": {
+                "const": "pending"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "execution": {
+            "properties": {
+              "status": {
+                "const": "running"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "manifest_scope": {
+            "const": "run_dir"
+          },
+          "run_dir": {
+            "type": "string",
+            "minLength": 1
+          },
+          "execution": {
+            "required": [
+              "start_utc",
+              "pid"
+            ],
+            "properties": {
+              "status": {
+                "const": "running"
+              },
+              "start_utc": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "end_utc": {
+                "type": "null"
+              },
+              "pid": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "exit_code": {
+                "type": "null"
+              },
+              "wall_seconds": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "verification": {
+            "properties": {
+              "preflight": {
+                "const": "PASS"
+              },
+              "postflight": {
+                "const": "PENDING"
+              }
+            }
+          },
+          "backup": {
+            "properties": {
+              "status": {
+                "const": "pending"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "execution": {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "manifest_scope": {
+            "const": "run_dir"
+          },
+          "run_dir": {
+            "type": "string",
+            "minLength": 1
+          },
+          "execution": {
+            "required": [
+              "start_utc",
+              "end_utc",
+              "exit_code",
+              "wall_seconds"
+            ],
+            "properties": {
+              "status": {
+                "const": "completed"
+              },
+              "start_utc": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "end_utc": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "exit_code": {
+                "const": 0
+              },
+              "wall_seconds": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "outputs": {
+            "required": [
+              "snapshots",
+              "statistics"
+            ],
+            "properties": {
+              "snapshots": {
+                "required": [
+                  "count",
+                  "sha256sums"
+                ],
+                "properties": {
+                  "sha256sums": {
+                    "type": "string"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "count": {
+                          "minimum": 1
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "first",
+                        "last"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "verification": {
+            "properties": {
+              "preflight": {
+                "const": "PASS"
+              },
+              "postflight": {
+                "const": "PASS"
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "execution": {
+                  "properties": {
+                    "restart_enabled": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "outputs": {
+                  "required": [
+                    "restart"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "execution": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "failure"
+        ],
+        "properties": {
+          "manifest_scope": {
+            "const": "run_dir"
+          },
+          "run_dir": {
+            "type": "string",
+            "minLength": 1
+          },
+          "execution": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            }
+          },
+          "verification": {
+            "properties": {
+              "postflight": {
+                "const": "FAIL"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "fileEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "mutableFileEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "head",
+        "branch",
+        "modified",
+        "untracked",
+        "status_porcelain"
+      ],
+      "properties": {
+        "head": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "detached": {
+          "type": "boolean"
+        },
+        "modified": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "untracked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status_porcelain": {
+          "type": "string"
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "user",
+        "platform",
+        "python",
+        "swift_version"
+      ],
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "user": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "python": {
+          "type": "string"
+        },
+        "swift_version": {
+          "type": "string"
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "yaml",
+        "combined_hdf5",
+        "binary"
+      ],
+      "properties": {
+        "yaml": {
+          "$ref": "#/$defs/fileEntry"
+        },
+        "combined_hdf5": {
+          "$ref": "#/$defs/fileEntry"
+        },
+        "binary": {
+          "$ref": "#/$defs/fileEntry"
+        },
+        "target_hdf5": {
+          "$ref": "#/$defs/fileEntry"
+        },
+        "impactor_hdf5": {
+          "$ref": "#/$defs/fileEntry"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "cwd",
+        "status",
+        "restart_enabled"
+      ],
+      "properties": {
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cwd": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "running",
+            "completed",
+            "failed"
+          ]
+        },
+        "restart_enabled": {
+          "type": "boolean"
+        },
+        "start_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "end_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "pid": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "wall_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "signal": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "monitor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "heartbeat_utc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "last_progress_utc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "last_progress_source": {
+              "type": "string"
+            },
+            "log_size_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "log_freshness_seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "snapshot_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cpu_time_seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "io_read_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "io_write_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "suspected_stall": {
+              "type": "boolean"
+            },
+            "stall_since_utc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "timeout_seconds": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "timeout_reached": {
+              "type": "boolean"
+            },
+            "kill_on_timeout": {
+              "type": "boolean"
+            },
+            "kill_requested": {
+              "type": "boolean"
+            },
+            "kill_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "monitor_interval_seconds": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "stall_warning_seconds": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "heartbeat_seconds": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "diagnostics_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "snapshots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "first": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256sums": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "restart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "files"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fileEntry"
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshots"
+      ],
+      "properties": {
+        "snapshots": {
+          "$ref": "#/$defs/snapshots"
+        },
+        "statistics": {
+          "$ref": "#/$defs/fileEntry"
+        },
+        "restart": {
+          "$ref": "#/$defs/restart"
+        },
+        "run_log": {
+          "$ref": "#/$defs/mutableFileEntry"
+        },
+        "xmf": {
+          "$ref": "#/$defs/fileEntry"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "preflight",
+        "postflight"
+      ],
+      "properties": {
+        "preflight": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "PENDING"
+          ]
+        },
+        "postflight": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "PENDING",
+            "NOT_RUN"
+          ]
+        },
+        "json": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "backup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "archive_path",
+        "sha256sums",
+        "restore_tested",
+        "status"
+      ],
+      "properties": {
+        "archive_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256sums": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "restore_tested": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "complete",
+            "failed",
+            "not_applicable"
+          ]
+        }
+      }
+    },
+    "reservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner_pid",
+        "host",
+        "lock_path",
+        "token",
+        "created_utc"
+      ],
+      "properties": {
+        "owner_pid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "host": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lock_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "token": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "code",
+        "message",
+        "at_utc"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "aborted",
+            "crash",
+            "sha_mismatch",
+            "registry_error",
+            "disk_full",
+            "restart_error",
+            "other"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "status_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "utc",
+        "status",
+        "by",
+        "reason"
+      ],
+      "properties": {
+        "utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "running",
+            "completed",
+            "failed"
+          ]
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

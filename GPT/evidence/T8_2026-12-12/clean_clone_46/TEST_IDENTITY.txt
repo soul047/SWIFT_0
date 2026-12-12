@@ -1,0 +1,79 @@
+T8 CLEAN-CLONE TEST IDENTITY
+date_kst: 2026-12-12
+source_candidate: /home/ubuntu/T12_work/candidate_repo
+test_root: /tmp/t8-clean-final
+test_scratch: /tmp/t8-clean-final-scratch
+base_commit: e911636911ea7b929d09c730da91eb981d756821
+python: Python 3.12.3
+command: python3 GPT/scripts/t8/run_tests.py --scratch /tmp/t8-clean-final-scratch --report-dir <evidence>/clean_clone_46
+tree_copy: git clone --no-hardlinks candidate_repo, then tar copy of working tree excluding .git
+working_tree_status_at_copy:
+   M .gitattributes
+   M GPT/TICKETS.md
+   M GPT/docs/EXECUTION_LOG.md
+   M GPT/docs/PLATFORM_REBASELINE_2026-12-04.md
+   M GPT/docs/PROJECT_STATUS.md
+   A GPT/docs/T12_CLOSURE.md
+   A GPT/docs/T12_CLOSURE_REPORT.md
+   M GPT/docs/T4B_ARTIFACT_MANIFEST.md
+   A GPT/docs/T8_GAP_REVIEW.md
+   A GPT/docs/T8_INTEGRATION_PLAN.md
+   A GPT/docs/T8_OPEN_DECISIONS.md
+   A GPT/docs/T8_PHASE2_REPORT.md
+   A GPT/docs/T8_PHASE3_DESIGN.md
+   A GPT/docs/T8_PHASE3_REPORT.md
+   A GPT/docs/T8_PHASE3_TEST_PLAN.md
+   M GPT/docs/T8_PREFLIGHT.md
+   A GPT/docs/T8_SCHEMA_PATCH_CANDIDATE.diff
+   A GPT/docs/T8_TEST_RESULTS.md
+   A GPT/evidence/T12_2026-12-12/README.md
+   A GPT/evidence/T12_2026-12-12/SHA256SUMS
+   A GPT/evidence/T12_2026-12-12/T12_T8_RESUME_REPORT.md
+   A GPT/evidence/T12_2026-12-12/T12_T8_RESUME_SHA256SUMS.txt
+   A GPT/evidence/T12_2026-12-12/T12_WSL_RESULT_ANALYSIS.md
+   A GPT/evidence/T12_2026-12-12/T24_20261203_230604_SHA256SUMS.txt
+   A GPT/evidence/T12_2026-12-12/T24_vs_T12_comparison.csv
+   A GPT/evidence/T12_2026-12-12/T4-1_41_classification.csv
+   A GPT/evidence/T12_2026-12-12/T4-1_DemoImpactRun3_files.csv
+   A GPT/evidence/T12_2026-12-12/T4-2_43_evidence_levels.csv
+   A GPT/evidence/T12_2026-12-12/T4-2_DemoImpactRun4_files.csv
+   A GPT/evidence/T12_2026-12-12/T8_recovery_inventory.csv
+   A GPT/evidence/T8_2026-12-03/EVIDENCE_INDEX.md
+   A GPT/evidence/T8_2026-12-03/README.md
+   A GPT/evidence/T8_2026-12-03/SAFETY.json
+   A GPT/evidence/T8_2026-12-03/SHA256SUMS
+   A GPT/evidence/T8_2026-12-03/T8_PHASE3_IMPLEMENTATION.zip.sha256
+   A GPT/evidence/T8_2026-12-03/T8_PHASE3_SHA256SUMS.txt
+   A GPT/evidence/T8_2026-12-03/T8_SCHEMA_ENUM_EVIDENCE.txt
+   A GPT/evidence/T8_2026-12-03/phase2_regression.json
+   A GPT/evidence/T8_2026-12-03/phase3_results.json
+   A GPT/scripts/t8/README.md
+   A GPT/scripts/t8/README_PHASE3.md
+   A GPT/scripts/t8/T24_WSL_CHECK.sh
+   A GPT/scripts/t8/T24_WSL_CHECK.sh.sha256
+   A GPT/scripts/t8/phase2/manifest_validator.py
+   A GPT/scripts/t8/phase2/preflight_validator.py
+   A GPT/scripts/t8/phase2/run_phase2_tests.py
+   A GPT/scripts/t8/phase2/t8_common.py
+   A GPT/scripts/t8/phase3/build_evidence.py
+   A GPT/scripts/t8/phase3/fake_swift.py
+   A GPT/scripts/t8/phase3/run_phase3_tests.py
+   A GPT/scripts/t8/phase3/t8_common3.py
+   A GPT/scripts/t8/phase3/t8_lock.py
+   A GPT/scripts/t8/phase3/t8_manifest.py
+   A GPT/scripts/t8/phase3/t8_registry.py
+   A GPT/scripts/t8/phase3/t8_run_guard.py
+   A GPT/scripts/t8/schemas/T8_MANIFEST_SCHEMA.json
+   A GPT/scripts/t8/schemas/T8_REGISTRY_SCHEMA.json
+   M GPT/tickets/T8.md
+  ?? GPT/docs/T14_LOCAL_FIRST_IMPLEMENTATION_PLAN.md
+  ?? GPT/docs/T14_OUTBOX_EVENT_CONTRACT.md
+  ?? GPT/docs/T14_OUTBOX_STORAGE_DECISION.md
+  ?? GPT/docs/T14_SUPABASE_INTERFACE_CONTRACT.md
+  ?? GPT/docs/T8_MULTI_PC_CONTRACT.md
+  ?? GPT/docs/T8_SAFETY_TEST_PLAN.md
+  ?? GPT/evidence/T12_2026-12-12/CHATGPT_INDEPENDENT_VERIFICATION.md
+  ?? GPT/evidence/T8_2026-12-12/
+  ?? GPT/scripts/t8/phase3/t8_pathguard.py
+  ?? GPT/scripts/t8/run_tests.py
+  ?? GPT/scripts/t8/safety/
