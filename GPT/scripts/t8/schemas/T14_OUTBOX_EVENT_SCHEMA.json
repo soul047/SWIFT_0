@@ -1,0 +1,618 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:swift0:t14:outbox-event:1.0",
+  "title": "SWIFT_0 T14 Durable Local Outbox Event",
+  "description": "Append-only local outbox event envelope. record_sha256 is the SHA-256 of the canonical JSON of this object excluding record_sha256. The event line is immutable; sync state is stored separately.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "idempotency_key",
+    "event_type",
+    "event_sequence",
+    "occurred_utc",
+    "recorded_utc",
+    "host_id",
+    "run_uid",
+    "attempt_uid",
+    "display_run_id",
+    "producer",
+    "sync_scope",
+    "payload",
+    "prev_record_sha256",
+    "record_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "event_id": {
+      "type": "string",
+      "description": "UUIDv7. Unique per event across all hosts. No ULID or non-v7 UUID is accepted in v1.0.",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "v1:<run_uid UUIDv7>:<attempt_uid UUIDv7|none>:<event_type>:<event_sequence with at least 6 digits>",
+      "pattern": "^v1:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:(none|[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}):[a-z_]+:[0-9]{6,10}$",
+      "maxLength": 200
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "run_reserved",
+        "attempt_started",
+        "attempt_heartbeat",
+        "attempt_completed",
+        "attempt_failed",
+        "attempt_aborted",
+        "incident_opened",
+        "incident_closed",
+        "artifact_recorded",
+        "render_job_queued",
+        "render_job_completed",
+        "render_job_failed",
+        "sync_conflict",
+        "registry_recovered",
+        "outbox_recovered",
+        "scientific_original_verified",
+        "path_guard_rejected"
+      ]
+    },
+    "event_sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9999999999,
+      "description": "Monotonic per (run_uid, attempt_uid or none) scope. Not a global sequence."
+    },
+    "occurred_utc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Event time on the producing host. May be skewed; ordering uses event_sequence, not this field."
+    },
+    "recorded_utc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Time the event was durably appended to the local outbox."
+    },
+    "host_id": {
+      "type": "string",
+      "pattern": "^host-[a-z0-9][a-z0-9-]{2,62}$"
+    },
+    "run_uid": {
+      "type": "string",
+      "description": "UUIDv7. Global run identity and remote primary key. ULID and non-v7 UUID are not accepted in v1.0.",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "attempt_uid": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "UUIDv7 for an attempt; null only for run-level events such as run_reserved. ULID and non-v7 UUID are not accepted in v1.0.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      ]
+    },
+    "display_run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Human-readable label. Never the remote uniqueness key; use run_uid."
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component",
+        "version"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{2,63}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([.-][A-Za-z0-9]+)*$"
+        },
+        "instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "sync_scope": {
+      "type": "string",
+      "enum": [
+        "remote",
+        "local_only"
+      ],
+      "description": "local_only events are retained locally but not sent to Supabase."
+    },
+    "payload": {
+      "type": "object",
+      "description": "Event-specific fields. Required fields are enforced by the allOf conditions below."
+    },
+    "prev_record_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "SHA-256 of the previous complete record in this outbox, or null for the first record.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "record_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of canonical JSON of this object excluding record_sha256."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "run_reserved"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "stage",
+              "body",
+              "run_dir_relpath"
+            ]
+          },
+          "attempt_uid": {
+            "type": "null"
+          },
+          "sync_scope": {
+            "const": "remote"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "attempt_started"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "attempt_no",
+              "pid",
+              "boot_id",
+              "process_start_ticks",
+              "command_sha256"
+            ]
+          },
+          "attempt_uid": {
+            "type": "string"
+          },
+          "sync_scope": {
+            "const": "remote"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "attempt_heartbeat"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "heartbeat_seq",
+              "elapsed_seconds"
+            ]
+          },
+          "attempt_uid": {
+            "type": "string"
+          },
+          "sync_scope": {
+            "const": "remote"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "attempt_completed"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "exit_code",
+              "duration_seconds",
+              "snapshot_count",
+              "manifest_sha256",
+              "sha256sums_sha256"
+            ]
+          },
+          "attempt_uid": {
+            "type": "string"
+          },
+          "sync_scope": {
+            "const": "remote"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "attempt_failed"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "exit_code",
+              "failure_code",
+              "failure_message",
+              "duration_seconds",
+              "evidence_relpath"
+            ]
+          },
+          "attempt_uid": {
+            "type": "string"
+          },
+          "sync_scope": {
+            "const": "remote"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "attempt_aborted"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "reason_code",
+              "signal",
+              "requested_by",
+              "duration_seconds"
+            ]
+          },
+          "attempt_uid": {
+            "type": "string"
+          },
+          "sync_scope": {
+            "const": "remote"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "incident_opened"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "incident_id",
+              "severity",
+              "code",
+              "message",
+              "evidence_relpath"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "incident_closed"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "incident_id",
+              "resolution"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "artifact_recorded"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "artifact_id",
+              "kind",
+              "relative_path",
+              "sha256",
+              "size_bytes",
+              "storage_tier"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "render_job_queued"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "render_job_id",
+              "backend",
+              "gpu_device",
+              "input_run_uid"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "render_job_completed"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "render_job_id",
+              "output_relpath",
+              "sha256",
+              "size_bytes",
+              "duration_seconds"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "render_job_failed"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "render_job_id",
+              "failure_code",
+              "message",
+              "evidence_relpath"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "sync_conflict"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "conflict_type",
+              "remote_value",
+              "local_value",
+              "resolution"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "registry_recovered"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "recovered_from",
+              "revision",
+              "details"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "outbox_recovered"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "valid_event_count",
+              "partial_tail_bytes",
+              "quarantine_relpath",
+              "rebuilt_index_sha256"
+            ]
+          },
+          "attempt_uid": {
+            "type": "null"
+          },
+          "sync_scope": {
+            "const": "local_only"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "scientific_original_verified"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "original_relpath",
+              "sha256",
+              "file_count",
+              "verified_utc",
+              "read_only"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "path_guard_rejected"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "requested_path",
+              "reason_code",
+              "resolved_path"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
