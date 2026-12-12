@@ -1,3 +1,7 @@
 # Store and check out all text files with Unix (LF) line endings.
 # Git detects binary files automatically and leaves them untouched.
 * text=auto eol=lf
+
+# T12 evidence files preserve their original bytes so the recorded SHA-256
+# values remain verifiable after checkout. Do not normalize line endings.
+GPT/evidence/T12_2026-12-12/* -text

@@ -905,3 +905,21 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - GitHub issue #4 T4는 사용자 승인 CONDITIONAL PASS를 반영해 closed; issue #5 T5 service objective is closed. #8 and #11 remain open. Existing #12–#15 are canonical new platform tickets.
 - Duplicate draft issues #16–#21 were closed as duplicates and linked to canonical #12–#15; no duplicate workstream remains.
 - Planning documents and ticket index were fast-forward uploaded to master in commit d27d9557e26dc26c21de92a65b35ba391e45e3c4 (base c825736a); no local WSL files or runtime services were changed. No WSL files, D: contents, Supabase project, HDF5/YAML/Restart, SWIFT process or Flask server were changed.
+
+## E-093 — T12 종료: T4-1 조사 종료 및 T4-2 35/43 기준선 (2026-12-12, Manus/user report)
+
+- T12 상태: **CLOSED (2026-12-12)**. 사용자가 T4-1 추가 복구 조사 종료를 승인했다. 기존 T4-1/T4-2 RUN_DIR, HDF5, YAML, 로그, Restart는 수정·이동·삭제·압축하지 않았다.
+- T4-1: **NOT_RECOVERED / SEARCH_CLOSED_BY_USER**. 현재 41개 중 원본 7개 보존, 2026-12-03 재실행 덮어쓰기 34개. WSL 내부, D:\SOULM, D:\SWIFT_DATA, VSS, File History, 사용자 확인 백업 범위에서 원본 snapshots/Restart/statistics를 발견하지 못했다. 법의학적 디스크 이미징·삭제 파일 카빙·VHDX unallocated block 분석은 수행하지 않았다.
+- T4-2: **43/43 파일 존재**, **35/43 과거 SHA 기준선**, **T24 33/33 MATCH**, mismatch 0, missing 0, **no-baseline 8**. Historical integrity는 **CONDITIONAL**을 유지한다. 남은 8개는 `dependency_graph_0.csv`, `swift_run.log`, `t4b_build_report.json`, `t4b_manifest.json`, `t4b_validation.json`, `t4b_yaml_manifest.json`, `task_level_0.txt`, `timesteps.txt`다.
+- T4-2 Scientific: **CONDITIONAL PASS 유지**. bound loss 0.07756%, energy residual -0.0483%, final mass 99.29%, unbound fraction 89.051%로 90% 기준에 0.949%p 미달하며 기준을 완화하지 않는다.
+- T24는 2026-12-03 23:06:04 KST 생성 기준선이다. 33/33 MATCH는 T24 목록과 T12 현재 inventory의 일치를 뜻하며, 2026-12-02 실행 종료 시점의 동일성을 소급 증명하지 않는다. 현재 SHA를 과거 기준선으로 backfill하지 않는다.
+- T8은 **OPEN**이다. T12 종료 시점 Sandbox 시험은 Phase 2 13/13 + Phase 3 17/17 = **30/30**이며 역사적 스냅샷이다. 기존 E-091의 Phase 3 31/31 표기는 17/17 + 13/13 = 30/30으로 정정한다. WSL ext4 적용·검증은 아직 없다.
+- 증거: `GPT/docs/T12_CLOSURE.md`, `GPT/docs/T12_CLOSURE_REPORT.md`, `GPT/evidence/T12_2026-12-12/SHA256SUMS`, `T24_vs_T12_comparison.csv`, `T4-2_43_evidence_levels.csv`, `T4-1_41_classification.csv`.
+- 이 기록은 읽기 전용 증거 조사와 Git 기록이다. 실제 SWIFT 계산, WSL 운영 적용, Registry/RUNS_ROOT 생성, Supabase schema 변경, Flask 재시작은 수행하지 않았다.
+
+## E-094 — 2026-12-12 플랫폼 현황 정정 (기록)
+
+- Supabase `swift-run-registry`는 **ACTIVE_HEALTHY**, PostgreSQL 17, public tables 0, migrations 0으로 확인됐다. 프로젝트 생성·재활성화 사실은 기록하지만 schema/RLS/SWIFT 연동은 아직 구현되지 않았다.
+- `D:\SWIFT_DATA`의 우선 용도는 렌더링 작업·대용량 임시 파일·최종 MP4다. 과학 원본 HDF5/Restart/YAML/log는 WSL ext4에 유지하며 자동 이전하지 않는다. WSL mount, filesystem, capacity, I/O, rename/copy semantics는 T13에서 검증한다.
+- T8은 OPEN이며 T12 종료 시점 Sandbox 30/30은 역사값이다. T8 신규 시험·구현은 이 A2 기록에 포함하지 않는다.
+- 실제 WSL 적용, SWIFT 계산, 운영 Registry/RUNS_ROOT 생성, Supabase 변경, Flask 재시작은 수행하지 않았다.

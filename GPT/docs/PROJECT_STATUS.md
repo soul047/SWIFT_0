@@ -1,16 +1,27 @@
 # 프로젝트 현황
 
-기준일: 2026-12-04
+기준일: 2026-12-12
+
+## 2026-12-12 T12 종료 최신 상태
+
+- T12: **CLOSED (2026-12-12)**. T4-1 추가 복구 조사는 사용자 승인으로 종료됐다.
+- T4-1: **NOT_RECOVERED / SEARCH_CLOSED_BY_USER**. 현재 41개 중 원본 7개 보존, 2026-12-03 재실행 덮어쓰기 34개. VSS/File History/외장 백업에서 사고 이전 사본은 확인되지 않았다.
+- T4-2: **43/43 파일 존재**, **35/43 과거 SHA 기준선**, **T24 33/33 MATCH**, mismatch 0, **no-baseline 8**, Historical **CONDITIONAL**.
+- T4-2 Scientific: **CONDITIONAL PASS 유지**. 90% 비결합 기준은 완화하지 않는다.
+- T8: **OPEN**. T12 종료 시점 Sandbox 시험은 Phase 2 13/13 + Phase 3 17/17 = **30/30**이며 역사적 스냅샷이다. WSL ext4 적용·검증은 아직 없다.
+- Supabase `swift-run-registry`: **ACTIVE_HEALTHY**, PostgreSQL 17, public tables 0, migrations 0. schema/RLS/SWIFT 연동은 아직 미구축이다.
+- `D:\SWIFT_DATA`: 렌더링 작업·대용량 임시 파일·최종 MP4 우선. 과학 원본 HDF5/Restart/YAML/log는 WSL ext4에 유지하며 자동 이전하지 않는다. T13에서 storage semantics를 검증한다.
+- 다음 순서: **T8 → T13 → T14 → T15**. T11은 병행한다.
 
 ## 2026-12-04 운영 플랫폼 재계획
 
 - T4 전체는 CONDITIONAL PASS로 마감됐다. T4-1 Scientific FAIL, T4-2 Scientific CONDITIONAL PASS이며 90% 비결합 기준은 완화하지 않았다.
-- T4-1 원본 snapshot/Restart는 현재 조사된 로컬 범위에서 미발견이다. 외부 Shadow Copy/OneDrive/외장 백업 조사는 T12에서 진행한다.
-- T4-2 T24 무결성 감사는 CONDITIONAL이다. 과거 full-SHA 기준선이 없는 파일은 현재 SHA를 새로 수집해도 과거 동일성을 소급 증명하지 못한다.
-- T8 Phase 2 13/13, Phase 3 31/31 PASS는 Sandbox 보고다. 실제 WSL 적용, Supabase 연결, D: 연동은 아직 없다.
-- D:\SWIFT_DATA는 사용자가 생성했다고 보고했다. /mnt/d mount, filesystem, free space, I/O, rename/lock semantics는 T13에서 검증한다.
-- Supabase 프로젝트는 아직 생성되지 않았다. PostgreSQL에는 metadata/events/metrics/incidents/artifact pointers만 저장하고 대용량 HDF5/Restart/영상은 저장하지 않는다.
-- 다음 순서: T12 → T8 → T13 → T14 → T15. T11은 PC별 profile 문서화를 병행한다.
+- T4-1 원본 snapshot/Restart는 현재 조사된 로컬 범위에서 미발견이다. 2026-12-12 종료: **NOT_RECOVERED / SEARCH_CLOSED_BY_USER**. VSS/File History/외장 백업에서 사고 이전 사본은 확인되지 않았다.
+- T4-2 T24 무결성 감사는 **33/33 MATCH**, **43/43 존재**, **35/43 기준선**, no-baseline 8, mismatch 0, Historical **CONDITIONAL**이다. 과거 full-SHA 기준선이 없는 8개는 현재 SHA를 새로 수집해도 과거 동일성을 소급 증명하지 못한다.
+- T8 Phase 2 13/13, Phase 3 17/17 (합산 30/30) PASS는 Sandbox 역사값이다. 실제 WSL 적용과 Supabase schema/RLS, D: 연동은 아직 없다.
+- D:\SWIFT_DATA는 렌더링 작업·대용량 임시 파일·최종 MP4 우선 영역이다. 과학 원본은 WSL ext4에 유지하며 자동 이전하지 않는다. /mnt/d mount, filesystem, free space, I/O, rename/lock semantics는 T13에서 검증한다.
+- Supabase `swift-run-registry`는 **ACTIVE_HEALTHY**(PostgreSQL 17, public tables 0, migrations 0)로 확인됐다. schema/RLS/SWIFT 연동은 아직 미구축이다. PostgreSQL에는 metadata/events/metrics/incidents/artifact pointers만 저장하고 대용량 HDF5/Restart/영상은 저장하지 않는다.
+- T12는 CLOSED다. 다음 순서는 **T8 → T13 → T14 → T15**이며, T11은 PC별 profile 문서화를 병행한다.
 
 ## 연구 목표
 
@@ -84,13 +95,13 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | **T4 전체** | **CONDITIONAL PASS로 마감 (2026-12-03 00:25, A안 승인)** | T4-2를 v1.0 기준 충돌 결과로 채택. T4-1은 FAIL로 보존 |
 | T4-3 (5배 박스) | v1.0 필수 작업 제외, 후속 민감도 실험으로 이관 | 별도 승인 전 실행 금지 |
 | T5 3D 시각화 v1 | **완료 (2026-12-03)** | 4색 모드, WSL 적용 PASS, `t5_verify_viewer.py` checks=203 failures=0. T4 조건부 과학 상태 승계 |
-| T4-2 충돌 HDF5 스냅샷 | 25개 보존 보고 | T24 historical full-SHA baseline 불완전; T12에서 파일별 current baseline/historical evidence 분리 |
+| T4-2 충돌 HDF5 스냅샷 | 25개 보존, T4-2 43/43 | T24 33/33 MATCH; 35/43 기준선, no-baseline 8, Historical CONDITIONAL |
 | Flask 서버 | **완료 (T5, 2026-12-03)** | 127.0.0.1:8765 LISTEN, 6개 라우트 HTTP 200 |
 | 3D 뷰어 화면 | **완료 (T5, 2026-12-03)** | `/ic` BOTH, 원시지구 101,131개·테이아 17,196개 점 구름, 단면·읽기 전용 정상 |
 | T6 충돌 스냅샷 재생 | **완료 (2026-12-03)** | 25개 스냅샷, 118,205개 입자, 충돌 애니메이션 PASS. Issue #6 CLOSED |
 | T7 MP4 | **완료 (2026-12-03 14:14)** | v2 H.264 1280×720 30 fps `yuv420p`, 25/25 PASS + 사용자 육안 PASS. Issue #7 CLOSED |
-| T8 재현성 | **Sandbox Phase 2/3 보고 PASS, WSL 적용 미완료 (2026-12-04)** | Phase 2 13/13, Phase 3 31/31 Sandbox 보고; WSL preflight 13/0/10 WARN; T24 CONDITIONAL; 실제 WSL Registry/Supabase/D: 연동 미적용 |
-| T12 T4-1 복구·T4-2 baseline | **OPEN — P0** | 외부 백업 조사, 43개 파일 inventory 및 SHA 증거 수준 확정 |
+| T8 재현성 | **OPEN — Sandbox 30/30 역사값, WSL 적용 미완료 (2026-12-12)** | Phase 2 13/13, Phase 3 17/17 = 30/30; WSL preflight 13/0/10 WARN; T24 33/33; 실제 WSL Registry/Supabase schema/D: 연동 미적용 |
+| T12 T4-1 복구·T4-2 baseline | **CLOSED (2026-12-12)** | T4-1 NOT_RECOVERED / SEARCH_CLOSED_BY_USER; T4-2 43/43, 35/43 기준선, T24 33/33, no-baseline 8, CONDITIONAL |
 | T13 D:\\SWIFT_DATA 저장소 | **OPEN — P2** | D: 생성 보고; WSL mount/I/O/filesystem semantics 검증 대기 |
 | T14 Supabase 영구 장부 | **OPEN — P3** | PostgreSQL schema/RLS/events/incidents/local outbox 구축 대기 |
 | T15 FHD 렌더링 | **OPEN — P4** | 1920×1080 FFmpeg streaming, 중간 PNG 장기 보관 금지 |
@@ -106,7 +117,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 
 ## 우선순위
 
-완료된 과학 파이프라인(T1 → T9 → T10 → T2 → T3 → T4 → T5 → T6 → T7)은 반복하지 않는다. 다음 운영 플랫폼 순서는 T12 → T8 → T13 → T14 → T15 → T11이다. T8은 전 단계 공통 안전 Gate다.
+완료된 과학 파이프라인(T1 → T9 → T10 → T2 → T3 → T4 → T5 → T6 → T7)은 반복하지 않는다. T12는 CLOSED이며, 다음 운영 플랫폼 순서는 **T8 → T13 → T14 → T15 → T11**이다. T8은 전 단계 공통 안전 Gate다.
 
 
 ## T1 Viewer 진단 추가 결과 — 2026-12-01
@@ -459,14 +470,16 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 - 기본 영상은 FHD 1920×1080, H.264/yuv420p, 24/30 encoded FPS. 4K는 후속 profile.
 
 ### T8 증거 상태
+> **2026-12-12 정정:** 아래 2026-12-04 기록은 역사값이다. 최신 상태는 문서 상단의 2026-12-12 절을 따른다. T8 Phase 3 31/31은 Phase 2 13/13 + Phase 3 17/17 = **30/30**으로 정정한다. Supabase는 프로젝트가 존재하지만 schema/RLS는 미구축이다.
+
 - WSL read-only preflight: PASS=13, FAIL=0, WARN=10, STATUS=WARN.
 - Phase 2 Sandbox report: 13/13 PASS. Phase 3 Sandbox report: 31/31 PASS.
 - Sandbox PASS는 WSL ext4 실증이나 실제 WSL 적용이 아니다.
 - T24 audit는 CONDITIONAL: 0000/0013/0024 prefix-only, 나머지 22 snapshots, Restart 2개, XMF, statistics.txt, swift_run.log의 historical full SHA baseline unavailable.
-- 실제 WSL Registry/RUNS_ROOT/Manifest, Supabase project/schema, D: storage integration은 아직 생성/적용되지 않았다.
+- 실제 WSL Registry/RUNS_ROOT/Manifest, Supabase schema, D: storage integration은 아직 생성/적용되지 않았다. (2026-12-12 정정: Supabase 프로젝트 `swift-run-registry`는 ACTIVE_HEALTHY이며 schema/RLS/SWIFT 연동은 미구축이다.)
 
 ### 다음 ticket 순서
-1. T12 — T4-1 external recovery search 및 T4-2 전체 evidence baseline.
+1. T12 — T4-1 external recovery search 및 T4-2 전체 evidence baseline. **CLOSED (2026-12-12)**.
 2. T8 — WSL ext4 local Registry, no-overwrite guard, lock, manifest, outbox 실증.
 3. T13 — D:\\SWIFT_DATA WSL storage 검증 및 artifact lifecycle.
 4. T14 — Supabase Permanent Ledger, RLS, local outbox sync, operations/incident events.
@@ -476,3 +489,24 @@ Settling make -j1 V=1 종료 0, 컴파일/링크 0건. 일반 make -q 전후 1. 
 T4-1/T4-2/T4 전체의 기존 scientific verdict는 변경하지 않는다. 신규 SWIFT 실행은 T8/T13/T14 안전 gate와 별도 사용자 승인 전 금지한다.
 
 상세 계획: GPT/docs/PLATFORM_REBASELINE_2026-12-04.md.
+
+## 2026-12-12 T12 종료 상세
+
+| 항목 | 최종 상태 |
+|---|---|
+| T12 | **CLOSED (2026-12-12)** |
+| T4-1 | **NOT_RECOVERED / SEARCH_CLOSED_BY_USER** |
+| T4-1 현재 파일 | 원본 7개 보존, 2026-12-03 재실행 덮어쓰기 34개 |
+| T4-2 파일 존재 | **43/43** |
+| T4-2 과거 SHA 기준선 | **35/43** |
+| T24 vs T12 | **33/33 MATCH**, mismatch 0, missing 0 |
+| T4-2 no-baseline | **8개** |
+| T4-2 Historical integrity | **CONDITIONAL** |
+| T4-2 Scientific | **CONDITIONAL PASS 유지** |
+| T8 | **OPEN**, T12 종료 시점 Sandbox 30/30 역사값 |
+
+T12는 T4-1 원본을 복구한 작업이 아니다. 현재 조사 가능한 범위에서 원본 손실을 확정하고, T4-2의 비교 가능한 기준선을 7/43에서 35/43으로 확장한 뒤, 남은 8개를 명시적 no-baseline으로 남긴 작업이다. 법의학적 디스크 이미징·삭제 파일 카빙·VHDX unallocated block 분석은 수행하지 않았으므로 “기술적으로 모든 복구 가능성이 소멸했다”고 단정하지 않는다.
+
+T24는 2026-12-03 23:06:04 KST에 생성된 기준선이며, 2026-12-02 실행 종료 시점의 SHA를 소급 증명하지 않는다. T24 33/33 MATCH와 T4-2 35/43 기준선은 현재 비교 가능한 증거 범위의 판정이다.
+
+상세 증거: `GPT/docs/T12_CLOSURE.md`, `GPT/docs/T12_CLOSURE_REPORT.md`, `GPT/evidence/T12_2026-12-12/`.
