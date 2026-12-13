@@ -923,3 +923,101 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `D:\SWIFT_DATA`의 우선 용도는 렌더링 작업·대용량 임시 파일·최종 MP4다. 과학 원본 HDF5/Restart/YAML/log는 WSL ext4에 유지하며 자동 이전하지 않는다. WSL mount, filesystem, capacity, I/O, rename/copy semantics는 T13에서 검증한다.
 - T8은 OPEN이며 T12 종료 시점 Sandbox 30/30은 역사값이다. T8 신규 시험·구현은 이 A2 기록에 포함하지 않는다.
 - 실제 WSL 적용, SWIFT 계산, 운영 Registry/RUNS_ROOT 생성, Supabase 변경, Flask 재시작은 수행하지 않았다.
+
+## E-095 — T8 B1/B2 개발 브랜치 통합: 46/46 및 T14 11/11 (2026-12-12, Manus)
+
+- 기준 master는 T12 PR #22 merge commit `eaaec43ea322634c16f98406356ed1b64d8722aa`다. T8은 `t8/phase3-safety-v2` 개발 브랜치에서 B1(T8 실행 보호 코드·시험·증거)과 B2(T14/Host Profile/Outbox 계약)로 분리한다. T12 변경은 중복 적용하지 않았고 T12 evidence tree도 변경하지 않았다.
+- B1 검증: Phase 2 **13/13**, Phase 3 **17/17**, Safety S01–S16 **16/16**, 전체 **46/46 PASS**. `t8_pathguard.py`의 output/input 역할 분리와 command YAML binding 결함을 synthetic fixture로 재현·수정했고, S13–S16, fd 기반 binary exec, early failure manifest `manifest_scope=early_failure`를 포함했다.
+- B2 검증: T14 event schema positive **4/4**, negative **7/7**, 합계 **11/11 PASS**. UUIDv7 `event_id`/`run_uid`/`attempt_uid`/`idempotency_key`, JSONL append-only Outbox, `sync_state.json` 분리, Supabase idempotent sync interface를 계약으로 고정했다. SQLite Registry+Outbox 통합은 T8 source-of-truth 변경이므로 별도 승인 전 **DEFERRED**다.
+- ChatGPT 독립 42/42 JSON 원본을 B1 증거로 보존한다. SHA-256은 `5eeb05cd8367764b49093aac6dedf20c9027365faed3abd9d52423be7ad30654`이며, 이는 46/46 clean-clone 결과와 별개의 역사적 독립 검증이다.
+- T8은 **OPEN**이다. 46/46과 11/11은 단일 Linux Sandbox clean clone 결과이며 WSL ext4 운영 PASS가 아니다. WSL 재시험, last-good 정책, early failure manifest WSL 확인, binary TOCTOU 잔여 창, O-01 실제 Registry/RUNS_ROOT 생성, Supabase schema/RLS는 별도 Gate다.
+- 실제 SWIFT 계산, WSL 운영 적용, 운영 Registry/RUNS_ROOT 생성, 기존 HDF5/YAML/log/Restart 변경, Supabase 실제 변경, Flask 재시작, master merge는 수행하지 않았다.
+
+## E-096 — T8 B3/B4 격리 런타임 프로토타입 52/52 (2026-12-13, Manus)
+
+- B3(ID/Host Profile)와 B4(SQLite Registry+Outbox)를 `GPT/scripts/t8/t14/`에 격리 구현했다. 실제 WSL 운영 코드, 운영 Registry/RUNS_ROOT, 실제 Host Profile, 실제 SWIFT, 실제 Supabase와 분리했다.
+- B3 시험: **12/12 PASS**. UUIDv7 형식·중복·비-v7 거부, `run_uid`/`attempt_uid`/`event_id`/`display_run_id` 분리, Host Profile v1.0/v1.1, Linux/WSL 조건 분리, 절대경로·symlink·control/RUNS_ROOT 분리, protected science root guard.
+- B4 시험: **25/25 PASS**. 단일 transaction 예약, immutable event trigger, duplicate/quarantine, run-level/attempt-level sequence, canonical bytes/hash chain, finite JSON/payload/path/SHA/range 검증, sync state 재구성, fake Supabase 부모→자식 replay, recovery, runtime diagnostics, backup/restore/integrity_check, legacy JSON/JSONL bytes/SHA 보존, clock regression.
+- Fault injection: **15/15 PASS**. transaction 전 SIGKILL, Registry insert 후 event 전 SIGKILL, event insert 후 commit 전 SIGKILL, commit 후 RUN_DIR 전 SIGKILL, RUN_DIR 후 process 전 SIGKILL, ENOSPC/fsync, 4-writer 동시 예약, UID/idempotency 충돌, duplicate send, network failure/reconnect, WAL backup/restore, Host Profile escape, science original 보호, clock regression, remote response loss.
+- 기존 회귀: T8 Phase 2 **13/13**, Phase 3 **17/17**, Safety **16/16**, 전체 **46/46 PASS**. T14 positive **4/4**, negative **7/7**, 합계 **11/11 PASS**.
+- 판정: **B3/B4 prototype PASS (sandbox only) / operational adoption DEFERRED**. SQLite는 단일 Registry+Outbox 후보로 기술 검증됐지만, 실제 WSL ext4·운영 RUNS_ROOT·실제 Supabase 검증 전에는 운영 전환이 아니다.
+- 기존 T14 v1.0 JSONL 계약과 역사 증거는 보존한다. 새 decision은 `DECISION-T14-STORAGE-002`로 기록했고, `DECISION-T14-STORAGE-001`의 DEFERRED 역사는 삭제하지 않았다.
+- 실제 SWIFT 계산, WSL 운영 적용, 운영 Registry/RUNS_ROOT/Host Profile 생성, 기존 HDF5/YAML/log/Restart 변경, Supabase 실제 변경, Flask 재시작, master merge는 수행하지 않았다. T8/T14는 **OPEN** 유지다.
+- 증거: `GPT/evidence/T8_2026-12-13/T14_RUNTIME_RESULTS.json`. 상세: `GPT/docs/T14_RUNTIME_PROTOTYPE_DESIGN.md`.
+
+## E-097 — T8 B5/B6/B7 런타임 보강 및 WSL evidence 독립 검증 (2026-12-13, Manus)
+
+- B5 정합성·동기화 보강 **20/20 PASS**, B6 Runner 연결·crash window **12/12 PASS**, B7 launch ambiguity hardening **12/12 PASS**. 기존 B3/B4/Fault **52/52**, T8 Phase 2 13/13 + Phase 3 17/17 + Safety 16/16 = **46/46**, T14 schema positive 4/4 + negative 7/7 = **11/11** 회귀도 유지했다.
+- B7은 `LAUNCH_INTENT.json`과 SQLite `launch_intent_utc`/`launch_intent_sha256`/`launch_nonce`를 process 생성 전에 durable하게 기록한다. child는 `PROCESS_REGISTRATION.json`을 쓰고 `LAUNCH_GO`에서 대기하며, parent가 registration 검증 → `PROCESS_STARTING.json` → `attempt_started` commit 후 gate를 연다.
+- B7 recovery는 launch intent가 있는데 PID/evidence/scan이 불확실하면 attempt=`unknown`, run=`quarantined`, code=`PROCESS_LAUNCH_AMBIGUOUS`로 분류한다. live registration/`PROCESS_STARTING`/`/proc` scan은 자동 kill 없이 채택하고, dead recorded PID는 `interrupted`로 처리한다. quarantined run은 재예약·추가 attempt를 거부한다.
+- B7-11은 runner process를 실제 SIGKILL(`returncode=-9`)로 종료했고, B7-12는 child normal exit(`returncode=0`)를 시험했다. B7-01~B7-10은 주입된 Python exception이다. 세 메커니즘을 같은 결과로 합산하지 않는다.
+- B5-09의 역사 결과는 변경하지 않는다. launch intent 없이 직접 store를 만든 fixture는 계속 `failed_before_start`를 기대하며, B7은 durable intent 이후의 새 기준을 별도 시험 파일에서 검증한다.
+- 사용자 제공 WSL evidence archive를 독립 검증했다: archive SHA `126bb93888c1e47755007e4a5c0441634fa2ace0baf9d1bf31e5108cf99befec`, 내부 report 4/4 SHA 일치, SQLite `integrity_check=ok`, `foreign_key_check=[]`, event chain 7/7, Manifest/SHA256SUMS 3/3 OK, WSL B5 20/20 + B6 12/12 + Fault 15/15 = **47/47**. WSL B5-09 결함(`child_alive=true`, `sealed_before_start`)을 확인했다. Raw archive·SQLite·PID·boot ID·token은 공개 저장소에 넣지 않았다.
+- `GPT/docs/T13_T14_OPERATIONAL_CUTOVER_PLAN.md`에 T13 독립 백업, SQLite cutover, rollback, Supabase single ingest RPC/PC-scoped auth 원칙을 read-only 설계로 기록했다. 실제 SQLite 파일·운영 Registry/RUNS_ROOT·실제 Supabase schema/RPC/RLS는 만들지 않았다.
+- T8/T14는 **OPEN**이다. 실제 SWIFT 계산, WSL 운영 적용, 기존 HDF5/YAML/log/Restart 변경, Supabase 실제 변경, Flask 재시작, master merge는 수행하지 않았다.
+- 증거: `GPT/evidence/T8_2026-12-13/B7/`.
+
+## E-098 — T14 Supabase 계약 v1.1 및 B7 WSL 재검증 명령서 (2026-12-13, Manus)
+
+- `GPT/docs/T14_SUPABASE_INTERFACE_CONTRACT.md`를 v1.1로 보완했다. v1.0의 service-role runtime secret과 direct PostgREST upsert 대안을 폐기하고, PC는 anon public key + host-scoped 제한 JWT로 단일 `t14_ingest_event` RPC만 호출하도록 고정했다.
+- RPC는 `auth.jwt()->>'host_id'`를 서버 측 정본으로 사용하며, JWT `host_id`와 event `host_id`가 다르면 `AUTH_HOST_MISMATCH`로 원장 insert 전에 거부한다. `authenticated`에는 RPC `EXECUTE`만 grant하고 table direct DML은 revoke한다.
+- service-role key는 서버 측 migration/admin 전용으로 제한했고, PC runtime·Host Profile·로그·event·ZIP에 배포하지 않는다. Direct PostgREST upsert는 원자성·최소 권한·감사 우회 때문에 전면 금지했다.
+- `GPT/docs/T14_LOCAL_FIRST_IMPLEMENTATION_PLAN.md`, `GPT/docs/T14_OUTBOX_EVENT_CONTRACT.md`, `GPT/docs/SUPABASE_LEDGER_DESIGN.md`의 service-role/upsert 표현도 v1.1과 일치하도록 정정했다.
+- `GPT/docs/T14_B7_WSL_REVALIDATION.md`에 실제 WSL 재검증 명령을 정리했다. `/tmp` 새 디렉터리에서 B7 12/12, B5 20/20, B6 12/12, runtime 52/52, T8 46/46, WSL dry-run PASS를 확인하고, 실패 시 temp 증거를 보존한다. 실제 WSL 실행은 별도 승인 전 금지다.
+- 실제 Supabase schema/RPC/RLS/JWT, 실제 SWIFT 계산, 운영 Registry/RUNS_ROOT, 기존 과학 원본은 변경하지 않았다. T8/T14는 **OPEN**이다.
+
+## E-099 — T8 B7.1 launch cleanup·running gate 보완 (2026-12-13, Manus)
+
+- B7.1 코드·시험 commit은 `79017b165ddcf167d389e07768631133bc0f407b`다. B7 commit `9811bed107730ca09a4eef98c12e308da97903c3`의 후속이며, master merge는 하지 않았다.
+- PID-only cleanup을 제거했다. `terminate_verified_process()`는 PID, boot ID, process start ticks, run/attempt/nonce, argv, token SHA-256, command SHA-256을 검증하고 Linux pidfd로 신호를 보낸다. 신원이 불확실하거나 pidfd를 사용할 수 없으면 임의 PID에 신호를 보내지 않는다. B7-11 정리는 이 helper를 사용한다.
+- SQLite `running` commit 직후 `LAUNCH_GO` 생성 전 crash window를 보완했다. `running` attempt도 reconciliation 대상으로 삼고, live identity가 검증되면 gate를 1회만 공개한다. live이지만 불확실하면 gate 없이 attempt=`unknown`, run=`quarantined`로 전환하며, `start_prepared_attempt()` 재호출·새 attempt·자동 restart는 하지 않는다.
+- `/proc` scan은 일치 process가 2개 이상이면 첫 PID를 채택하지 않고 `PROCESS_LAUNCH_AMBIGUOUS_MULTIPLE`로 quarantine한다. gate는 `_create_gate_once()`의 fsync + hard-link로 공개해 기존 gate를 덮어쓰지 않는다.
+- 시험 결과: B7 **17/17 PASS** (기존 B7-01~B7-12 + 신규 B7-13~B7-17). 기존 역사 회귀 **153/153 PASS**: B7 historical 12 + B5 20 + B6 12 + B3/B4/Fault 52 + T8 46 + T14 schema 11. WSL temp-only dry-run PASS.
+- `GPT/docs/T14_B7_WSL_REVALIDATION.md`를 실제 WSL ext4 기준으로 수정했다. source path `/home/soulm/T8_WSL_VALIDATION/source-b7`, test root `/home/soulm/T8_WSL_VALIDATION` 아래 신규 디렉터리, `TMPDIR` 명시, `findmnt` ext4 검증, commit `79017b165ddcf167d389e07768631133bc0f407b` 고정. `/tmp`는 tmpfs이므로 사용하지 않는다.
+- 실제 SWIFT 계산, 운영 Registry/RUNS_ROOT/Host Profile, 실제 Supabase 변경, Flask 재시작, master merge는 수행하지 않았다. T8/T14는 **OPEN**이다.
+- 증거: `GPT/evidence/T8_2026-12-13/B7_1/`.
+
+## E-100 — B7.1 실제 WSL 증거 독립 검증 및 T13 1단계 준비 (2026-12-13, Manus)
+
+- 사용자가 실제 WSL ext4에서 실행한 B7.1 결과 archive를 독립 검증했다. Archive는 **18,220 bytes**, SHA-256 **`9974cf37a9bb2eff5e33b0bb66d10e42632a3f34a932270dcf652defec6cfdbf`**로 기대값과 일치했다. 안전한 추출 결과 **20 members**, unsafe path **0**, symlink/hardlink/device/FIFO **0/0/0/0**이었고 원본 archive는 변경하지 않았다.
+- 내부 보고서 **7/7 SHA-256 일치**, T8 report의 source SHA **34/34**, schema/sample SHA **2/2** 일치. B7 **17/17**, B5 **20/20**, B6 **12/12**, runtime **52/52**, T8 **46/46**, T14 schema **11/11**, 합계 **158/158 PASS**, failed **0**을 확인했다. 이는 사용자가 WSL에서 실행한 결과 증거의 검증이며, Manus의 WSL 재실행 결과가 아니다.
+- SQLite `integrity_check=ok`, Foreign Key 위반 **0**, WAL. hosts/runs/run_attempts/reservations **1/1/1/1**, outbox/sync_state **7/7**, incidents/quarantine/orphans **0/0/0**, run/attempt `completed`, reservation `committed`.
+- Canonical event bytes/hash **7/7**, chain **7/7**, event type 순서 `run_reserved → attempt_started → 4× artifact_recorded → attempt_completed`. Artifact **4/4** 해시·크기 일치, `SHA256SUMS` **3/3 OK**. Launch 4단계 증거는 일관성 PASS였고, `LAUNCH_GO`는 3 bytes / `c2fc355f...792df`였다. PID·boot ID·token 값은 공개하지 않았다.
+- Dry-run report **PASS**, sync **7/7**, remote events **7**, artifacts **4**, incidents **0**, rejected **0**, `swift_invoked=false`, `supabase_connected=false`, `auto_kill=false`, `auto_restart=false`. Run/Attempt/Manifest/Summary 일관성도 PASS였다.
+- 판정: **WSL_RUNTIME_PROTOTYPE_VALIDATED** / **OPERATIONAL_ADOPTION_DEFERRED**. 이 판정은 증거 패키지의 무결성 검증이며, 운영 Registry/RUNS_ROOT 전환, 실제 SWIFT 계산, 실제 Supabase 연결, T13 storage semantics 검증 완료를 뜻하지 않는다.
+- 비식별화 증거는 `GPT/evidence/T8_2026-12-13/B7_1_WSL_VERIFICATION/`에 보존했다. `README.md`, `WSL_VERIFICATION_RESULT.json`(45/45 checks), 7개 report hash 목록 `REPORT_SHA256SUMS`, `SHA256SUMS`를 포함한다. Raw archive, SQLite, PID, boot ID, token, 절대경로는 공개 저장소에 넣지 않았다.
+- `GPT/docs/T13_STORAGE_READONLY_STAGE1.md`에 실제 사용자 PC의 읽기 전용 1단계 절차를 작성했다. Windows 물리 디스크/파티션/볼륨, C:/D: 물리 관계, WSL ext4, `/mnt/d` mount semantics, 여유 공간을 한 명령씩 확인한다. 첫 명령은 `powershell.exe -NoProfile -Command "Get-Disk | Select-Object ... | Format-Table -AutoSize"`이며, 실제 실행은 아직 하지 않았다.
+- T13 1단계는 **READ-ONLY**이며 파일 생성·이동·삭제, mount 변경, SWIFT 실행, 운영 Registry/RUNS_ROOT 생성, Supabase 변경을 하지 않는다. T13/T14/T8은 계속 **OPEN**이다.
+- 증거: `GPT/evidence/T8_2026-12-13/B7_1_WSL_VERIFICATION/`. 절차: `GPT/docs/T13_STORAGE_READONLY_STAGE1.md`.
+
+## E-101 — T13 1단계 실제 저장소 기준선 및 의미론 시험 준비 (2026-12-13, Manus)
+
+- 사용자가 실제 Windows/WSL에서 읽기 전용으로 확인한 T13 1단계 결과를 `GPT/evidence/T13_2026-12-13/`에 기록했다. Manus가 사용자 PC에서 명령을 실행한 것은 아니다.
+- C:는 Disk 1의 TS512GSSD370S SATA SSD, NTFS, 475.347 GiB, free 73.200 GiB다. D:는 Disk 0의 WDC WD10EZEX-22MFCA0 SATA HDD, NTFS, 931.496 GiB, free 914.765 GiB다. 판정은 **`C_D_DIFFERENT_PHYSICAL_DISK`**다. DiskNumber는 하드웨어 변경 후 달라질 수 있으므로 모델·크기를 교차 근거로 사용했고, `Get-PhysicalDisk` 별도 출력은 미확인으로 남겼다.
+- `/mnt/d`는 FSTYPE `9p`, `rw,noatime,aname=drvfs;path=D:\;uid=1000;gid=1000;symlinkroot=/mnt/,cache=0x`로 기록됐다. `D:\SWIFT_DATA`는 존재, 파일 0개, `du` 0, `df` 932G/17G/915G/2%다.
+- WSL ext4의 FSTYPE와 여유 공간은 이번 보고에 없어 **UNVERIFIED**로 남겼다. C: 여유 공간은 VHDX 내부 ext4 여유 공간과 같지 않다. 따라서 1단계 판정은 **`PARTIAL_READONLY_BASELINE`**이며, T13은 **OPEN**이다.
+- `GPT/scripts/t13/t13_fs_semantics.py`를 작성했다. `O_EXCL`, rename/replace, `renameat2(RENAME_NOREPLACE)`, hardlink overwrite protection, `flock`/`lockf` child-process lock, file/directory fsync, symlink/hardlink, permissions, case sensitivity, SHA-256, 64 MiB bounded sequential I/O를 시험한다.
+- 스크립트 안전장치: root basename `T13_SCRATCH` 강제, `SWIFT`/`SWIFT_0`/`RUNS_ROOT`/`registry`/`DemoImpactRun*` 포함 경로 거부, 고유 `run-...` 디렉터리와 ownership marker, 기본 cleanup 없음, 출력 덮어쓰기 거부, 여유 공간 사전 확인. 기본 최대 예상 사용량은 96 MiB, 허용 상한은 256 MiB다.
+- Manus sandbox ext4에서 스크립트를 시험했다: **16개 중 14 PASS + 2 OBSERVED, FAIL 0, ERROR 0**. OBSERVED는 `replace_existing`(POSIX 덮어쓰기)과 `case_sensitivity`(대소문자 구분)다. Safety guard 3종(기존 output, 과도한 max-total, 보호 경로)은 모두 거부됐고, `--cleanup`은 ownership marker가 일치하는 scratch만 제거했다.
+- Sandbox 결과는 **Manus sandbox ext4 script validation**일 뿐 사용자 WSL ext4 또는 D: DrvFs 측정이 아니다. 증거는 `GPT/evidence/T13_2026-12-13/SANDBOX_SCRIPT_VALIDATION.json`에 분리했다.
+- `GPT/docs/T13_FS_SEMANTICS_TEST_DESIGN.md`에 16개 시험의 예상, 안전 실패 조건, 중단 조건, 실행 순서, 최대 사용량, 승인 경계를 기록했다. 실제 사용자 PC 쓰기 시험은 ext4 `--plan` → 승인 → ext4 write → 결과 검토 → D: `--plan` → 별도 승인 → D: write 순서다.
+- `GPT/docs/T13_SQLITE_BACKUP_RESTORE_PLAN.md`에 SQLite backup API, `integrity_check`/FK/count/chain 검증, restore-to-scratch, manifest, rollback, Google Drive handoff를 계획했다. `GPT/docs/T13_GOOGLE_DRIVE_BACKUP_DESIGN.md`에 고유 backup_id, `rclone copy --immutable`, `sync`/delete 금지, 2세대 보존, 재다운로드 SHA-256 비교, 삭제 위험 통제를 설계했다.
+- Manus sandbox의 synthetic SQLite DB로 backup API 조각을 1회 연습했다: `integrity_check=ok`, `foreign_key_check=[]`, `runs/events` count 1/1. 이는 조각의 API 동작 확인일 뿐 실제 운영 DB backup/restore 검증이 아니다.
+- Google Drive는 **독립 백업 후보**로 채택됐지만 upload/re-download/SHA-256/SQLite restore가 없으므로 **CANDIDATE_ONLY**다. SQLite backup/restore는 **PLANNED_ONLY**다. 실제 사용자 PC 쓰기 시험, 운영 DB backup/restore, Google Drive upload, 운영 Registry/RUNS_ROOT, 실제 SWIFT 계산, 실제 Supabase 변경, master merge는 수행하지 않았다.
+- 증거: `GPT/evidence/T13_2026-12-13/`. 설계: `GPT/docs/T13_FS_SEMANTICS_TEST_DESIGN.md`, `GPT/docs/T13_SQLITE_BACKUP_RESTORE_PLAN.md`, `GPT/docs/T13_GOOGLE_DRIVE_BACKUP_DESIGN.md`.
+
+## E-102 — T13 WSL ext4 기준선 보완 및 파일시스템 시험 안전성 감사 (2026-12-13, Manus)
+
+- 사용자가 실제 WSL ext4에서 읽기 전용으로 확인한 결과를 추가 증거로 반영했다. target `/`, source `/dev/sdd`, FSTYPE `ext4`, options `rw,relatime,discard,errors=remount-ro,data=ordered`, `df` 1007G/6.4G/950G/1%다. 이는 Manus가 사용자 PC에서 실행한 결과가 아니라 사용자 제공 증거다.
+- WSL ext4의 950 GiB는 **guest 가상 여유 공간**이고, Windows host의 실제 여유 C: 78,598,094,848 bytes(73.200 GiB), D: 982,221,049,856 bytes(914.765 GiB)와 구분한다. 실제 용량 제한은 Windows host 저장소를 기준으로 판단한다. WSL ext4 FSTYPE와 여유 공간이 기록됐으므로 T13 1단계 판정을 **`READONLY_BASELINE_RECORDED`**로 갱신했다. T13 전체는 계속 **OPEN**이다.
+- `T13_STORAGE_BASELINE.json`, evidence README, `T13_STORAGE_READONLY_STAGE1.md`, `T13_T14_OPERATIONAL_CUTOVER_PLAN.md`, `DATA_LIFECYCLE_POLICY.md`, `TICKETS.md`, `PROJECT_STATUS.md`에 WSL ext4 결과와 host/guest 용량 구분을 반영했다. G0는 read-only baseline만 완료되고 write semantics가 남아 있으므로 **PARTIAL**을 유지한다. `Get-PhysicalDisk` 교차 출력, `lsblk`, write semantics, SQLite backup/restore, Google Drive upload/download는 미검증으로 남겼다.
+- T8 문서 정합성을 E-100 및 B7.1 최종 증거와 맞췄다. `TICKETS.md`와 `PROJECT_STATUS.md`에 WSL 회귀 **158/158 PASS**, Manus 독립 증거 검증 **45/45 PASS**, 판정 **`WSL_RUNTIME_PROTOTYPE_VALIDATED` / `OPERATIONAL_ADOPTION_DEFERRED`**, T8 **OPEN**을 기록했다. 158/158은 사용자가 WSL에서 실행한 결과 증거의 독립 검증이며 Manus의 WSL 재실행이 아니다.
+- `GPT/scripts/t13/t13_fs_semantics.py`의 안전성을 코드 수준에서 보완했다. `--host-free-bytes`를 추가해 Windows host 여유가 `estimated + 64 MiB`보다 작으면 중단하고, `host_free_status`를 plan/result에 기록한다. 출력 경로는 symlink 거부, 부모 canonical resolve, 기존 파일 거부, scratch root 내부 거부, 보호 경로 구성요소 거부를 적용한다.
+- root device/inode와 canonical path를 실행 중 재검증한다. scratch 실제 bytes를 계산해 `max_total_bytes`를 넘으면 `ABORTED_CAPACITY`로 중단한다. 출력은 `O_EXCL` 임시 파일 + fsync + symlink/directory 재검사 + `os.replace`로 원자적으로 갱신한다.
+- cleanup은 root identity, scratch symlink/canonical path/direct child/uid, marker uid, run_id/owner를 재검증한다. 검증 실패 시 삭제하지 않고 `cleanup.verified=false`와 generic reason만 기록한다. 자동 cleanup은 기본 비활성이며 `--cleanup` 명시 시에만 수행한다.
+- `flock`/`lockf` child 시험은 `Popen` + `start_new_session=True` + 15초 timeout으로 변경했다. timeout 시 process group에 `SIGKILL`을 보내고 fallback kill을 수행하며 결과에 `timeout`을 기록한다. hardlink overwrite protection, file fsync, permissions에서 `EPERM/EACCES/ENOSYS/EOPNOTSUPP/ENOTSUP/EXDEV/EINVAL` 등은 실제 실패와 구분해 `UNSUPPORTED`로 기록한다.
+- 최신 스크립트로 Manus sandbox ext4에서 깨끗한 full run을 1회 수행했다: **14 PASS + 2 OBSERVED, FAIL 0, ERROR 0**, `status=COMPLETE`, `actual_scratch_bytes=85,988,632`(약 82.0 MiB), `capacity_limit_exceeded=false`, `host_free_status=RECORDED`, `cleanup.performed=true`, `cleanup.verified=true`. OBSERVED는 `replace_existing`(POSIX overwrite)와 `case_sensitivity`(case-sensitive)다.
+- Safety guard **9종 PASS**: 기존 output 거부, output inside root 거부, protected output(`SWIFT`) 거부, protected root(`SWIFT/T13_SCRATCH`) 거부, small host free 거부, too-small max-total 거부, symlink root 거부, `--plan` 무파일 생성, cleanup marker tamper 거부. `--plan`은 output file을 만들지 않았고 root의 기존 파일 외 변경이 없었다.
+- 현재 스크립트 SHA-256은 **`f3ea43be8fa3f5a8059f06b26663b6df19b7a248dd2cf2626510e408d86aff1e`**다. `SANDBOX_SCRIPT_VALIDATION.json`을 새 run 결과와 위 safety guard로 재생성하고, evidence `SHA256SUMS`를 README, baseline JSON, sandbox validation JSON 기준으로 재계산한다.
+- 위 full run과 guard test는 모두 **Manus sandbox ext4**에서 수행했다. 사용자 WSL ext4 또는 D: DrvFs 측정이 아니며, 실제 사용자 PC 쓰기 시험, 실제 SWIFT 계산, 운영 Registry/RUNS_ROOT 생성·전환, WSL VHDX 이동·축소, 실제 Supabase 변경, 실제 Google Drive upload/download, master merge는 수행하지 않았다. T8/T13/T14는 **OPEN**이다.
+- 증거: `GPT/evidence/T13_2026-12-13/`. 설계: `GPT/docs/T13_FS_SEMANTICS_TEST_DESIGN.md`. 스크립트: `GPT/scripts/t13/t13_fs_semantics.py`.

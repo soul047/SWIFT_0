@@ -1,0 +1,10 @@
+--- a/GPT/scripts/t8/schemas/T8_REGISTRY_SCHEMA.json
++++ b/GPT/scripts/t8/schemas/T8_REGISTRY_SCHEMA.json
+@@ -198,6 +198,7 @@
+             "intact_unverified",
+             "partial",
+             "lost",
++            "quarantined",
+             "unknown"
+           ]
+         },

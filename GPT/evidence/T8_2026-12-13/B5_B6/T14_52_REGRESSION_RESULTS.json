@@ -1,0 +1,793 @@
+{
+  "counts": {
+    "b3": {
+      "failed": 0,
+      "passed": 12,
+      "total": 12
+    },
+    "b4": {
+      "failed": 0,
+      "passed": 25,
+      "total": 25
+    },
+    "fault": {
+      "failed": 0,
+      "passed": 15,
+      "total": 15
+    }
+  },
+  "generated_utc": "2026-12-13T03:35:45Z",
+  "groups": {
+    "b3": [
+      {
+        "details": {
+          "generated": 100,
+          "sample": "01a26d78-8026-71fa-8ecc-12c9d9a7edc9"
+        },
+        "duration_seconds": 0.001,
+        "id": "B3-01",
+        "name": "UUIDv7 format",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "first_ms": 1797132943399,
+          "last_ms": 1797132943404,
+          "unique": 1000
+        },
+        "duration_seconds": 0.01,
+        "id": "B3-02",
+        "name": "UUIDv7 uniqueness/time order",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "rejected": [
+            "uuid4",
+            "ulid"
+          ]
+        },
+        "duration_seconds": 0.0,
+        "id": "B3-03",
+        "name": "UUIDv4/ULID rejection",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "attempt_uid": "01a26d78-8031-7e8e-9c73-ca1cc9f10187",
+          "event_id": "01a26d78-8031-7e8f-8ced-a6d82727fe58",
+          "run_uid": "01a26d78-8031-7e8d-b5fb-622e65dd501c"
+        },
+        "duration_seconds": 0.0,
+        "id": "B3-04",
+        "name": "run/attempt/event/display separation",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "host_id": "host-test-01",
+          "sqlite": "/tmp/tmpz1phj5_j/control/registry/T14_RUNTIME.sqlite3",
+          "windows_root_escape_rejected": 2
+        },
+        "duration_seconds": 0.004,
+        "id": "B3-05",
+        "name": "Windows-WSL Host Profile",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "os": "linux",
+          "schema": "1.1"
+        },
+        "duration_seconds": 0.002,
+        "id": "B3-06",
+        "name": "Linux Host Profile without Windows block",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "removed": "host_id"
+        },
+        "duration_seconds": 0.0,
+        "id": "B3-07",
+        "name": "missing profile field",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "runs_root": "/tmp/tmpqfhnv3l9/control/../runs"
+        },
+        "duration_seconds": 0.0,
+        "id": "B3-08",
+        "name": "profile path traversal",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "symlink": "/tmp/tmpieeie44e/alias"
+        },
+        "duration_seconds": 0.001,
+        "id": "B3-09",
+        "name": "profile symlink component",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "rejected": [
+            "equal",
+            "outside"
+          ]
+        },
+        "duration_seconds": 0.001,
+        "id": "B3-10",
+        "name": "control_root/RUNS_ROOT separation",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "registry": "/tmp/tmpd7vmjl28/control/runs/RUN_REGISTRY.json"
+        },
+        "duration_seconds": 0.001,
+        "id": "B3-11",
+        "name": "registry/outbox outside RUNS_ROOT",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "protected_sha_unchanged": "9b2bbce6c72dd9bbd9c7a9976d5d76d1fcc2bb9832dec246375bb92006beccc3"
+        },
+        "duration_seconds": 0.004,
+        "id": "B3-12",
+        "name": "protected science root and RUN_DIR guard",
+        "status": "PASS"
+      }
+    ],
+    "b4": [
+      {
+        "details": {
+          "host_id": "host-test-01"
+        },
+        "duration_seconds": 0.015,
+        "id": "B4-01",
+        "name": "host registration idempotent/conflict",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "attempts": 0,
+          "commit_idempotent": true,
+          "events": 1,
+          "hosts": 1,
+          "incidents": 0,
+          "precommit_start_rejected": true,
+          "quarantine": 0,
+          "runs": 1,
+          "sync_pending": 1,
+          "sync_synced": 0
+        },
+        "duration_seconds": 0.017,
+        "id": "B4-02",
+        "name": "reservation and first event atomic",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "runs_after_failure": 1,
+          "runs_before": 1
+        },
+        "duration_seconds": 0.017,
+        "id": "B4-03",
+        "name": "reservation storage failure fail-closed",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "event_id": "01a26d78-807b-7211-a5d1-049733bcc25e"
+        },
+        "duration_seconds": 0.016,
+        "id": "B4-04",
+        "name": "event UPDATE blocked",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "event_id": "01a26d78-808b-77db-bc31-1a3133fc4f5a"
+        },
+        "duration_seconds": 0.016,
+        "id": "B4-05",
+        "name": "event DELETE blocked",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "attempt_heartbeat": 2,
+          "attempt_started": 1,
+          "incident_id": "01a26d78-80a3-7b13-9eda-d19d01b6ab70",
+          "run_level_incident": 2,
+          "run_reserved": 1
+        },
+        "duration_seconds": 0.025,
+        "id": "B4-06",
+        "name": "run/attempt sequence scopes",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "status": "duplicate"
+        },
+        "duration_seconds": 0.016,
+        "id": "B4-07",
+        "name": "same event_id/same canonical payload duplicate",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "quarantine": "01a26d78-80c7-7ec7-ae12-510dd344875a"
+        },
+        "duration_seconds": 0.018,
+        "id": "B4-08",
+        "name": "same event_id/different payload quarantine",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "quarantine": "01a26d78-80d9-74c0-bd8a-68b457666210"
+        },
+        "duration_seconds": 0.017,
+        "id": "B4-09",
+        "name": "idempotency conflict quarantine",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "quarantine": "01a26d78-80ed-7d6c-aec5-414bca8977f0"
+        },
+        "duration_seconds": 0.021,
+        "id": "B4-10",
+        "name": "same scope+sequence different event_type rejection",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "events": 3
+        },
+        "duration_seconds": 0.023,
+        "id": "B4-11",
+        "name": "canonical bytes/hash chain",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "rejected": [
+            "NaN",
+            "Infinity"
+          ]
+        },
+        "duration_seconds": 0.0,
+        "id": "B4-12",
+        "name": "non-finite JSON rejection",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "rejected": [
+            "absolute_path",
+            "bad_sha",
+            "negative_size",
+            "host_scope"
+          ]
+        },
+        "duration_seconds": 0.018,
+        "id": "B4-13",
+        "name": "payload path/SHA/range rejection",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "added_pending": 1,
+          "local_only": 0,
+          "orphans": 0
+        },
+        "duration_seconds": 0.017,
+        "id": "B4-14",
+        "name": "sync state reconstruction",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "chain_ok": true,
+          "considered": 2,
+          "dead_letter": 0,
+          "local_only": 0,
+          "remote": {
+            "artifacts": 0,
+            "hosts": 1,
+            "incidents": 0,
+            "rejected_count": 0,
+            "render_jobs": 0,
+            "run_attempts": 1,
+            "run_events": 2,
+            "runs": 1,
+            "send_count": 3
+          },
+          "retries": 0,
+          "sent": 2,
+          "skipped_backoff": 0,
+          "synced": 2
+        },
+        "duration_seconds": 0.025,
+        "id": "B4-15",
+        "name": "replay parent-child ordering",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "sealed_after_terminate": true,
+          "startup": {
+            "attempt_uid": "01a26d78-8199-70bb-a235-99e4670fb8ee",
+            "pid": 44211,
+            "run_uid": "01a26d78-8194-7ac2-8a5d-9c1f5c7c7500"
+          }
+        },
+        "duration_seconds": 0.098,
+        "id": "B4-16",
+        "name": "live PID left alone (no auto kill)",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "before_start": [
+            {
+              "action": "sealed_before_start",
+              "code": "PROCESS_NOT_STARTED",
+              "run_uid": "01a26d78-81f8-7308-a1b4-53dd3cc45cfb"
+            }
+          ],
+          "interrupted": [
+            {
+              "action": "sealed_interrupted",
+              "attempt_uid": "01a26d78-825a-706f-b42e-a1f9de995e9e",
+              "code": "RUN_INTERRUPTED",
+              "run_uid": "01a26d78-8255-751b-9d5d-3d8f1787091e"
+            }
+          ]
+        },
+        "duration_seconds": 0.189,
+        "id": "B4-17",
+        "name": "before-start vs interrupted distinction",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "auto_kill": false,
+          "auto_restart": false,
+          "diagnostics_path": "/tmp/tmpjjccfhph/diagnostics/runtime_failure_01a26d78-8273-7940-91d6-27f30ca16ddf.json",
+          "incident_id": null,
+          "recorded": false
+        },
+        "duration_seconds": 0.018,
+        "id": "B4-18",
+        "name": "runtime storage failure diagnostics",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "backup": {
+            "integrity_check": "ok",
+            "sha256": "bc5a516e8bf086874aa5b1f6f04a7026837aaeeb417df0465c35c894da3054a7",
+            "size_bytes": 167936,
+            "target": "/tmp/tmp4bygvmya/backup.sqlite3"
+          },
+          "restored": {
+            "attempts": 1,
+            "events": 3,
+            "hosts": 1,
+            "incidents": 0,
+            "quarantine": 0,
+            "runs": 1,
+            "sync_pending": 3,
+            "sync_synced": 0
+          }
+        },
+        "duration_seconds": 0.028,
+        "id": "B4-19",
+        "name": "backup/restore/integrity_check",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "conflict_rejected": true,
+          "lines": 4,
+          "sha256": "24e551762c6b51031db471871c77cc534731a0bf29300ddfdd3271b5e3cd65d2"
+        },
+        "duration_seconds": 0.016,
+        "id": "B4-20",
+        "name": "legacy JSONL bytes/SHA preservation",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "conflict_rejected": true,
+          "runs": 1,
+          "sha256": "28e928b17c88fb344a7d971692579047938267a25d72163a99ee7db1cd68fb90"
+        },
+        "duration_seconds": 0.016,
+        "id": "B4-21",
+        "name": "legacy JSON Registry compatibility",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "bytes": 628,
+          "sha256": "a5fe966f20e781b9eb1bcbacd2b9ba23241576f814ded995e592653500a70339"
+        },
+        "duration_seconds": 0.019,
+        "id": "B4-22",
+        "name": "canonical JSONL export",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "sequence_order": [
+            1,
+            2
+          ]
+        },
+        "duration_seconds": 0.018,
+        "id": "B4-23",
+        "name": "clock regression does not reorder sequence",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "events": 0,
+          "runs": 0
+        },
+        "duration_seconds": 0.015,
+        "id": "B4-24",
+        "name": "no durable state before commit",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "attempt_key": "v1:01a26d78-82ef-758a-9f50-6ae46c8e8226:01a26d78-82f4-7bee-a8cd-36ce260414eb:attempt_started:000001",
+          "run_key": "v1:01a26d78-82ef-758a-9f50-6ae46c8e8226:none:run_reserved:000001"
+        },
+        "duration_seconds": 0.019,
+        "id": "B4-25",
+        "name": "run-level and attempt-level idempotency keys",
+        "status": "PASS"
+      }
+    ],
+    "fault": [
+      {
+        "details": {
+          "returncode": -9,
+          "runs": 0
+        },
+        "duration_seconds": 0.084,
+        "id": "F01",
+        "name": "SIGKILL before transaction",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "returncode": -9
+        },
+        "duration_seconds": 0.09,
+        "id": "F02",
+        "name": "SIGKILL after Registry insert before event insert",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "returncode": -9
+        },
+        "duration_seconds": 0.086,
+        "id": "F03",
+        "name": "SIGKILL after event insert before commit",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "actions": [
+            {
+              "action": "sealed_abandoned",
+              "code": "RESERVATION_NOT_COMMITTED",
+              "run_uid": "01a26d78-844c-7f0b-bd10-7ee11b052cbd"
+            }
+          ],
+          "returncode": 137
+        },
+        "duration_seconds": 0.089,
+        "id": "F04",
+        "name": "SIGKILL after commit before RUN_DIR",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "actions": [
+            {
+              "action": "sealed_before_start",
+              "code": "PROCESS_NOT_STARTED",
+              "run_uid": "01a26d78-84a3-71d4-96d5-7c50913302b0"
+            }
+          ],
+          "returncode": 137
+        },
+        "duration_seconds": 0.089,
+        "id": "F05",
+        "name": "SIGKILL after RUN_DIR before process start",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "returncode": 42,
+          "runs": 0
+        },
+        "duration_seconds": 0.107,
+        "id": "F06",
+        "name": "disk full/fsync failure",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "conflicts": 3,
+          "outputs": [
+            {
+              "returncode": 2,
+              "stderr": "",
+              "stdout": "{\"code\": \"DISPLAY_ID_CONFLICT\", \"message\": \"display_run_id already exists on this host: swift0-impact-20261213-shared\", \"ok\": false}"
+            },
+            {
+              "returncode": 2,
+              "stderr": "",
+              "stdout": "{\"code\": \"DISPLAY_ID_CONFLICT\", \"message\": \"display_run_id already exists on this host: swift0-impact-20261213-shared\", \"ok\": false}"
+            },
+            {
+              "returncode": 2,
+              "stderr": "",
+              "stdout": "{\"code\": \"DISPLAY_ID_CONFLICT\", \"message\": \"display_run_id already exists on this host: swift0-impact-20261213-shared\", \"ok\": false}"
+            },
+            {
+              "returncode": 0,
+              "stderr": "",
+              "stdout": "{\"ok\": true, \"run_uid\": \"01a26d78-852a-774e-b724-d4a4a726e488\"}"
+            }
+          ],
+          "successes": 1
+        },
+        "duration_seconds": 0.174,
+        "id": "F07",
+        "name": "multi-writer concurrent reservation",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "duplicate": true,
+          "event_conflict": "OUTBOX_EVENT_ID_CONFLICT"
+        },
+        "duration_seconds": 0.067,
+        "id": "F08",
+        "name": "UID/idempotency collision",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "remote_events": 1,
+          "sync": {
+            "chain_ok": true,
+            "considered": 1,
+            "dead_letter": 0,
+            "local_only": 0,
+            "remote": {
+              "artifacts": 0,
+              "hosts": 1,
+              "incidents": 0,
+              "rejected_count": 0,
+              "render_jobs": 0,
+              "run_attempts": 0,
+              "run_events": 1,
+              "runs": 1,
+              "send_count": 3
+            },
+            "retries": 0,
+            "sent": 1,
+            "skipped_backoff": 0,
+            "synced": 1
+          }
+        },
+        "duration_seconds": 0.031,
+        "id": "F09",
+        "name": "sync worker duplicate send",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "failed": {
+            "chain_ok": true,
+            "considered": 1,
+            "dead_letter": 0,
+            "local_only": 0,
+            "remote": {
+              "artifacts": 0,
+              "hosts": 0,
+              "incidents": 0,
+              "rejected_count": 0,
+              "render_jobs": 0,
+              "run_attempts": 0,
+              "run_events": 0,
+              "runs": 0,
+              "send_count": 0
+            },
+            "retries": 1,
+            "sent": 0,
+            "skipped_backoff": 0,
+            "synced": 0
+          },
+          "recovered": {
+            "chain_ok": true,
+            "considered": 1,
+            "dead_letter": 0,
+            "local_only": 0,
+            "remote": {
+              "artifacts": 0,
+              "hosts": 1,
+              "incidents": 0,
+              "rejected_count": 0,
+              "render_jobs": 0,
+              "run_attempts": 0,
+              "run_events": 1,
+              "runs": 1,
+              "send_count": 1
+            },
+            "retries": 0,
+            "sent": 1,
+            "skipped_backoff": 0,
+            "synced": 1
+          }
+        },
+        "duration_seconds": 0.039,
+        "id": "F10",
+        "name": "network failure/reconnect",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "backup": {
+            "integrity_check": "ok",
+            "sha256": "e7d55202cedde980b91db7b802df9d77399ab2c7daf20a9f30675a0ba51b8b61",
+            "size_bytes": 167936,
+            "target": "/tmp/tmpun5pudwc/wal_backup.sqlite3"
+          },
+          "counts": {
+            "attempts": 1,
+            "events": 3,
+            "hosts": 1,
+            "incidents": 0,
+            "quarantine": 0,
+            "runs": 1,
+            "sync_pending": 3,
+            "sync_synced": 0
+          }
+        },
+        "duration_seconds": 0.04,
+        "id": "F11",
+        "name": "WAL recovery/backup restore",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "rejected": [
+            "outside",
+            "traversal"
+          ]
+        },
+        "duration_seconds": 0.001,
+        "id": "F12",
+        "name": "Host Profile path escape",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "sha256_unchanged": "957ff053480e9f0e3388de11874340da78178421588e057e9eabb7632b922f40"
+        },
+        "duration_seconds": 0.002,
+        "id": "F13",
+        "name": "existing science original protection",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "sequence": [
+            1,
+            2
+          ]
+        },
+        "duration_seconds": 0.02,
+        "id": "F14",
+        "name": "system clock regression",
+        "status": "PASS"
+      },
+      {
+        "details": {
+          "lost": {
+            "chain_ok": true,
+            "considered": 1,
+            "dead_letter": 0,
+            "local_only": 0,
+            "remote": {
+              "artifacts": 0,
+              "hosts": 1,
+              "incidents": 0,
+              "rejected_count": 0,
+              "render_jobs": 0,
+              "run_attempts": 0,
+              "run_events": 1,
+              "runs": 1,
+              "send_count": 1
+            },
+            "retries": 1,
+            "sent": 1,
+            "skipped_backoff": 0,
+            "synced": 0
+          },
+          "retried": {
+            "chain_ok": true,
+            "considered": 1,
+            "dead_letter": 0,
+            "local_only": 0,
+            "remote": {
+              "artifacts": 0,
+              "hosts": 1,
+              "incidents": 0,
+              "rejected_count": 0,
+              "render_jobs": 0,
+              "run_attempts": 0,
+              "run_events": 1,
+              "runs": 1,
+              "send_count": 2
+            },
+            "retries": 0,
+            "sent": 1,
+            "skipped_backoff": 0,
+            "synced": 1
+          }
+        },
+        "duration_seconds": 0.025,
+        "id": "F15",
+        "name": "remote DB success + response loss",
+        "status": "PASS"
+      }
+    ]
+  },
+  "overall_pass": true,
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "repo_root": "/home/ubuntu/T12_work/t12_commit_clone_20261213",
+  "schema_version": "1.0",
+  "scratch": "/tmp/t14-52-b5b6",
+  "suite": "t14-b3-b4-runtime-prototype",
+  "summaries": [
+    {
+      "failed": 0,
+      "gate": true,
+      "group": "b3",
+      "passed": 12,
+      "total": 12
+    },
+    {
+      "failed": 0,
+      "gate": true,
+      "group": "b4",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "failed": 0,
+      "gate": true,
+      "group": "fault",
+      "passed": 15,
+      "total": 15
+    }
+  ]
+}

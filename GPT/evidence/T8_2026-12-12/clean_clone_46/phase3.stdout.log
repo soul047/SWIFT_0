@@ -1,0 +1,8 @@
+{
+  "pass": 17,
+  "fail": 0,
+  "total": 17,
+  "phase2_regression": "13/13",
+  "results": "/tmp/t8-clean-final-scratch/phase3/results/phase3_results.json",
+  "table": "/tmp/t8-clean-final-scratch/phase3/results/TEST_RESULTS.md"
+}

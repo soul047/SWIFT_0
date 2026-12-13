@@ -1,0 +1,223 @@
+{
+  "overall_pass": true,
+  "group": "b5",
+  "passed": 20,
+  "total": 20,
+  "failed": 0,
+  "gate": true,
+  "tests": [
+    {
+      "id": "B5-01",
+      "title": "same remote event_id different payload",
+      "pass": true,
+      "detail": {
+        "remote_events": 1,
+        "conflict": "OUTBOX_EVENT_ID_CONFLICT"
+      }
+    },
+    {
+      "id": "B5-02",
+      "title": "same idempotency key different event ID",
+      "pass": true,
+      "detail": {
+        "remote_events": 1,
+        "conflict": "IDEMPOTENCY_CONFLICT"
+      }
+    },
+    {
+      "id": "B5-03",
+      "title": "same scope/sequence different event_type",
+      "pass": true,
+      "detail": {
+        "conflict": "EVENT_SEQUENCE_CONFLICT"
+      }
+    },
+    {
+      "id": "B5-04",
+      "title": "local_only remote send blocked",
+      "pass": true,
+      "detail": {
+        "local_only": 1,
+        "remote_events": 1
+      }
+    },
+    {
+      "id": "B5-05",
+      "title": "first record prev hash mismatch",
+      "pass": true,
+      "detail": {
+        "rejected": "OUTBOX_CHAIN_MISMATCH"
+      }
+    },
+    {
+      "id": "B5-06",
+      "title": "internal hash chain corruption replay blocked",
+      "pass": true,
+      "detail": {
+        "chain_ok": false,
+        "sent": 0
+      }
+    },
+    {
+      "id": "B5-07",
+      "title": "normal reservation and recovery concurrent",
+      "pass": true,
+      "detail": {
+        "actions": [
+          {
+            "run_uid": "01a26d78-4cfe-7286-a071-02697d9b968e",
+            "attempt_uid": "01a26d78-4d05-7c8a-85a7-c1563b34a8d2",
+            "action": "left_owner_alive",
+            "code": "RESERVATION_OWNER_ALIVE"
+          },
+          {
+            "run_uid": "01a26d78-4cfe-7286-a071-02697d9b968e",
+            "attempt_uid": "01a26d78-4d05-7c8a-85a7-c1563b34a8d2",
+            "action": "left_owner_alive",
+            "code": "RESERVATION_OWNER_ALIVE"
+          }
+        ],
+        "attempt": "01a26d78-4d05-7c8a-85a7-c1563b34a8d2"
+      }
+    },
+    {
+      "id": "B5-08",
+      "title": "RUN_DIR created before process start",
+      "pass": true,
+      "detail": {
+        "attempt": "01a26d78-4d19-7c44-bf4d-6252da5e7ae3",
+        "actions": [
+          {
+            "run_uid": "01a26d78-4d14-710e-bdde-d03807c9b8ad",
+            "attempt_uid": "01a26d78-4d19-7c44-bf4d-6252da5e7ae3",
+            "action": "sealed_before_start",
+            "code": "PROCESS_NOT_STARTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B5-09",
+      "title": "process started but attempt record failed",
+      "pass": true,
+      "detail": {
+        "child_alive": true,
+        "actions": [
+          {
+            "run_uid": "01a26d78-4d2b-7062-b5d1-d8a689121097",
+            "attempt_uid": "01a26d78-4d2f-7deb-8531-1de8488bf96b",
+            "action": "sealed_before_start",
+            "code": "PROCESS_NOT_STARTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B5-10",
+      "title": "interrupted and failed_before_start remote status",
+      "pass": true,
+      "detail": {
+        "synced": 7,
+        "a": "interrupted",
+        "b": "failed_before_start"
+      }
+    },
+    {
+      "id": "B5-11",
+      "title": "late old attempt event",
+      "pass": true,
+      "detail": {
+        "run": "running",
+        "old_attempt": "failed",
+        "new_attempt": "running"
+      }
+    },
+    {
+      "id": "B5-12",
+      "title": "multi-host ownership conflict",
+      "pass": true,
+      "detail": {
+        "conflict": "HOST_OWNERSHIP_CONFLICT"
+      }
+    },
+    {
+      "id": "B5-13",
+      "title": "retry not before due time",
+      "pass": true,
+      "detail": {
+        "first_retries": 1,
+        "skipped": 1,
+        "synced_after_due": 1
+      }
+    },
+    {
+      "id": "B5-14",
+      "title": "response loss then duplicate",
+      "pass": true,
+      "detail": {
+        "remote_events": 1,
+        "duplicate_event_id": "01a26d78-4dc7-73a5-ba7e-c19fc4a80a76"
+      }
+    },
+    {
+      "id": "B5-15",
+      "title": "PID/start ticks unverifiable",
+      "pass": true,
+      "detail": {
+        "attempt": "unknown",
+        "run": "quarantined",
+        "auto_kill": false
+      }
+    },
+    {
+      "id": "B5-16",
+      "title": "scientific original protection",
+      "pass": true,
+      "detail": {
+        "sha256_unchanged": "957ff053480e9f0e3388de11874340da78178421588e057e9eabb7632b922f40",
+        "path_guard": "EVENT_RELATIVE_PATH_INVALID"
+      }
+    },
+    {
+      "id": "B5-17",
+      "title": "runtime validator and JSON Schema cross-check",
+      "pass": true,
+      "detail": {
+        "schema_valid": 1,
+        "runtime_rejections": [
+          "T14_IDEMPOTENCY_MISMATCH",
+          "T14_RECORD_SHA256_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "B5-18",
+      "title": "immutable event and mutable sync state",
+      "pass": true,
+      "detail": {
+        "event_unchanged": true,
+        "sync_status": "synced"
+      }
+    },
+    {
+      "id": "B5-19",
+      "title": "run/attempt status vocabulary and transitions",
+      "pass": true,
+      "detail": {
+        "run_statuses": 9,
+        "attempt_statuses": 9
+      }
+    },
+    {
+      "id": "B5-20",
+      "title": "late or duplicate attempt_started cannot overwrite current attempt",
+      "pass": true,
+      "detail": {
+        "local_guard": "ATTEMPT_ALREADY_STARTED",
+        "current_attempt": "01a26d78-4e73-7d7d-800d-d6252407e000",
+        "late_first": 1,
+        "late_duplicate": 2
+      }
+    }
+  ]
+}

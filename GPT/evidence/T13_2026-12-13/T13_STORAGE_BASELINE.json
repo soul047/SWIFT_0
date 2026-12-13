@@ -1,0 +1,122 @@
+{
+  "d_root": {
+    "df": {
+      "available": "915G",
+      "size": "932G",
+      "use_percent": "2%",
+      "used": "17G"
+    },
+    "du": "0",
+    "exists": true,
+    "file_count": 0,
+    "inventory_status": "INVENTORY_COMPLETE",
+    "path": "/mnt/d/SWIFT_DATA"
+  },
+  "decisions": {
+    "additional_ssd_or_nas": "DEFERRED",
+    "backup_completion_claim": "NOT_ALLOWED_UNTIL_RESTORE_AND_SHA256_VERIFICATION",
+    "d_control_plane": "NOT_ALLOWED",
+    "d_role": "RENDER_AND_LARGE_TEMPORARY_DATA_ONLY",
+    "google_cloud_backup": "ADOPTED_AS_INDEPENDENT_BACKUP_CANDIDATE_NOT_YET_VERIFIED",
+    "wsl_ext4_compute_environment": "KEEP"
+  },
+  "missing_evidence": [
+    "WSL ext4 lsblk output",
+    "Get-PhysicalDisk cross-check",
+    "Filesystem semantics write test (requires separate approval)",
+    "SQLite backup API and restore-to-scratch drill",
+    "Google Drive upload, re-download, and SHA-256 comparison"
+  ],
+  "notes": [
+    "No write test was executed on the user PC.",
+    "No existing scientific data, RUN_DIR, Registry/RUNS_ROOT, Supabase resource, or historical evidence was modified.",
+    "D: is recorded as a data plane only; WSL ext4 remains the control-plane candidate.",
+    "fsync success alone is not evidence of power-loss durability.",
+    "WSL ext4 FSTYPE, source, target, mount options, and df were supplied by the user on 2026-12-13; Manus did not execute them on the user PC.",
+    "WSL ext4 950 GiB is guest free space, not Windows C: free space. Host capacity limits are C: 73.200 GiB free and D: 914.765 GiB free.",
+    "Stage 1 read-only baseline is recorded; write semantics, SQLite backup/restore, and Google Drive verification remain pending."
+  ],
+  "recorded_at": "2026-12-13T17:17:00+09:00",
+  "schema_version": "t13.storage_baseline.v1",
+  "source": {
+    "manus_executed_on_user_pc": false,
+    "note": "The user supplied the Windows/WSL read-only outputs. Manus recorded and checked them; Manus did not run commands on the user PC.",
+    "reported_by": "user",
+    "type": "user_wsl_terminal_report"
+  },
+  "stage1_status": "READONLY_BASELINE_RECORDED",
+  "windows": {
+    "c": {
+      "disk_number": 1,
+      "drive_letter": "C:",
+      "filesystem": "NTFS",
+      "free_bytes": 78598094848,
+      "free_gib": 73.2,
+      "free_percent": 15.399,
+      "health_status": "Healthy",
+      "media": "SATA SSD",
+      "model": "TS512GSSD370S",
+      "operational_status": "Online",
+      "partition_style": "GPT",
+      "volume_bytes": 510399922176,
+      "volume_gib": 475.347
+    },
+    "d": {
+      "disk_number": 0,
+      "drive_letter": "D:",
+      "filesystem": "NTFS",
+      "free_bytes": 982221049856,
+      "free_gib": 914.765,
+      "free_percent": 98.204,
+      "health_status": "Healthy",
+      "media": "SATA HDD",
+      "model": "WDC WD10EZEX-22MFCA0",
+      "operational_status": "Online",
+      "partition_style": "GPT",
+      "used_bytes": 17965260800,
+      "used_gib": 16.731,
+      "volume_bytes": 1000186310656,
+      "volume_gib": 931.496
+    },
+    "physical_relationship": {
+      "evidence": [
+        "C: is Disk 1, D: is Disk 0.",
+        "C: model is TS512GSSD370S (SATA SSD); D: model is WDC WD10EZEX-22MFCA0 (SATA HDD).",
+        "Volume sizes differ: C: 475.347 GiB, D: 931.496 GiB."
+      ],
+      "limitations": [
+        "Windows DiskNumber can change after hardware or controller changes; model and size were used as corroboration.",
+        "A separate Get-PhysicalDisk cross-check was not supplied in this report.",
+        "Different disks do not prove independence from a shared controller, enclosure, power supply, or backup account."
+      ],
+      "verdict": "C_D_DIFFERENT_PHYSICAL_DISK"
+    }
+  },
+  "wsl": {
+    "capacity_note": "WSL ext4 reports 950 GiB available inside the guest. Windows host free space is 78,598,094,848 bytes on C: and 982,221,049,856 bytes on D:. The 96 MiB probe is small, but the host free space must be checked before any write test.",
+    "d_mount": {
+      "fstype": "9p",
+      "options": "rw,noatime,aname=drvfs;path=D:\\;uid=1000;gid=1000;symlinkroot=/mnt/,cache=0x",
+      "source": "D:\\",
+      "status": "RECORDED",
+      "target": "/mnt/d"
+    },
+    "ext4": {
+      "df": {
+        "available": "950G",
+        "size": "1007G",
+        "use_percent": "1%",
+        "used": "6.4G"
+      },
+      "fstype": "ext4",
+      "lsblk": "UNVERIFIED",
+      "manus_executed_on_user_pc": false,
+      "note": "950 GiB is guest ext4 free space; it is not Windows C: free space. Actual capacity limits are based on Windows host storage.",
+      "options": "rw,relatime,discard,errors=remount-ro,data=ordered",
+      "reported_by": "user",
+      "source": "/dev/sdd",
+      "status": "RECORDED",
+      "target": "/"
+    }
+  }
+}

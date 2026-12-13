@@ -42,7 +42,7 @@ Schema migrations must be checked into Git. Avoid schema changes made only in th
 WSL ext4 holds the local Registry, locks and durable event outbox. A small SQLite journal or append-only JSONL outbox may be used after a separate design decision and tests.
 
 1. Wrapper writes a local event with stable event_id/idempotency_key before attempting remote sync.
-2. Remote insert uses idempotency constraints/upsert semantics that do not overwrite immutable event payloads.
+2. Remote insert goes through the single `t14_ingest_event` RPC. The RPC uses idempotency constraints and never overwrites immutable event payloads. PCs do not direct-upsert tables.
 3. On network/DB failure, event remains pending locally and the job records the sync failure.
 4. Reconnect replays pending events; duplicate delivery has one logical effect.
 5. Local reservation/lock must still reject duplicate RUN_ID even if Supabase is offline.
@@ -63,7 +63,8 @@ Redact tokens, API keys, passwords, service-role keys, signed URLs and sensitive
 - Create the project under the user's/minhoo's Supabase account; the user performs account creation and connection approval.
 - Enable RLS for application-facing tables by default.
 - Use least-privilege roles and policies; separate read-only dashboard access from writer/service operations.
-- Service-role key is server-side only, never in Git, browser JavaScript, command logs or manifests.
+- PCs use a host-scoped limited JWT plus the anon public key and may only execute `t14_ingest_event`; table direct DML is denied.
+- Service-role key is server-side migration/admin only, never on a PC, in Git, browser JavaScript, command logs or manifests.
 - Local credentials use a permission-restricted environment file/secret store, excluded from Git.
 - Test both allowed and denied access with separate identities before connecting SWIFT.
 - Do not assume backup/PITR/retention features; verify them against the selected plan.

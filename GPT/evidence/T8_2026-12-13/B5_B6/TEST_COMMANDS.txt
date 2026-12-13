@@ -1,0 +1,72 @@
+T14 B5/B6 evidence test commands
+Date: 2026-12-13 (KST)
+Repo: /home/ubuntu/T12_work/t12_commit_clone_20261213
+Branch: t8/phase3-safety-v2
+B5 base HEAD: 6f444d6fdbbaa33882843c8b9a743b237e927ba7
+B5 commit: f3ff84073e51c22b5d9b512d7993b0602828aab1
+B6 base HEAD: f3ff84073e51c22b5d9b512d7993b0602828aab1
+
+Environment:
+- Linux Sandbox aarch64
+- Python 3.12.3
+- jsonschema 4.26.0 in /home/ubuntu/T12_work/t14venv for schema/B5 validator tests
+
+1) B5 20/20
+cd /home/ubuntu/T12_work/t12_commit_clone_20261213
+rm -rf /tmp/t14-b5-fix3
+PYTHONPATH=GPT/scripts/t8 /home/ubuntu/T12_work/t14venv/bin/python \
+  GPT/scripts/t8/t14/tests/run_t14_b5_tests.py \
+  --scratch /tmp/t14-b5-fix3 \
+  --report /tmp/T14_B5_FIX3.json
+Result: overall_pass=true, passed=20, total=20, failed=0
+
+2) B6 12/12
+cd /home/ubuntu/T12_work/t12_commit_clone_20261213
+rm -rf /tmp/t14-b6-fix3
+PYTHONPATH=GPT/scripts/t8 python3 \
+  GPT/scripts/t8/t14/tests/run_t14_b6_tests.py \
+  --scratch /tmp/t14-b6-fix3 \
+  --report /tmp/T14_B6_FIX3.json
+Result: overall_pass=true, passed=12, total=12, failed=0
+
+3) Existing B3/B4/Fault 52/52
+cd /home/ubuntu/T12_work/t12_commit_clone_20261213
+rm -rf /tmp/t14-52-b5b6
+PYTHONPATH=GPT/scripts/t8 python3 \
+  GPT/scripts/t8/t14/tests/run_t14_runtime_tests.py \
+  --scratch /tmp/t14-52-b5b6 \
+  --report /tmp/T14_52_B5B6.json
+Result: b3 12/12, b4 25/25, fault 15/15
+
+4) T8 46/46
+cd /home/ubuntu/T12_work/t12_commit_clone_20261213
+rm -rf /tmp/t8-b5b6-scratch2 /tmp/t8-b5b6-reports2
+python3 GPT/scripts/t8/run_tests.py \
+  --scratch /tmp/t8-b5b6-scratch2 \
+  --report-dir /tmp/t8-b5b6-reports2
+Result: phase2 13/13, phase3 17/17, safety 16/16
+
+5) T14 schema 11/11 (historical harness copied to /tmp)
+cp GPT/evidence/T8_2026-12-12/T14_EVENT_SCHEMA_NEGATIVE_TEST.py \
+  /tmp/T14_EVENT_SCHEMA_NEGATIVE_TEST_b5b6.py
+# In the /tmp copy only:
+#   REPO_ROOT = Path("/home/ubuntu/T12_work/t12_commit_clone_20261213")
+#   REPORT_PATH = Path("/tmp/T14_SCHEMA_B5B6.json")
+/home/ubuntu/T12_work/t14venv/bin/python /tmp/T14_EVENT_SCHEMA_NEGATIVE_TEST_b5b6.py
+Result: positive 4/4, negative 7/7, overall=true
+
+6) WSL dry-run (temp-only)
+cd /home/ubuntu/T12_work/t12_commit_clone_20261213
+rm -rf /tmp/t14-wsl-dryrun-b5b6
+PYTHONPATH=GPT/scripts/t8 python3 \
+  GPT/scripts/t8/t14/tests/t14_wsl_dryrun.py \
+  --root /tmp/t14-wsl-dryrun-b5b6 \
+  --report /tmp/T14_WSL_DRYRUN_B5B6.json
+Result: status=PASS, run_status=completed, attempt_status=completed,
+        artifact_event_count=4, sync 7/7, auto_kill=false,
+        auto_restart=false, swift_invoked=false, supabase_connected=false
+
+Historical evidence protection:
+- GPT/evidence/T8_2026-12-12/T14_EVENT_SCHEMA_NEGATIVE_TEST.py was not modified.
+- GPT/evidence/T8_2026-12-12/T14_EVENT_SCHEMA_NEGATIVE_TESTS.json was not modified.
+- Existing B3/B4 evidence files under GPT/evidence/T8_2026-12-13/ were not modified.

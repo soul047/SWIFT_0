@@ -1,0 +1,17 @@
+# T8 2026-12-12 clean-clone verification
+checked_at_utc=2026-12-12T12:26:07Z
+repo=clean_clone_apply
+head=e911636911ea7b929d09c730da91eb981d756821
+patch_order=T12_closure_and_status.patch,T8_github_reproducibility_and_safety.patch
+python=Python 3.12.3
+swift_processes=0
+wsl_home_present=no
+operational_registry_present=no
+scratch=clean_clone_apply_run
+phase2_exit=0
+phase3_exit=0
+safety_exit=0
+overall_pass=True
+no_real_swift=confirmed_by_fixture_only_and_process_check
+no_supabase_connection=confirmed_no_network_call_in_test_code
+no_operational_registry=confirmed_path_absent_or_untouched

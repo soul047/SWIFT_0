@@ -1,0 +1,69 @@
+{
+  "schema": "t14.b7_1.historical_regression.v1",
+  "date": "2026-12-13",
+  "code_commit": "79017b165ddcf167d389e07768631133bc0f407b",
+  "sandbox_only": true,
+  "operational_wsl_applied": false,
+  "swift_invoked": false,
+  "supabase_connected": false,
+  "new_b7": {
+    "passed": 17,
+    "total": 17,
+    "overall_pass": true,
+    "tests": [
+      "B7-01",
+      "B7-02",
+      "B7-03",
+      "B7-04",
+      "B7-05",
+      "B7-06",
+      "B7-07",
+      "B7-08",
+      "B7-09",
+      "B7-10",
+      "B7-11",
+      "B7-12",
+      "B7-13",
+      "B7-14",
+      "B7-15",
+      "B7-16",
+      "B7-17"
+    ]
+  },
+  "historical_153": {
+    "total": 153,
+    "passed": 153,
+    "overall_pass": true,
+    "groups": {
+      "b7_historical": {
+        "passed": 12,
+        "total": 12
+      },
+      "b5": {
+        "passed": 20,
+        "total": 20
+      },
+      "b6": {
+        "passed": 12,
+        "total": 12
+      },
+      "b3_b4_fault": {
+        "passed": 52,
+        "total": 52
+      },
+      "t8": {
+        "passed": 46,
+        "total": 46
+      },
+      "t14_schema": {
+        "passed": 11,
+        "total": 11
+      }
+    }
+  },
+  "wsl_temp_only_dryrun": {
+    "status": "PASS",
+    "run_status": "completed",
+    "attempt_status": "completed"
+  }
+}

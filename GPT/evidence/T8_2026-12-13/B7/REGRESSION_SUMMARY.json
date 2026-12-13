@@ -1,0 +1,82 @@
+{
+  "evidence_schema": "1.0",
+  "generated_utc": "2026-12-13T04:57:00Z",
+  "scope": "isolated sandbox regression after B7; no SWIFT computation",
+  "groups": {
+    "b7": {
+      "passed": 12,
+      "total": 12,
+      "failed": 0,
+      "overall": true
+    },
+    "b5": {
+      "passed": 20,
+      "total": 20,
+      "failed": 0,
+      "overall": true
+    },
+    "b6": {
+      "passed": 12,
+      "total": 12,
+      "failed": 0,
+      "overall": true
+    },
+    "runtime_b3_b4_fault": {
+      "b3": {
+        "passed": 12,
+        "total": 12,
+        "failed": 0
+      },
+      "b4": {
+        "passed": 25,
+        "total": 25,
+        "failed": 0
+      },
+      "fault": {
+        "passed": 15,
+        "total": 15,
+        "failed": 0
+      }
+    },
+    "runtime_total": {
+      "passed": 52,
+      "total": 52,
+      "overall": true
+    },
+    "t8": {
+      "phase2": {
+        "passed": 13,
+        "total": 13,
+        "gate": true
+      },
+      "phase3": {
+        "passed": 17,
+        "total": 17,
+        "gate": true
+      },
+      "safety": {
+        "passed": 16,
+        "total": 16,
+        "gate": true
+      },
+      "overall": true
+    },
+    "t14_schema": {
+      "positive_passed": 4,
+      "positive_total": 4,
+      "negative_passed": 7,
+      "negative_total": 7,
+      "overall": true
+    },
+    "wsl_dryrun": {
+      "status": "PASS",
+      "run_status": "completed",
+      "attempt_status": "completed",
+      "sync_considered": 7,
+      "sync_synced": 7,
+      "chain_ok": true,
+      "swift_invoked": false,
+      "supabase_connected": false
+    }
+  }
+}

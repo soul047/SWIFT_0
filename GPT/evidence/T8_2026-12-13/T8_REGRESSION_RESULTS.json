@@ -1,0 +1,102 @@
+{
+  "generated_utc": "2026-12-13T02:43:12Z",
+  "overall_pass": true,
+  "phase2": {
+    "gate": true,
+    "optional_passed": 2,
+    "optional_total": 2,
+    "passed": 13,
+    "required_passed": 11,
+    "required_total": 11,
+    "total": 13
+  },
+  "phase3": {
+    "failed": 0,
+    "gate": true,
+    "passed": 17,
+    "phase2_regression": "13/13",
+    "total": 17
+  },
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "repo_root": "/home/ubuntu/T12_work/t12_commit_clone_20261213",
+  "safety": {
+    "failed": 0,
+    "gate": true,
+    "passed": 16,
+    "total": 16
+  },
+  "schema_version": "1.0",
+  "scratch": "/tmp/t8-regression-final2/scratch",
+  "source_hashes": {
+    "GPT/scripts/t8/phase2/manifest_validator.py": "4356581826faf41b1ee622a8aa8f21eed7c00ac9e191ccedd8d2076e44af4f46",
+    "GPT/scripts/t8/phase2/preflight_validator.py": "311278581c6b40d9d5c159d3f7e7cc1288a997148e354eeac592fb284cb2b6fb",
+    "GPT/scripts/t8/phase2/run_phase2_tests.py": "93ec20246c759c0c43a37fc6334914f3f16cfbd37edef91cde4888a4933175da",
+    "GPT/scripts/t8/phase2/t8_common.py": "5647bbf95aa1c29b10d0c633cdb5ee4a273507d1ab6b5c2ed0750744d26722cc",
+    "GPT/scripts/t8/phase3/build_evidence.py": "44d521e6aed9efa172ff283859ed19e0ded4ea7670c7972641e508526ea1b03c",
+    "GPT/scripts/t8/phase3/fake_swift.py": "4cc9572cd35c83f357a3aa12c71586746bfe0bb0cee45285c980807d2d057281",
+    "GPT/scripts/t8/phase3/run_phase3_tests.py": "5d6674a0b6ea17b951eecc1d7b2c5e3b39c034ce88d67901353b20d590f9a19f",
+    "GPT/scripts/t8/phase3/t8_common3.py": "d2edb3055c619246abba32a557cec9b43fc76de5b30ae89f79962d64976b96f0",
+    "GPT/scripts/t8/phase3/t8_lock.py": "d0f7c5b0d7c829b530e4c1323d469a1a1f65d63f60f711fff612423530aa220e",
+    "GPT/scripts/t8/phase3/t8_manifest.py": "9bb97a09cd320b944be22d0a5dbf4518e9c0b5a5069f2064abfa8672c07ac2c8",
+    "GPT/scripts/t8/phase3/t8_pathguard.py": "42149f807ac7548e03500bac193ba9ff508b7a441c4ca363250fb03eb3827e17",
+    "GPT/scripts/t8/phase3/t8_registry.py": "0aed1498b7e5e8d5797b43de5ea06062f2591d4e6ee28a1969c21d4bcb6f051f",
+    "GPT/scripts/t8/phase3/t8_run_guard.py": "18e14fa2b393cc048cec8aefe0d002fb97ec853f2676e247b6f95007529656bd",
+    "GPT/scripts/t8/run_tests.py": "91c03ffde83f2bf1ac8a87c726156b92e76c321bb4c68df08df7cf046658daff",
+    "GPT/scripts/t8/safety/run_safety_tests.py": "b7323c95d025c847213aef01868ece319ce432e468908a2d13f23ffa5d08121d",
+    "GPT/scripts/t8/schemas/T14_OUTBOX_EVENT_SCHEMA.json": "8635d5ab2797cef983fc242dad44482dd2cc3a328adee2d4571c96631e1fca00",
+    "GPT/scripts/t8/schemas/T8_HOST_PROFILE_SCHEMA.json": "ba5b8b0baf78aeeae2e2a3c14ab7aa3d7f46ca8fbad6608f9a497fa94b7b47d9",
+    "GPT/scripts/t8/schemas/T8_HOST_PROFILE_SCHEMA_V2.json": "dc0c641fa1ee46e1e6b5981bdd20bdf6249615a6ce886583f625a3abc62254f5",
+    "GPT/scripts/t8/schemas/T8_MANIFEST_SCHEMA.json": "e888a7cef7f24fc41526ea59e1f885fae21a37f7fa92be36dea9d8ef2c13443e",
+    "GPT/scripts/t8/schemas/T8_REGISTRY_SCHEMA.json": "39a65f925a469998cfc1b76ef313bcaa6833fe79001c99cc377106ca6d362a45",
+    "GPT/scripts/t8/t14/__init__.py": "3830982ece38899415fbf3b93dea1b719a20d701fc2d0e0ea9e3393426444029",
+    "GPT/scripts/t8/t14/events.py": "950bfb1fbe8daf791b14d9901aaccb6bf2b6b42c10ffd78683dd9d9bc95aa1ca",
+    "GPT/scripts/t8/t14/ids.py": "576d90e3d4836baddd0e71337001a6c8d345985083c93543d8eadd5ce3932941",
+    "GPT/scripts/t8/t14/profile.py": "db39b98682431cceb17ae8ab4a81f5c76fe4483d38e62ac5986c75c5165af3ad",
+    "GPT/scripts/t8/t14/sqlite_store.py": "3a01449c60b67764d50ccaf574d8922f65a2d31d7773a9f8c9b3eda63941267c",
+    "GPT/scripts/t8/t14/sync.py": "7bdc1a1c2076d04076aaa69e0f4c695d42508ce3d56e3db5c95181056d5b8c5f",
+    "GPT/scripts/t8/t14/tests/fault_child.py": "3fc6ef882568779652c9bc9dc08596c5b72a4f0b8cf32f4ea477019ea1e55133",
+    "GPT/scripts/t8/t14/tests/run_t14_runtime_tests.py": "48f86e956f0f0fdf955c0010284d9b2e51155d1f332927129308eb6a7d1f1ff5"
+  },
+  "steps": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/home/ubuntu/T12_work/t12_commit_clone_20261213/GPT/scripts/t8/phase2/run_phase2_tests.py"
+      ],
+      "cwd": "/tmp/t8-regression-final2/scratch/phase2",
+      "duration_seconds": 0.926,
+      "exit_code": 0,
+      "name": "phase2",
+      "started_utc": "2026-12-13T02:42:27Z",
+      "stderr": "/tmp/t8-regression-final2/scratch/phase2/phase2.stderr.log",
+      "stdout": "/tmp/t8-regression-final2/scratch/phase2/phase2.stdout.log"
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/home/ubuntu/T12_work/t12_commit_clone_20261213/GPT/scripts/t8/phase3/run_phase3_tests.py"
+      ],
+      "cwd": "/tmp/t8-regression-final2/scratch/phase3",
+      "duration_seconds": 27.197,
+      "exit_code": 0,
+      "name": "phase3",
+      "started_utc": "2026-12-13T02:42:55Z",
+      "stderr": "/tmp/t8-regression-final2/scratch/phase3/phase3.stderr.log",
+      "stdout": "/tmp/t8-regression-final2/scratch/phase3/phase3.stdout.log"
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/home/ubuntu/T12_work/t12_commit_clone_20261213/GPT/scripts/t8/safety/run_safety_tests.py"
+      ],
+      "cwd": "/tmp/t8-regression-final2/scratch/safety",
+      "duration_seconds": 17.226,
+      "exit_code": 0,
+      "name": "safety",
+      "started_utc": "2026-12-13T02:43:12Z",
+      "stderr": "/tmp/t8-regression-final2/scratch/safety/safety.stderr.log",
+      "stdout": "/tmp/t8-regression-final2/scratch/safety/safety.stdout.log"
+    }
+  ],
+  "suite": "t8-clean-clone"
+}

@@ -1,7 +1,7 @@
 # T8 읽기 전용 사전점검 — 재실행 방지·RUN_ID·로그·백업
 
 작성: Manus, 2026-12-03  
-상태: **WSL preflight 실행 결과 수신(PASS=13/FAIL=0/WARN=10); Phase 2/3 Sandbox 보고 PASS; T12 CLOSED (2026-12-12); T8 OPEN; WSL 실제 적용 및 ext4 실증 대기**  
+상태: **WSL preflight 실행 결과 수신(PASS=13/FAIL=0/WARN=10); Phase 2/3 Sandbox 보고 PASS; T12 CLOSED (2026-12-12); T8 B1 46/46·B2 11/11 clean clone PASS; T8 OPEN; WSL 실제 적용 및 ext4 실증 대기**  
 원칙: 이번 단계는 T8 구현이 아니다. WSL 프로젝트 파일·HDF5·YAML·SWIFT·viewer를 수정하지 않고 현재 상태만 읽는다.
 
 ## 1. T8 목표와 이번 단계의 경계
@@ -161,3 +161,11 @@ WSL 출력이 오면 다음 순서로 판정한다.
 - `D:\SWIFT_DATA`는 렌더링 작업·대용량 임시 파일·최종 MP4 우선 영역이다. 과학 원본은 WSL ext4에 유지하며 자동 이전하지 않는다. T13에서 filesystem/I/O/capacity를 검증한다.
 
 아래 2026-12-04 기록은 역사값으로 보존하며, 최신 T12/T8/Supabase/D 판정은 이 9절을 따른다.
+
+## 10. 2026-12-12 T8 B1/B2 개발 브랜치 통합
+
+- 기준 master는 `eaaec43ea322634c16f98406356ed1b64d8722aa`다. T8 작업 브랜치는 `t8/phase3-safety-v2`이며 B1과 B2 commit을 분리한다.
+- B1 검증: Phase 2 **13/13**, Phase 3 **17/17**, Safety S01–S16 **16/16**, 전체 **46/46 PASS**. ChatGPT 독립 42/42 JSON은 역사적 독립 검증 증거로 별도 보존한다.
+- B2 검증: T14 positive **4/4**, negative **7/7**, 합계 **11/11 PASS**. JSONL Outbox를 유지하고 SQLite 통합은 별도 승인 전 DEFERRED다.
+- `t8_pathguard.py`의 output/input 역할 분리와 command YAML binding 수정, S13–S16, fd 기반 binary exec, early failure manifest 보완이 B1에 포함된다. Host Profile/전역 ID/Outbox 계약은 B2에 포함된다.
+- T8은 계속 **OPEN**이다. WSL ext4 재시험, last-good 정책, early failure manifest WSL 확인, binary TOCTOU 잔여 창, O-01 실제 Registry/RUNS_ROOT 생성, Supabase schema/RLS는 별도 Gate다. 실제 SWIFT 계산, WSL 운영 적용, 기존 과학 데이터 변경, Supabase 실제 변경, master merge는 수행하지 않는다.

@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:swift0:t8:registry:1.0",
+  "title": "SWIFT_0 T8 RUN Registry",
+  "description": "Append-only registry of canonical SWIFT_0 runs. run_id and alias uniqueness are validator rules because JSON Schema cannot express cross-record uniqueness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "updated_utc",
+    "last_known_good_sha256",
+    "runs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "updated_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_known_good_sha256": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/run"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "utc",
+        "status",
+        "by",
+        "reason"
+      ],
+      "properties": {
+        "utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "running",
+            "completed",
+            "failed",
+            "aborted",
+            "quarantined",
+            "unknown"
+          ]
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "reservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner_pid",
+        "host",
+        "lock_path",
+        "token",
+        "created_utc"
+      ],
+      "properties": {
+        "owner_pid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "host": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lock_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "token": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "aliases",
+        "stage",
+        "body",
+        "legacy_dir",
+        "current_dir_content",
+        "run_dir",
+        "execution_status",
+        "data_status",
+        "scientific_verdict",
+        "manifest_scope",
+        "manifest_path",
+        "manifest_sha256",
+        "sha256sums_path",
+        "created_utc",
+        "status_history"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "^swift0-(ic|settle|impact|analysis)-[0-9]{8}-[0-9]{2}(_(target|impactor|combined))?$"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "stage": {
+          "enum": [
+            "ic",
+            "settle",
+            "impact",
+            "analysis"
+          ]
+        },
+        "body": {
+          "enum": [
+            null,
+            "target",
+            "impactor",
+            "combined"
+          ]
+        },
+        "legacy_dir": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "current_dir_content": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run_dir": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "execution_status": {
+          "enum": [
+            "planned",
+            "running",
+            "completed",
+            "failed",
+            "aborted",
+            "quarantined",
+            "unknown"
+          ]
+        },
+        "data_status": {
+          "enum": [
+            "intact",
+            "intact_unverified",
+            "partial",
+            "lost",
+            "unknown",
+            "quarantined"
+          ]
+        },
+        "scientific_verdict": {
+          "enum": [
+            "engineering_pass_scientific_fail",
+            "engineering_pass_scientific_conditional_pass",
+            "pass",
+            "unverified",
+            "not_applicable"
+          ]
+        },
+        "manifest_scope": {
+          "enum": [
+            "planned_reservation",
+            "run_dir",
+            "legacy",
+            null,
+            "early_failure"
+          ]
+        },
+        "manifest_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "manifest_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sha256sums_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "primary_yaml": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "started_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "ended_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "mixed_evidence": {
+          "type": "boolean",
+          "default": false
+        },
+        "reservation": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/reservation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "status_history": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/status_event"
+          }
+        }
+      }
+    }
+  }
+}

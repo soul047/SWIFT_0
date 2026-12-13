@@ -1,0 +1,32 @@
+B5 commit f3ff84073e51c22b5d9b512d7993b0602828aab1 diffstat:
+f3ff84073 feat(t8): add T14 B5 consistency and sync hardening
+ GPT/docs/T14_OUTBOX_EVENT_CONTRACT.md              |   26 +-
+ GPT/docs/T14_SUPABASE_INTERFACE_CONTRACT.md        |   24 +-
+ GPT/evidence/T8_2026-12-13/B5_B6/DIFFSTAT.txt      |   12 +
+ GPT/evidence/T8_2026-12-13/B5_B6/README.md         |  124 ++
+ GPT/evidence/T8_2026-12-13/B5_B6/SHA256SUMS        |    8 +
+ GPT/evidence/T8_2026-12-13/B5_B6/SOURCE_SHA256SUMS |    8 +
+ .../B5_B6/T14_52_REGRESSION_RESULTS.json           |  793 ++++++++++++
+ .../T8_2026-12-13/B5_B6/T14_B5_RESULTS.json        |  223 ++++
+ .../B5_B6/T14_SCHEMA_REGRESSION_RESULTS.json       |  187 +++
+ .../B5_B6/T8_46_REGRESSION_RESULTS.json            |  107 ++
+ GPT/evidence/T8_2026-12-13/B5_B6/TEST_COMMANDS.txt |   50 +
+ GPT/scripts/t8/t14/events.py                       |   22 +-
+ GPT/scripts/t8/t14/sqlite_store.py                 | 1322 ++++++++++++++++++--
+ GPT/scripts/t8/t14/state.py                        |  130 ++
+ GPT/scripts/t8/t14/sync.py                         |  677 ++++++++--
+ GPT/scripts/t8/t14/tests/run_t14_b5_tests.py       |  817 ++++++++++++
+ 16 files changed, 4287 insertions(+), 243 deletions(-)
+
+B6 tracked modifications after B5 (diffstat):
+ GPT/docs/T14_LOCAL_FIRST_IMPLEMENTATION_PLAN.md | 23 +++++++++--
+ GPT/docs/T14_RUNTIME_PROTOTYPE_DESIGN.md        | 22 ++++++++---
+ GPT/scripts/t8/t14/README.md                    | 52 +++++++++++++++++++++----
+ 3 files changed, 81 insertions(+), 16 deletions(-)
+
+B6 untracked files (line counts):
+  612 GPT/scripts/t8/t14/runner.py
+  530 GPT/scripts/t8/t14/tests/run_t14_b6_tests.py
+  146 GPT/scripts/t8/t14/tests/t14_wsl_dryrun.py
+  100 GPT/docs/T14_WSL_DRYRUN.md
+ 1388 total

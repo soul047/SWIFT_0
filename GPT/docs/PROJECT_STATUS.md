@@ -1,6 +1,6 @@
 # 프로젝트 현황
 
-기준일: 2026-12-12
+기준일: 2026-12-13
 
 ## 2026-12-12 T12 종료 최신 상태
 
@@ -8,10 +8,19 @@
 - T4-1: **NOT_RECOVERED / SEARCH_CLOSED_BY_USER**. 현재 41개 중 원본 7개 보존, 2026-12-03 재실행 덮어쓰기 34개. VSS/File History/외장 백업에서 사고 이전 사본은 확인되지 않았다.
 - T4-2: **43/43 파일 존재**, **35/43 과거 SHA 기준선**, **T24 33/33 MATCH**, mismatch 0, **no-baseline 8**, Historical **CONDITIONAL**.
 - T4-2 Scientific: **CONDITIONAL PASS 유지**. 90% 비결합 기준은 완화하지 않는다.
-- T8: **OPEN**. T12 종료 시점 Sandbox 시험은 Phase 2 13/13 + Phase 3 17/17 = **30/30**이며 역사적 스냅샷이다. WSL ext4 적용·검증은 아직 없다.
+- T8: **OPEN**. T12 종료 시점 Sandbox 시험은 Phase 2 13/13 + Phase 3 17/17 = **30/30**이며 역사적 스냅샷이다. B1/B2 개발 브랜치에서는 Phase 2 13/13, Phase 3 17/17, Safety 16/16, 전체 **46/46 PASS**와 T14 계약 **11/11 PASS**를 재확인했다. WSL 회귀 시험 **158/158 PASS**, Manus 독립 증거 검증 **45/45 PASS**, 판정 **WSL_RUNTIME_PROTOTYPE_VALIDATED / OPERATIONAL_ADOPTION_DEFERRED**가 기록됐다.
 - Supabase `swift-run-registry`: **ACTIVE_HEALTHY**, PostgreSQL 17, public tables 0, migrations 0. schema/RLS/SWIFT 연동은 아직 미구축이다.
-- `D:\SWIFT_DATA`: 렌더링 작업·대용량 임시 파일·최종 MP4 우선. 과학 원본 HDF5/Restart/YAML/log는 WSL ext4에 유지하며 자동 이전하지 않는다. T13에서 storage semantics를 검증한다.
+- `D:\SWIFT_DATA`: 렌더링 작업·대용량 임시 파일·최종 MP4 우선. 과학 원본 HDF5/Restart/YAML/log는 WSL ext4에 유지하며 자동 이전하지 않는다. T13 1단계에서 C:/D: 물리 분리, `/mnt/d` 9p mount, WSL ext4 `/dev/sdd` 950G guest free를 기록했다. D: 쓰기 의미론은 아직 미검증이다.
 - 다음 순서: **T8 → T13 → T14 → T15**. T11은 병행한다.
+
+## 2026-12-13 T13 1단계 결과
+
+- C:는 Disk 1의 TS512GSSD370S SATA SSD, NTFS, 475.347 GiB, free 73.200 GiB다. D:는 Disk 0의 WDC WD10EZEX-22MFCA0 SATA HDD, NTFS, 931.496 GiB, free 914.765 GiB다. 판정은 **`C_D_DIFFERENT_PHYSICAL_DISK`**다.
+- `/mnt/d`는 FSTYPE `9p`, `rw,noatime,...`로 mount되어 있다. `D:\SWIFT_DATA`는 존재하며 파일 0개, `du` 0, `df` 932G/17G/915G/2%다.
+- WSL ext4는 `/dev/sdd`, target `/`, FSTYPE `ext4`, mount options `rw,relatime,discard,errors=remount-ro,data=ordered`, `df` 1007G/6.4G/950G/1%로 확인됐다. 950G는 **guest 가상 여유 공간**이며, Windows host free C: 73.200 GiB, D: 914.765 GiB와 구분한다.
+- T13 읽기 전용 1단계 판정은 **`READONLY_BASELINE_RECORDED`**이다. D:는 data plane 후보일 뿐이며 control plane으로 승격하지 않는다. D: 쓰기 의미론, SQLite backup/restore, Google Drive 검증은 아직 남아 있다.
+- 파일시스템 의미론 시험 스크립트와 설계, SQLite backup/restore 계획, Google Drive 독립 백업 설계를 준비했다. 실제 사용자 PC 쓰기 시험, SQLite backup/restore, Google Drive upload/download는 아직 실행하지 않았다.
+- T13은 계속 **OPEN**이다. 실제 SWIFT 계산, 운영 Registry/RUNS_ROOT, 실제 Supabase 변경, master merge는 하지 않았다.
 
 ## 2026-12-04 운영 플랫폼 재계획
 
@@ -100,9 +109,9 @@ Error while opening file 'demo_impact_n50.hdf5'.
 | 3D 뷰어 화면 | **완료 (T5, 2026-12-03)** | `/ic` BOTH, 원시지구 101,131개·테이아 17,196개 점 구름, 단면·읽기 전용 정상 |
 | T6 충돌 스냅샷 재생 | **완료 (2026-12-03)** | 25개 스냅샷, 118,205개 입자, 충돌 애니메이션 PASS. Issue #6 CLOSED |
 | T7 MP4 | **완료 (2026-12-03 14:14)** | v2 H.264 1280×720 30 fps `yuv420p`, 25/25 PASS + 사용자 육안 PASS. Issue #7 CLOSED |
-| T8 재현성 | **OPEN — Sandbox 30/30 역사값, WSL 적용 미완료 (2026-12-12)** | Phase 2 13/13, Phase 3 17/17 = 30/30; WSL preflight 13/0/10 WARN; T24 33/33; 실제 WSL Registry/Supabase schema/D: 연동 미적용 |
+| T8 재현성 | **OPEN — Sandbox 46/46, T14 계약 11/11, WSL runtime prototype 158/158, operational adoption deferred** | B1 Phase 2 13/13 + Phase 3 17/17 + Safety 16/16 = 46/46; B2 T14 positive 4/4 + negative 7/7 = 11/11; T12 종료 시점 30/30은 역사값. WSL 회귀 158/158 PASS, Manus 독립 증거 검증 45/45 PASS, WSL_RUNTIME_PROTOTYPE_VALIDATED / OPERATIONAL_ADOPTION_DEFERRED; 실제 WSL Registry/Supabase schema/D: 연동 미적용 |
 | T12 T4-1 복구·T4-2 baseline | **CLOSED (2026-12-12)** | T4-1 NOT_RECOVERED / SEARCH_CLOSED_BY_USER; T4-2 43/43, 35/43 기준선, T24 33/33, no-baseline 8, CONDITIONAL |
-| T13 D:\\SWIFT_DATA 저장소 | **OPEN — P2** | D: 생성 보고; WSL mount/I/O/filesystem semantics 검증 대기 |
+| T13 D:\\SWIFT_DATA 저장소 | **OPEN — Stage 1 READONLY_BASELINE_RECORDED** | C:/D: different physical disks; D: 9p mount and empty root; WSL ext4 /dev/sdd 950G guest free recorded; D: write semantics, SQLite backup/restore, Google Drive verification pending |
 | T14 Supabase 영구 장부 | **OPEN — P3** | PostgreSQL schema/RLS/events/incidents/local outbox 구축 대기 |
 | T15 FHD 렌더링 | **OPEN — P4** | 1920×1080 FFmpeg streaming, 중간 PNG 장기 보관 금지 |
 
@@ -510,3 +519,14 @@ T12는 T4-1 원본을 복구한 작업이 아니다. 현재 조사 가능한 범
 T24는 2026-12-03 23:06:04 KST에 생성된 기준선이며, 2026-12-02 실행 종료 시점의 SHA를 소급 증명하지 않는다. T24 33/33 MATCH와 T4-2 35/43 기준선은 현재 비교 가능한 증거 범위의 판정이다.
 
 상세 증거: `GPT/docs/T12_CLOSURE.md`, `GPT/docs/T12_CLOSURE_REPORT.md`, `GPT/evidence/T12_2026-12-12/`.
+
+## 2026-12-12 T8 B1/B2 개발 브랜치 통합
+
+T8은 `t8/phase3-safety-v2` 개발 브랜치에서 B1과 B2로 분리한다. 기준 master는 T12 PR #22 merge commit `eaaec43ea322634c16f98406356ed1b64d8722aa`이며, T12 변경을 다시 적용하거나 덮어쓰지 않는다.
+
+| 구분 | 범위 | 검증 |
+|---|---|---|
+| B1 | T8 실행 보호 코드, Phase 2/3 시험, Safety S01–S16, 46/46 clean-clone 증거, ChatGPT 독립 42/42 JSON, 기존 설계·시험 증거, T8 상태 문서 | Phase 2 13/13, Phase 3 17/17, Safety 16/16, 전체 **46/46 PASS** |
+| B2 | T14 UUIDv7 데이터 계약, Host Profile 계약, T14 schema, Outbox·동기화 인터페이스 계약, positive/negative 시험 | T14 positive **4/4**, negative **7/7**, 합계 **11/11 PASS** |
+
+T8은 계속 **OPEN**이다. 46/46은 단일 Linux Sandbox의 clean clone 결과이며 WSL ext4 운영 PASS가 아니다. WSL 재시험, last-good 정책, early failure manifest WSL 확인, binary TOCTOU 잔여 창, O-01 실제 Registry/RUNS_ROOT 생성, Supabase schema/RLS는 별도 Gate다. 실제 SWIFT 계산, WSL 운영 적용, 기존 HDF5/YAML/log/Restart 변경, Supabase 실제 변경, master merge는 수행하지 않는다.

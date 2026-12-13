@@ -1,0 +1,153 @@
+{
+  "overall_pass": true,
+  "group": "b6",
+  "passed": 12,
+  "total": 12,
+  "failed": 0,
+  "gate": true,
+  "tests": [
+    {
+      "id": "B6-01",
+      "title": "happy path and artifact evidence",
+      "pass": true,
+      "detail": {
+        "run": "completed",
+        "attempt": "completed",
+        "artifacts": 4,
+        "synced": 7
+      }
+    },
+    {
+      "id": "B6-02",
+      "title": "crash after reservation before RUN_DIR",
+      "pass": true,
+      "detail": {
+        "run": "abandoned",
+        "run_dir_created": false,
+        "actions": [
+          {
+            "run_uid": "01a26d78-4f32-768f-b4ab-97248c3c8674",
+            "action": "sealed_abandoned",
+            "code": "RESERVATION_NOT_COMMITTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B6-03",
+      "title": "crash after RUN_DIR before manifest",
+      "pass": true,
+      "detail": {
+        "run": "failed_before_start",
+        "run_dir_preserved": true
+      }
+    },
+    {
+      "id": "B6-04",
+      "title": "crash after prepare before process",
+      "pass": true,
+      "detail": {
+        "run": "failed_before_start",
+        "manifest_preserved": true
+      }
+    },
+    {
+      "id": "B6-05",
+      "title": "crash after process start adopts live process",
+      "pass": true,
+      "detail": {
+        "recovered": "adopted_live_process",
+        "run": "completed",
+        "actions": [
+          {
+            "run_uid": "01a26d78-4f76-7889-b5b3-33ccce203083",
+            "attempt_uid": "01a26d78-4f7d-74ff-a6ca-c39d71ca9ce0",
+            "action": "adopted_live_process",
+            "code": "LIVE_PROCESS_NOT_KILLED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B6-06",
+      "title": "crash after process start dead is interrupted",
+      "pass": true,
+      "detail": {
+        "run": "interrupted",
+        "attempt": "interrupted",
+        "actions": [
+          {
+            "run_uid": "01a26d78-4fa5-7c88-9857-ca64e6b3c4be",
+            "attempt_uid": "01a26d78-4fab-7d16-8056-a044173ee178",
+            "action": "evidence_dead",
+            "code": "RUN_INTERRUPTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B6-07",
+      "title": "running crash before finish leaves live process",
+      "pass": true,
+      "detail": {
+        "recovered": "left_live",
+        "final": "aborted"
+      }
+    },
+    {
+      "id": "B6-08",
+      "title": "normal preparation recovery guard",
+      "pass": true,
+      "detail": {
+        "guard": "left_owner_alive",
+        "final": "completed"
+      }
+    },
+    {
+      "id": "B6-09",
+      "title": "abort path",
+      "pass": true,
+      "detail": {
+        "event": "attempt_aborted",
+        "run": "aborted"
+      }
+    },
+    {
+      "id": "B6-10",
+      "title": "existing RUN_DIR and science original protection",
+      "pass": true,
+      "detail": {
+        "run_dir_rejected": "RUN_DIR_EXISTS",
+        "science_unchanged": "957ff053480e9f0e3388de11874340da78178421588e057e9eabb7632b922f40"
+      }
+    },
+    {
+      "id": "B6-11",
+      "title": "fake process identity mismatch without kill",
+      "pass": true,
+      "detail": {
+        "run": "interrupted",
+        "replacement_started": false,
+        "actions": [
+          {
+            "run_uid": "01a26d78-5041-73ed-823e-537d11e377dc",
+            "attempt_uid": "01a26d78-5048-733a-990d-a7b2d9e375f1",
+            "action": "evidence_dead",
+            "code": "RUN_INTERRUPTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B6-12",
+      "title": "crash after completion preserves artifact evidence",
+      "pass": true,
+      "detail": {
+        "run": "completed",
+        "attempt": "completed",
+        "artifacts": 4,
+        "summary": "completion_pending"
+      }
+    }
+  ]
+}

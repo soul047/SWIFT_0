@@ -1,0 +1,146 @@
+{
+  "evidence_schema": "1.0",
+  "generated_utc": "2026-12-13T04:57:00Z",
+  "scope": "isolated sandbox; no SWIFT computation; no operational Registry/RUNS_ROOT; no Supabase",
+  "mechanisms": {
+    "B7-01..B7-10": "injected Python exception (RunnerFault)",
+    "B7-11": "real SIGKILL of runner process (returncode -9)",
+    "B7-12": "normal child exit (returncode 0)"
+  },
+  "report": {
+    "overall_pass": true,
+    "group": "b7",
+    "passed": 12,
+    "total": 12,
+    "failed": 0,
+    "gate": true,
+    "tests": [
+      {
+        "id": "B7-01",
+        "title": "crash before launch intent",
+        "pass": true,
+        "detail": {
+          "run": "failed_before_start",
+          "intent": false,
+          "action": "sealed_before_start"
+        }
+      },
+      {
+        "id": "B7-02",
+        "title": "crash after intent before process creation",
+        "pass": true,
+        "detail": {
+          "run": "quarantined",
+          "attempt": "unknown",
+          "code": "PROCESS_LAUNCH_AMBIGUOUS",
+          "intent_preserved": true
+        }
+      },
+      {
+        "id": "B7-03",
+        "title": "crash after process creation before evidence",
+        "pass": true,
+        "detail": {
+          "run": "quarantined",
+          "attempt": "unknown",
+          "child_alive": true,
+          "auto_kill": false
+        }
+      },
+      {
+        "id": "B7-04",
+        "title": "handshake registration before evidence adopts live",
+        "pass": true,
+        "detail": {
+          "recovered": "adopted_live_process",
+          "evidence": "PROCESS_REGISTRATION.json",
+          "final": "completed"
+        }
+      },
+      {
+        "id": "B7-05",
+        "title": "crash after evidence before SQLite commit",
+        "pass": true,
+        "detail": {
+          "recovered": "adopted_live_process",
+          "attempt_started_events": 1,
+          "final": "completed"
+        }
+      },
+      {
+        "id": "B7-06",
+        "title": "live unregistered process found by scan",
+        "pass": true,
+        "detail": {
+          "recovered": "proc_scan",
+          "child_alive": true,
+          "final": "completed"
+        }
+      },
+      {
+        "id": "B7-07",
+        "title": "PID unidentifiable is quarantined",
+        "pass": true,
+        "detail": {
+          "run": "quarantined",
+          "attempt": "unknown",
+          "child_alive": true
+        }
+      },
+      {
+        "id": "B7-08",
+        "title": "concurrent attempt and recovery are blocked",
+        "pass": true,
+        "detail": {
+          "attempt_error": "ACTIVE_ATTEMPT_EXISTS",
+          "reserve_error": "RUN_NOT_RESERVABLE",
+          "attempts": 1,
+          "run": "quarantined"
+        }
+      },
+      {
+        "id": "B7-09",
+        "title": "repeated recovery is idempotent",
+        "pass": true,
+        "detail": {
+          "first_actions": 1,
+          "second_actions": 0,
+          "events": 3
+        }
+      },
+      {
+        "id": "B7-10",
+        "title": "remote projection preserves unknown/quarantined",
+        "pass": true,
+        "detail": {
+          "remote_run": "quarantined",
+          "remote_attempt": "unknown",
+          "remote_incident": 1,
+          "synced": 3
+        }
+      },
+      {
+        "id": "B7-11",
+        "title": "real SIGKILL runner process",
+        "pass": true,
+        "detail": {
+          "runner_returncode": -9,
+          "mechanism": "SIGKILL",
+          "recovered": "adopted_live_process",
+          "attempt": "01a26dc1-b36a-7901-a65b-c1f79e98ac8f"
+        }
+      },
+      {
+        "id": "B7-12",
+        "title": "normal child exit is interrupted, not failed_before_start",
+        "pass": true,
+        "detail": {
+          "child_returncode": 0,
+          "run": "interrupted",
+          "attempt": "interrupted",
+          "not": "failed_before_start"
+        }
+      }
+    ]
+  }
+}

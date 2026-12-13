@@ -1,0 +1,11 @@
+{
+  "sandbox": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2",
+  "required_tests": 11,
+  "required_passed": 11,
+  "required_failed": 0,
+  "optional_tests": 2,
+  "optional_passed": 2,
+  "optional_failed": 0,
+  "results": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/results/phase2_results.json",
+  "table": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/results/TEST_RESULTS.md"
+}

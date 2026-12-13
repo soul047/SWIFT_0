@@ -1,0 +1,24 @@
+T8 B1 CLEAN-CLONE TEST IDENTITY
+
+date_kst: 2026-12-13
+base_commit: eaaec43ea322634c16f98406356ed1b64d8722aa
+b1_staged_tree: ed357222e4dc69711a2b26cbcf520f5267d23b61
+source: staged B1 index only, exported with `git checkout-index --all`
+test_root: /home/ubuntu/T12_work/b1_staged_tree
+test_scratch: /home/ubuntu/T12_work/b1_clean_clone_scratch
+command: python3 GPT/scripts/t8/run_tests.py --scratch /home/ubuntu/T12_work/b1_clean_clone_scratch --report-dir <evidence>/clean_clone_46_b1_20261213
+python: Python 3.12.3
+schemas_in_b1_tree: T8_MANIFEST_SCHEMA.json, T8_REGISTRY_SCHEMA.json
+excluded_from_b1: T8_HOST_PROFILE_SCHEMA.json, T14_OUTBOX_EVENT_SCHEMA.json (B2 scope)
+
+result:
+  phase2: 13/13 PASS
+  phase3: 17/17 PASS
+  safety: 16/16 PASS
+  overall: 46/46 PASS
+  overall_pass: true
+
+note:
+  `clean_clone_46/` is the earlier 2026-12-12 candidate-tree report that included
+  B2 schemas. It is preserved as historical evidence. This directory is the fresh
+  B1-only staged-index report and is the authoritative B1 clean-clone result.

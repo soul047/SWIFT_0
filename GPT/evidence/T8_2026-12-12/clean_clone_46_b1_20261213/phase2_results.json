@@ -1,0 +1,2102 @@
+{
+  "generated_kst": "2026-12-12T19:12:01+00:00",
+  "optional_failed": 0,
+  "optional_passed": 2,
+  "optional_tests": 2,
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "required_failed": 0,
+  "required_passed": 11,
+  "required_tests": 11,
+  "sandbox": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2",
+  "source_dir": "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2",
+  "source_hashes": {
+    "manifest_validator.py": "4356581826faf41b1ee622a8aa8f21eed7c00ac9e191ccedd8d2076e44af4f46",
+    "preflight_validator.py": "311278581c6b40d9d5c159d3f7e7cc1288a997148e354eeac592fb284cb2b6fb",
+    "t8_common.py": "5647bbf95aa1c29b10d0c633cdb5ee4a273507d1ab6b5c2ed0750744d26722cc"
+  },
+  "source_hashes_match_report": true,
+  "tests": [
+    {
+      "actual": "PASS",
+      "actual_code": "PASS",
+      "detail": "preflight passed; no directory was created",
+      "exit_code": 0,
+      "expected": "PASS",
+      "expected_code": "PASS",
+      "expected_exit": 0,
+      "failed_checks": [],
+      "fixture": {
+        "case": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run",
+        "new_files": [],
+        "proc": {
+          "command": [
+            "/usr/bin/python3",
+            "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2/preflight_validator.py",
+            "--registry",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/registry.json",
+            "--runs-root",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs",
+            "--run-id",
+            "swift0-impact-20261203-90",
+            "--run-dir",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs/swift0-impact-20261203-90",
+            "--inputs-json",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/inputs.json",
+            "--new-run",
+            "--json"
+          ],
+          "exit_code": 0,
+          "parse_error": null,
+          "payload": {
+            "checks": [
+              {
+                "check": "force_not_used",
+                "detail": "no --force",
+                "ok": true
+              },
+              {
+                "check": "run_id_format",
+                "detail": "swift0-impact-20261203-90",
+                "ok": true
+              },
+              {
+                "check": "run_dir_within_root",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs/swift0-impact-20261203-90",
+                "ok": true
+              },
+              {
+                "check": "registry_schema",
+                "detail": "runs=0",
+                "ok": true
+              },
+              {
+                "check": "run_id_unique",
+                "detail": "not present in registry",
+                "ok": true
+              },
+              {
+                "check": "run_dir_absent_or_empty",
+                "detail": "RUN_DIR does not exist",
+                "ok": true
+              },
+              {
+                "check": "manifest_absent",
+                "detail": "no run_manifest.json",
+                "ok": true
+              },
+              {
+                "check": "sha256sums_ok",
+                "detail": "no existing SHA256SUMS",
+                "ok": true
+              },
+              {
+                "check": "run_dir_parent",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs",
+                "ok": true
+              },
+              {
+                "check": "inputs.yaml.sha256",
+                "detail": "expected=d6acf853cbf0de801926d6d9908e9a2f5d05f5648f10e9a718f1fd2006c392c7 actual=d6acf853cbf0de801926d6d9908e9a2f5d05f5648f10e9a718f1fd2006c392c7",
+                "ok": true
+              },
+              {
+                "check": "inputs.yaml.size_bytes",
+                "detail": "expected=31 actual=31",
+                "ok": true
+              },
+              {
+                "check": "inputs.combined_hdf5.sha256",
+                "detail": "expected=098a7f62e7d1a5609d7a5dde7599475d03634472035d31a686cde57cf60710d9 actual=098a7f62e7d1a5609d7a5dde7599475d03634472035d31a686cde57cf60710d9",
+                "ok": true
+              },
+              {
+                "check": "inputs.combined_hdf5.size_bytes",
+                "detail": "expected=31 actual=31",
+                "ok": true
+              },
+              {
+                "check": "inputs.binary.sha256",
+                "detail": "expected=50a95df37b18d6c7be165a917ce5a0529ea6184df3b16fb58e00933c08cc2c02 actual=50a95df37b18d6c7be165a917ce5a0529ea6184df3b16fb58e00933c08cc2c02",
+                "ok": true
+              },
+              {
+                "check": "inputs.binary.size_bytes",
+                "detail": "expected=33 actual=33",
+                "ok": true
+              },
+              {
+                "check": "inputs_all_verified",
+                "detail": "yaml, combined_hdf5, binary",
+                "ok": true
+              },
+              {
+                "check": "no_write_performed",
+                "detail": "validator is read-only",
+                "ok": true
+              }
+            ],
+            "code": "PASS",
+            "decision": "PASS",
+            "details": {
+              "allow_empty_existing": false,
+              "force": false,
+              "new_run": true,
+              "registry": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/registry.json",
+              "resolved_run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs/swift0-impact-20261203-90",
+              "resolved_runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs",
+              "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs/swift0-impact-20261203-90",
+              "run_id": "swift0-impact-20261203-90",
+              "runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs"
+            },
+            "message": "preflight passed; no directory was created",
+            "passed": true,
+            "validator": "preflight"
+          },
+          "stderr": "",
+          "stdout": "{\n  \"checks\": [\n    {\n      \"check\": \"force_not_used\",\n      \"detail\": \"no --force\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_format\",\n      \"detail\": \"swift0-impact-20261203-90\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_dir_within_root\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs/swift0-impact-20261203-90\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"registry_schema\",\n      \"detail\": \"runs=0\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_unique\",\n      \"detail\": \"not present in registry\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_dir_absent_or_empty\",\n      \"detail\": \"RUN_DIR does not exist\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest_absent\",\n      \"detail\": \"no run_manifest.json\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"sha256sums_ok\",\n      \"detail\": \"no existing SHA256SUMS\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_dir_parent\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.yaml.sha256\",\n      \"detail\": \"expected=d6acf853cbf0de801926d6d9908e9a2f5d05f5648f10e9a718f1fd2006c392c7 actual=d6acf853cbf0de801926d6d9908e9a2f5d05f5648f10e9a718f1fd2006c392c7\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.yaml.size_bytes\",\n      \"detail\": \"expected=31 actual=31\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.combined_hdf5.sha256\",\n      \"detail\": \"expected=098a7f62e7d1a5609d7a5dde7599475d03634472035d31a686cde57cf60710d9 actual=098a7f62e7d1a5609d7a5dde7599475d03634472035d31a686cde57cf60710d9\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.combined_hdf5.size_bytes\",\n      \"detail\": \"expected=31 actual=31\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.binary.sha256\",\n      \"detail\": \"expected=50a95df37b18d6c7be165a917ce5a0529ea6184df3b16fb58e00933c08cc2c02 actual=50a95df37b18d6c7be165a917ce5a0529ea6184df3b16fb58e00933c08cc2c02\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.binary.size_bytes\",\n      \"detail\": \"expected=33 actual=33\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs_all_verified\",\n      \"detail\": \"yaml, combined_hdf5, binary\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"no_write_performed\",\n      \"detail\": \"validator is read-only\",\n      \"ok\": true\n    }\n  ],\n  \"code\": \"PASS\",\n  \"decision\": \"PASS\",\n  \"details\": {\n    \"allow_empty_existing\": false,\n    \"force\": false,\n    \"new_run\": true,\n    \"registry\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/registry.json\",\n    \"resolved_run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs/swift0-impact-20261203-90\",\n    \"resolved_runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs\",\n    \"run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs/swift0-impact-20261203-90\",\n    \"run_id\": \"swift0-impact-20261203-90\",\n    \"runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs\"\n  },\n  \"message\": \"preflight passed; no directory was created\",\n  \"passed\": true,\n  \"validator\": \"preflight\"\n}\n"
+        },
+        "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T01_valid_new_run/runs/swift0-impact-20261203-90",
+        "run_dir_exists_after": false,
+        "run_dir_file_count_after": 0,
+        "run_id": "swift0-impact-20261203-90"
+      },
+      "id": "T01",
+      "name": "정상적인 신규 RUN_ID",
+      "optional": false,
+      "status": "PASS"
+    },
+    {
+      "actual": "REJECT",
+      "actual_code": "RUN_DIR_EXISTS",
+      "detail": "RUN_DIR already exists and is not empty",
+      "exit_code": 2,
+      "expected": "REJECT",
+      "expected_code": "RUN_DIR_EXISTS",
+      "expected_exit": 2,
+      "failed_checks": [
+        {
+          "check": "run_dir_absent_or_empty",
+          "detail": "existing non-empty directory",
+          "ok": false
+        }
+      ],
+      "fixture": {
+        "case": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir",
+        "new_files": [],
+        "proc": {
+          "command": [
+            "/usr/bin/python3",
+            "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2/preflight_validator.py",
+            "--registry",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/registry.json",
+            "--runs-root",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/runs",
+            "--run-id",
+            "swift0-impact-20261203-91",
+            "--run-dir",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/runs/swift0-impact-20261203-91",
+            "--inputs-json",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/inputs.json",
+            "--new-run",
+            "--json"
+          ],
+          "exit_code": 2,
+          "parse_error": null,
+          "payload": {
+            "checks": [
+              {
+                "check": "force_not_used",
+                "detail": "no --force",
+                "ok": true
+              },
+              {
+                "check": "run_id_format",
+                "detail": "swift0-impact-20261203-91",
+                "ok": true
+              },
+              {
+                "check": "run_dir_within_root",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/runs/swift0-impact-20261203-91",
+                "ok": true
+              },
+              {
+                "check": "registry_schema",
+                "detail": "runs=0",
+                "ok": true
+              },
+              {
+                "check": "run_id_unique",
+                "detail": "not present in registry",
+                "ok": true
+              },
+              {
+                "check": "run_dir_absent_or_empty",
+                "detail": "existing non-empty directory",
+                "ok": false
+              }
+            ],
+            "code": "RUN_DIR_EXISTS",
+            "decision": "REJECT",
+            "details": {
+              "allow_empty_existing": false,
+              "force": false,
+              "new_run": true,
+              "registry": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/registry.json",
+              "resolved_run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/runs/swift0-impact-20261203-91",
+              "resolved_runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/runs",
+              "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/runs/swift0-impact-20261203-91",
+              "run_id": "swift0-impact-20261203-91",
+              "runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/runs"
+            },
+            "message": "RUN_DIR already exists and is not empty",
+            "passed": false,
+            "validator": "preflight"
+          },
+          "stderr": "",
+          "stdout": "{\n  \"checks\": [\n    {\n      \"check\": \"force_not_used\",\n      \"detail\": \"no --force\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_format\",\n      \"detail\": \"swift0-impact-20261203-91\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_dir_within_root\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/runs/swift0-impact-20261203-91\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"registry_schema\",\n      \"detail\": \"runs=0\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_unique\",\n      \"detail\": \"not present in registry\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_dir_absent_or_empty\",\n      \"detail\": \"existing non-empty directory\",\n      \"ok\": false\n    }\n  ],\n  \"code\": \"RUN_DIR_EXISTS\",\n  \"decision\": \"REJECT\",\n  \"details\": {\n    \"allow_empty_existing\": false,\n    \"force\": false,\n    \"new_run\": true,\n    \"registry\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/registry.json\",\n    \"resolved_run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/runs/swift0-impact-20261203-91\",\n    \"resolved_runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/runs\",\n    \"run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/runs/swift0-impact-20261203-91\",\n    \"run_id\": \"swift0-impact-20261203-91\",\n    \"runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/runs\"\n  },\n  \"message\": \"RUN_DIR already exists and is not empty\",\n  \"passed\": false,\n  \"validator\": \"preflight\"\n}\n"
+        },
+        "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T02_existing_run_dir/runs/swift0-impact-20261203-91",
+        "run_dir_exists_after": true,
+        "run_dir_file_count_after": 1,
+        "run_id": "swift0-impact-20261203-91"
+      },
+      "id": "T02",
+      "name": "이미 존재하는 RUN_DIR",
+      "optional": false,
+      "status": "PASS"
+    },
+    {
+      "actual": "REJECT",
+      "actual_code": "RUN_ID_DUPLICATE",
+      "detail": "RUN_ID already exists in registry (status=planned)",
+      "exit_code": 2,
+      "expected": "REJECT",
+      "expected_code": "RUN_ID_DUPLICATE",
+      "expected_exit": 2,
+      "failed_checks": [
+        {
+          "check": "run_id_unique",
+          "detail": "already registered with status=planned",
+          "ok": false
+        }
+      ],
+      "fixture": {
+        "case": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id",
+        "new_files": [],
+        "proc": {
+          "command": [
+            "/usr/bin/python3",
+            "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2/preflight_validator.py",
+            "--registry",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/registry.json",
+            "--runs-root",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/runs",
+            "--run-id",
+            "swift0-impact-20261203-92",
+            "--run-dir",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/runs/swift0-impact-20261203-92",
+            "--inputs-json",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/inputs.json",
+            "--new-run",
+            "--json"
+          ],
+          "exit_code": 2,
+          "parse_error": null,
+          "payload": {
+            "checks": [
+              {
+                "check": "force_not_used",
+                "detail": "no --force",
+                "ok": true
+              },
+              {
+                "check": "run_id_format",
+                "detail": "swift0-impact-20261203-92",
+                "ok": true
+              },
+              {
+                "check": "run_dir_within_root",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/runs/swift0-impact-20261203-92",
+                "ok": true
+              },
+              {
+                "check": "registry_schema",
+                "detail": "runs=1",
+                "ok": true
+              },
+              {
+                "check": "run_id_unique",
+                "detail": "already registered with status=planned",
+                "ok": false
+              }
+            ],
+            "code": "RUN_ID_DUPLICATE",
+            "decision": "REJECT",
+            "details": {
+              "allow_empty_existing": false,
+              "force": false,
+              "new_run": true,
+              "registry": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/registry.json",
+              "resolved_run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/runs/swift0-impact-20261203-92",
+              "resolved_runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/runs",
+              "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/runs/swift0-impact-20261203-92",
+              "run_id": "swift0-impact-20261203-92",
+              "runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/runs"
+            },
+            "message": "RUN_ID already exists in registry (status=planned)",
+            "passed": false,
+            "validator": "preflight"
+          },
+          "stderr": "",
+          "stdout": "{\n  \"checks\": [\n    {\n      \"check\": \"force_not_used\",\n      \"detail\": \"no --force\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_format\",\n      \"detail\": \"swift0-impact-20261203-92\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_dir_within_root\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/runs/swift0-impact-20261203-92\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"registry_schema\",\n      \"detail\": \"runs=1\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_unique\",\n      \"detail\": \"already registered with status=planned\",\n      \"ok\": false\n    }\n  ],\n  \"code\": \"RUN_ID_DUPLICATE\",\n  \"decision\": \"REJECT\",\n  \"details\": {\n    \"allow_empty_existing\": false,\n    \"force\": false,\n    \"new_run\": true,\n    \"registry\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/registry.json\",\n    \"resolved_run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/runs/swift0-impact-20261203-92\",\n    \"resolved_runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/runs\",\n    \"run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/runs/swift0-impact-20261203-92\",\n    \"run_id\": \"swift0-impact-20261203-92\",\n    \"runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/runs\"\n  },\n  \"message\": \"RUN_ID already exists in registry (status=planned)\",\n  \"passed\": false,\n  \"validator\": \"preflight\"\n}\n"
+        },
+        "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T03_duplicate_run_id/runs/swift0-impact-20261203-92",
+        "run_dir_exists_after": false,
+        "run_dir_file_count_after": 0,
+        "run_id": "swift0-impact-20261203-92"
+      },
+      "id": "T03",
+      "name": "중복 RUN_ID",
+      "optional": false,
+      "status": "PASS"
+    },
+    {
+      "actual": "REJECT",
+      "actual_code": "RUN_ID_DUPLICATE",
+      "detail": "RUN_ID already exists in registry (status=running)",
+      "exit_code": 2,
+      "expected": "REJECT",
+      "expected_code": "RUN_ID_DUPLICATE",
+      "expected_exit": 2,
+      "failed_checks": [
+        {
+          "check": "run_id_unique",
+          "detail": "already registered with status=running",
+          "ok": false
+        }
+      ],
+      "fixture": {
+        "case": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse",
+        "new_files": [],
+        "proc": {
+          "command": [
+            "/usr/bin/python3",
+            "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2/preflight_validator.py",
+            "--registry",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/registry.json",
+            "--runs-root",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/runs",
+            "--run-id",
+            "swift0-impact-20261203-93",
+            "--run-dir",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/runs/swift0-impact-20261203-93",
+            "--inputs-json",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/inputs.json",
+            "--new-run",
+            "--json"
+          ],
+          "exit_code": 2,
+          "parse_error": null,
+          "payload": {
+            "checks": [
+              {
+                "check": "force_not_used",
+                "detail": "no --force",
+                "ok": true
+              },
+              {
+                "check": "run_id_format",
+                "detail": "swift0-impact-20261203-93",
+                "ok": true
+              },
+              {
+                "check": "run_dir_within_root",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/runs/swift0-impact-20261203-93",
+                "ok": true
+              },
+              {
+                "check": "registry_schema",
+                "detail": "runs=1",
+                "ok": true
+              },
+              {
+                "check": "run_id_unique",
+                "detail": "already registered with status=running",
+                "ok": false
+              }
+            ],
+            "code": "RUN_ID_DUPLICATE",
+            "decision": "REJECT",
+            "details": {
+              "allow_empty_existing": false,
+              "force": false,
+              "new_run": true,
+              "registry": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/registry.json",
+              "resolved_run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/runs/swift0-impact-20261203-93",
+              "resolved_runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/runs",
+              "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/runs/swift0-impact-20261203-93",
+              "run_id": "swift0-impact-20261203-93",
+              "runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/runs"
+            },
+            "message": "RUN_ID already exists in registry (status=running)",
+            "passed": false,
+            "validator": "preflight"
+          },
+          "stderr": "",
+          "stdout": "{\n  \"checks\": [\n    {\n      \"check\": \"force_not_used\",\n      \"detail\": \"no --force\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_format\",\n      \"detail\": \"swift0-impact-20261203-93\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_dir_within_root\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/runs/swift0-impact-20261203-93\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"registry_schema\",\n      \"detail\": \"runs=1\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_unique\",\n      \"detail\": \"already registered with status=running\",\n      \"ok\": false\n    }\n  ],\n  \"code\": \"RUN_ID_DUPLICATE\",\n  \"decision\": \"REJECT\",\n  \"details\": {\n    \"allow_empty_existing\": false,\n    \"force\": false,\n    \"new_run\": true,\n    \"registry\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/registry.json\",\n    \"resolved_run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/runs/swift0-impact-20261203-93\",\n    \"resolved_runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/runs\",\n    \"run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/runs/swift0-impact-20261203-93\",\n    \"run_id\": \"swift0-impact-20261203-93\",\n    \"runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/runs\"\n  },\n  \"message\": \"RUN_ID already exists in registry (status=running)\",\n  \"passed\": false,\n  \"validator\": \"preflight\"\n}\n"
+        },
+        "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T04_running_run_reuse/runs/swift0-impact-20261203-93",
+        "run_dir_exists_after": false,
+        "run_dir_file_count_after": 0,
+        "run_id": "swift0-impact-20261203-93"
+      },
+      "id": "T04",
+      "name": "running 상태 RUN 재사용",
+      "optional": false,
+      "status": "PASS"
+    },
+    {
+      "actual": "REJECT",
+      "actual_code": "RUN_ID_DUPLICATE",
+      "detail": "RUN_ID already exists in registry (status=completed)",
+      "exit_code": 2,
+      "expected": "REJECT",
+      "expected_code": "RUN_ID_DUPLICATE",
+      "expected_exit": 2,
+      "failed_checks": [
+        {
+          "check": "run_id_unique",
+          "detail": "already registered with status=completed",
+          "ok": false
+        }
+      ],
+      "fixture": {
+        "case": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse",
+        "new_files": [],
+        "proc": {
+          "command": [
+            "/usr/bin/python3",
+            "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2/preflight_validator.py",
+            "--registry",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/registry.json",
+            "--runs-root",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/runs",
+            "--run-id",
+            "swift0-impact-20261203-94",
+            "--run-dir",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/runs/swift0-impact-20261203-94",
+            "--inputs-json",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/inputs.json",
+            "--new-run",
+            "--json"
+          ],
+          "exit_code": 2,
+          "parse_error": null,
+          "payload": {
+            "checks": [
+              {
+                "check": "force_not_used",
+                "detail": "no --force",
+                "ok": true
+              },
+              {
+                "check": "run_id_format",
+                "detail": "swift0-impact-20261203-94",
+                "ok": true
+              },
+              {
+                "check": "run_dir_within_root",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/runs/swift0-impact-20261203-94",
+                "ok": true
+              },
+              {
+                "check": "registry_schema",
+                "detail": "runs=1",
+                "ok": true
+              },
+              {
+                "check": "run_id_unique",
+                "detail": "already registered with status=completed",
+                "ok": false
+              }
+            ],
+            "code": "RUN_ID_DUPLICATE",
+            "decision": "REJECT",
+            "details": {
+              "allow_empty_existing": false,
+              "force": false,
+              "new_run": true,
+              "registry": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/registry.json",
+              "resolved_run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/runs/swift0-impact-20261203-94",
+              "resolved_runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/runs",
+              "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/runs/swift0-impact-20261203-94",
+              "run_id": "swift0-impact-20261203-94",
+              "runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/runs"
+            },
+            "message": "RUN_ID already exists in registry (status=completed)",
+            "passed": false,
+            "validator": "preflight"
+          },
+          "stderr": "",
+          "stdout": "{\n  \"checks\": [\n    {\n      \"check\": \"force_not_used\",\n      \"detail\": \"no --force\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_format\",\n      \"detail\": \"swift0-impact-20261203-94\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_dir_within_root\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/runs/swift0-impact-20261203-94\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"registry_schema\",\n      \"detail\": \"runs=1\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_unique\",\n      \"detail\": \"already registered with status=completed\",\n      \"ok\": false\n    }\n  ],\n  \"code\": \"RUN_ID_DUPLICATE\",\n  \"decision\": \"REJECT\",\n  \"details\": {\n    \"allow_empty_existing\": false,\n    \"force\": false,\n    \"new_run\": true,\n    \"registry\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/registry.json\",\n    \"resolved_run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/runs/swift0-impact-20261203-94\",\n    \"resolved_runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/runs\",\n    \"run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/runs/swift0-impact-20261203-94\",\n    \"run_id\": \"swift0-impact-20261203-94\",\n    \"runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/runs\"\n  },\n  \"message\": \"RUN_ID already exists in registry (status=completed)\",\n  \"passed\": false,\n  \"validator\": \"preflight\"\n}\n"
+        },
+        "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T05_completed_run_reuse/runs/swift0-impact-20261203-94",
+        "run_dir_exists_after": false,
+        "run_dir_file_count_after": 0,
+        "run_id": "swift0-impact-20261203-94"
+      },
+      "id": "T05",
+      "name": "completed 상태 RUN 재사용",
+      "optional": false,
+      "status": "PASS"
+    },
+    {
+      "actual": "REJECT",
+      "actual_code": "MANIFEST_FIELD_MISSING",
+      "detail": "manifest.run_id is missing",
+      "exit_code": 2,
+      "expected": "REJECT",
+      "expected_code": "MANIFEST_FIELD_MISSING",
+      "expected_exit": 2,
+      "failed_checks": [
+        {
+          "check": "manifest.run_id",
+          "detail": "missing",
+          "ok": false
+        }
+      ],
+      "fixture": {
+        "case": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field",
+        "manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run/run_manifest.json",
+        "manifest_sha_after": "05641aa6bf750be1491f577f205272b911ca6ee3c0cef3ce1d3a14e2982802aa",
+        "manifest_sha_before": "05641aa6bf750be1491f577f205272b911ca6ee3c0cef3ce1d3a14e2982802aa",
+        "manifest_unchanged": true,
+        "proc": {
+          "command": [
+            "/usr/bin/python3",
+            "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2/manifest_validator.py",
+            "--manifest",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run/run_manifest.json",
+            "--run-dir",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run",
+            "--expected-run-id",
+            "swift0-impact-20261203-93",
+            "--json"
+          ],
+          "exit_code": 2,
+          "parse_error": null,
+          "payload": {
+            "checks": [
+              {
+                "check": "manifest_within_run_dir",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run/run_manifest.json",
+                "ok": true
+              },
+              {
+                "check": "manifest_json",
+                "detail": "valid JSON object",
+                "ok": true
+              },
+              {
+                "check": "manifest.schema_version",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.run_id",
+                "detail": "missing",
+                "ok": false
+              }
+            ],
+            "code": "MANIFEST_FIELD_MISSING",
+            "decision": "REJECT",
+            "details": {
+              "expected_run_id": "swift0-impact-20261203-93",
+              "manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run/run_manifest.json",
+              "resolved_manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run/run_manifest.json",
+              "resolved_run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run",
+              "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run"
+            },
+            "message": "manifest.run_id is missing",
+            "passed": false,
+            "validator": "manifest"
+          },
+          "stderr": "",
+          "stdout": "{\n  \"checks\": [\n    {\n      \"check\": \"manifest_within_run_dir\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run/run_manifest.json\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest_json\",\n      \"detail\": \"valid JSON object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.schema_version\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.run_id\",\n      \"detail\": \"missing\",\n      \"ok\": false\n    }\n  ],\n  \"code\": \"MANIFEST_FIELD_MISSING\",\n  \"decision\": \"REJECT\",\n  \"details\": {\n    \"expected_run_id\": \"swift0-impact-20261203-93\",\n    \"manifest\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run/run_manifest.json\",\n    \"resolved_manifest\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run/run_manifest.json\",\n    \"resolved_run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run\",\n    \"run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run\"\n  },\n  \"message\": \"manifest.run_id is missing\",\n  \"passed\": false,\n  \"validator\": \"manifest\"\n}\n"
+        },
+        "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T06_manifest_missing_field/run"
+      },
+      "id": "T06",
+      "name": "필수 Manifest 필드 누락",
+      "optional": false,
+      "status": "PASS"
+    },
+    {
+      "actual": "REJECT",
+      "actual_code": "INVALID_JSON",
+      "detail": "manifest JSON is invalid: invalid JSON: Expecting value at line 1 column 37",
+      "exit_code": 2,
+      "expected": "REJECT",
+      "expected_code": "INVALID_JSON",
+      "expected_exit": 2,
+      "failed_checks": [
+        {
+          "check": "manifest_json",
+          "detail": "invalid JSON: Expecting value at line 1 column 37",
+          "ok": false
+        }
+      ],
+      "fixture": {
+        "case": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json",
+        "manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run/run_manifest.json",
+        "manifest_sha_after": "a4a9f714931c31d62fbaea53c70b07327405e4ce55bed42f03399be0250af196",
+        "manifest_sha_before": "a4a9f714931c31d62fbaea53c70b07327405e4ce55bed42f03399be0250af196",
+        "manifest_unchanged": true,
+        "proc": {
+          "command": [
+            "/usr/bin/python3",
+            "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2/manifest_validator.py",
+            "--manifest",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run/run_manifest.json",
+            "--run-dir",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run",
+            "--expected-run-id",
+            "swift0-impact-20261203-93",
+            "--json"
+          ],
+          "exit_code": 2,
+          "parse_error": null,
+          "payload": {
+            "checks": [
+              {
+                "check": "manifest_within_run_dir",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run/run_manifest.json",
+                "ok": true
+              },
+              {
+                "check": "manifest_json",
+                "detail": "invalid JSON: Expecting value at line 1 column 37",
+                "ok": false
+              }
+            ],
+            "code": "INVALID_JSON",
+            "decision": "REJECT",
+            "details": {
+              "expected_run_id": "swift0-impact-20261203-93",
+              "manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run/run_manifest.json",
+              "resolved_manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run/run_manifest.json",
+              "resolved_run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run",
+              "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run"
+            },
+            "message": "manifest JSON is invalid: invalid JSON: Expecting value at line 1 column 37",
+            "passed": false,
+            "validator": "manifest"
+          },
+          "stderr": "",
+          "stdout": "{\n  \"checks\": [\n    {\n      \"check\": \"manifest_within_run_dir\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run/run_manifest.json\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest_json\",\n      \"detail\": \"invalid JSON: Expecting value at line 1 column 37\",\n      \"ok\": false\n    }\n  ],\n  \"code\": \"INVALID_JSON\",\n  \"decision\": \"REJECT\",\n  \"details\": {\n    \"expected_run_id\": \"swift0-impact-20261203-93\",\n    \"manifest\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run/run_manifest.json\",\n    \"resolved_manifest\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run/run_manifest.json\",\n    \"resolved_run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run\",\n    \"run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run\"\n  },\n  \"message\": \"manifest JSON is invalid: invalid JSON: Expecting value at line 1 column 37\",\n  \"passed\": false,\n  \"validator\": \"manifest\"\n}\n"
+        },
+        "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T07_manifest_invalid_json/run"
+      },
+      "id": "T07",
+      "name": "잘못된 JSON",
+      "optional": false,
+      "status": "PASS"
+    },
+    {
+      "actual": "REJECT",
+      "actual_code": "INPUT_INVALID",
+      "detail": "inputs.yaml failed path/SHA verification",
+      "exit_code": 2,
+      "expected": "REJECT",
+      "expected_code": "INPUT_INVALID",
+      "expected_exit": 2,
+      "failed_checks": [
+        {
+          "check": "inputs.yaml.sha256",
+          "detail": "expected=0000000000000000000000000000000000000000000000000000000000000000 actual=d6acf853cbf0de801926d6d9908e9a2f5d05f5648f10e9a718f1fd2006c392c7",
+          "ok": false
+        }
+      ],
+      "fixture": {
+        "case": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch",
+        "new_files": [],
+        "proc": {
+          "command": [
+            "/usr/bin/python3",
+            "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2/preflight_validator.py",
+            "--registry",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/registry.json",
+            "--runs-root",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs",
+            "--run-id",
+            "swift0-impact-20261203-95",
+            "--run-dir",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs/swift0-impact-20261203-95",
+            "--inputs-json",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/inputs.json",
+            "--new-run",
+            "--json"
+          ],
+          "exit_code": 2,
+          "parse_error": null,
+          "payload": {
+            "checks": [
+              {
+                "check": "force_not_used",
+                "detail": "no --force",
+                "ok": true
+              },
+              {
+                "check": "run_id_format",
+                "detail": "swift0-impact-20261203-95",
+                "ok": true
+              },
+              {
+                "check": "run_dir_within_root",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs/swift0-impact-20261203-95",
+                "ok": true
+              },
+              {
+                "check": "registry_schema",
+                "detail": "runs=0",
+                "ok": true
+              },
+              {
+                "check": "run_id_unique",
+                "detail": "not present in registry",
+                "ok": true
+              },
+              {
+                "check": "run_dir_absent_or_empty",
+                "detail": "RUN_DIR does not exist",
+                "ok": true
+              },
+              {
+                "check": "manifest_absent",
+                "detail": "no run_manifest.json",
+                "ok": true
+              },
+              {
+                "check": "sha256sums_ok",
+                "detail": "no existing SHA256SUMS",
+                "ok": true
+              },
+              {
+                "check": "run_dir_parent",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs",
+                "ok": true
+              },
+              {
+                "check": "inputs.yaml.sha256",
+                "detail": "expected=0000000000000000000000000000000000000000000000000000000000000000 actual=d6acf853cbf0de801926d6d9908e9a2f5d05f5648f10e9a718f1fd2006c392c7",
+                "ok": false
+              }
+            ],
+            "code": "INPUT_INVALID",
+            "decision": "REJECT",
+            "details": {
+              "allow_empty_existing": false,
+              "force": false,
+              "new_run": true,
+              "registry": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/registry.json",
+              "resolved_run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs/swift0-impact-20261203-95",
+              "resolved_runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs",
+              "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs/swift0-impact-20261203-95",
+              "run_id": "swift0-impact-20261203-95",
+              "runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs"
+            },
+            "message": "inputs.yaml failed path/SHA verification",
+            "passed": false,
+            "validator": "preflight"
+          },
+          "stderr": "",
+          "stdout": "{\n  \"checks\": [\n    {\n      \"check\": \"force_not_used\",\n      \"detail\": \"no --force\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_format\",\n      \"detail\": \"swift0-impact-20261203-95\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_dir_within_root\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs/swift0-impact-20261203-95\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"registry_schema\",\n      \"detail\": \"runs=0\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_unique\",\n      \"detail\": \"not present in registry\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_dir_absent_or_empty\",\n      \"detail\": \"RUN_DIR does not exist\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest_absent\",\n      \"detail\": \"no run_manifest.json\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"sha256sums_ok\",\n      \"detail\": \"no existing SHA256SUMS\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_dir_parent\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.yaml.sha256\",\n      \"detail\": \"expected=0000000000000000000000000000000000000000000000000000000000000000 actual=d6acf853cbf0de801926d6d9908e9a2f5d05f5648f10e9a718f1fd2006c392c7\",\n      \"ok\": false\n    }\n  ],\n  \"code\": \"INPUT_INVALID\",\n  \"decision\": \"REJECT\",\n  \"details\": {\n    \"allow_empty_existing\": false,\n    \"force\": false,\n    \"new_run\": true,\n    \"registry\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/registry.json\",\n    \"resolved_run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs/swift0-impact-20261203-95\",\n    \"resolved_runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs\",\n    \"run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs/swift0-impact-20261203-95\",\n    \"run_id\": \"swift0-impact-20261203-95\",\n    \"runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs\"\n  },\n  \"message\": \"inputs.yaml failed path/SHA verification\",\n  \"passed\": false,\n  \"validator\": \"preflight\"\n}\n"
+        },
+        "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T08_input_sha_mismatch/runs/swift0-impact-20261203-95",
+        "run_dir_exists_after": false,
+        "run_dir_file_count_after": 0,
+        "run_id": "swift0-impact-20261203-95"
+      },
+      "id": "T08",
+      "name": "입력 SHA 불일치",
+      "optional": false,
+      "status": "PASS"
+    },
+    {
+      "actual": "REJECT",
+      "actual_code": "OUTPUT_SHA_MISMATCH",
+      "detail": "outputs.statistics failed path/SHA verification",
+      "exit_code": 2,
+      "expected": "REJECT",
+      "expected_code": "OUTPUT_SHA_MISMATCH",
+      "expected_exit": 2,
+      "failed_checks": [
+        {
+          "check": "outputs.statistics.sha256",
+          "detail": "expected=0000000000000000000000000000000000000000000000000000000000000000 actual=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64",
+          "ok": false
+        }
+      ],
+      "fixture": {
+        "case": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch",
+        "manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/run_manifest.json",
+        "manifest_sha_after": "56d49e7900ae4dd704fbd0dd7f7c0db28815a6ca2740150e3a54ca5008041d38",
+        "manifest_sha_before": "56d49e7900ae4dd704fbd0dd7f7c0db28815a6ca2740150e3a54ca5008041d38",
+        "manifest_unchanged": true,
+        "proc": {
+          "command": [
+            "/usr/bin/python3",
+            "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2/manifest_validator.py",
+            "--manifest",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/run_manifest.json",
+            "--run-dir",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run",
+            "--expected-run-id",
+            "swift0-impact-20261203-93",
+            "--json"
+          ],
+          "exit_code": 2,
+          "parse_error": null,
+          "payload": {
+            "checks": [
+              {
+                "check": "manifest_within_run_dir",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/run_manifest.json",
+                "ok": true
+              },
+              {
+                "check": "manifest_json",
+                "detail": "valid JSON object",
+                "ok": true
+              },
+              {
+                "check": "manifest.schema_version",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.run_id",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.stage",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.created_utc",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.git",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.environment",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.inputs",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.execution",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.outputs",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.verification",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.backup",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.body",
+                "detail": "'combined'",
+                "ok": true
+              },
+              {
+                "check": "manifest.schema_version",
+                "detail": "1.0",
+                "ok": true
+              },
+              {
+                "check": "manifest.run_id",
+                "detail": "swift0-impact-20261203-93",
+                "ok": true
+              },
+              {
+                "check": "manifest.run_id_matches_expected",
+                "detail": "swift0-impact-20261203-93",
+                "ok": true
+              },
+              {
+                "check": "manifest.stage",
+                "detail": "impact",
+                "ok": true
+              },
+              {
+                "check": "manifest.body_value",
+                "detail": "combined",
+                "ok": true
+              },
+              {
+                "check": "manifest.created_utc",
+                "detail": "2026-12-03T12:00:00Z",
+                "ok": true
+              },
+              {
+                "check": "manifest.git",
+                "detail": "object",
+                "ok": true
+              },
+              {
+                "check": "manifest.environment",
+                "detail": "object",
+                "ok": true
+              },
+              {
+                "check": "inputs.yaml.sha256",
+                "detail": "expected=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f actual=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f",
+                "ok": true
+              },
+              {
+                "check": "inputs.yaml.size_bytes",
+                "detail": "expected=25 actual=25",
+                "ok": true
+              },
+              {
+                "check": "inputs.combined_hdf5.sha256",
+                "detail": "expected=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8 actual=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8",
+                "ok": true
+              },
+              {
+                "check": "inputs.combined_hdf5.size_bytes",
+                "detail": "expected=29 actual=29",
+                "ok": true
+              },
+              {
+                "check": "inputs.binary.sha256",
+                "detail": "expected=f537a2afca9c7710b118a28682b7ab80cfe367c261364374a10d5d443adfe68e actual=f537a2afca9c7710b118a28682b7ab80cfe367c261364374a10d5d443adfe68e",
+                "ok": true
+              },
+              {
+                "check": "inputs.binary.size_bytes",
+                "detail": "expected=27 actual=27",
+                "ok": true
+              },
+              {
+                "check": "inputs_all_verified",
+                "detail": "yaml, combined_hdf5, binary",
+                "ok": true
+              },
+              {
+                "check": "execution.command",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.cwd",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.status",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.start_utc",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.wall_seconds",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.status",
+                "detail": "completed",
+                "ok": true
+              },
+              {
+                "check": "execution.command_value",
+                "detail": "fake-swift --hydro --self-gravity --threads=1 fake.yml",
+                "ok": true
+              },
+              {
+                "check": "execution.cwd_value",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run",
+                "ok": true
+              },
+              {
+                "check": "execution.start_utc",
+                "detail": "2026-12-03T12:00:00Z",
+                "ok": true
+              },
+              {
+                "check": "execution.wall_seconds",
+                "detail": "10",
+                "ok": true
+              },
+              {
+                "check": "execution.end_utc_key",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.exit_code_key",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.end_utc",
+                "detail": "2026-12-03T12:00:10Z",
+                "ok": true
+              },
+              {
+                "check": "execution.exit_code",
+                "detail": "0",
+                "ok": true
+              },
+              {
+                "check": "status_history",
+                "detail": "entries=2",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.count",
+                "detail": "1",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:t4_impact_r99.yml:sha256",
+                "detail": "expected=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f actual=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:t4_combined_r99.hdf5:sha256",
+                "detail": "expected=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8 actual=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:snapshots/t4_impact_r99_0000.hdf5:sha256",
+                "detail": "expected=9c633f9cdc42bffc88b305193f9f894bd50dc883aedef71466af41fb56214056 actual=9c633f9cdc42bffc88b305193f9f894bd50dc883aedef71466af41fb56214056",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:statistics.txt:sha256",
+                "detail": "expected=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64 actual=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:restart/swift_000000.rst:sha256",
+                "detail": "expected=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad actual=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:run.log:sha256",
+                "detail": "expected=4aa9ef0e5fe63b49107e7be12e94deb4ea4b7484930193f0dd7ffc99d27d285b actual=4aa9ef0e5fe63b49107e7be12e94deb4ea4b7484930193f0dd7ffc99d27d285b",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:snapshots/t4_impact_r99.xmf:sha256",
+                "detail": "expected=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9 actual=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/SHA256SUMS",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.first",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/snapshots/t4_impact_r99_0000.hdf5",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.last",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/snapshots/t4_impact_r99_0000.hdf5",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.actual_count",
+                "detail": "expected=1 actual=1",
+                "ok": true
+              },
+              {
+                "check": "outputs.statistics",
+                "detail": "object",
+                "ok": true
+              },
+              {
+                "check": "outputs.restart",
+                "detail": "object",
+                "ok": true
+              },
+              {
+                "check": "outputs.statistics.sha256",
+                "detail": "expected=0000000000000000000000000000000000000000000000000000000000000000 actual=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64",
+                "ok": false
+              }
+            ],
+            "code": "OUTPUT_SHA_MISMATCH",
+            "decision": "REJECT",
+            "details": {
+              "expected_run_id": "swift0-impact-20261203-93",
+              "manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/run_manifest.json",
+              "resolved_manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/run_manifest.json",
+              "resolved_run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run",
+              "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run"
+            },
+            "message": "outputs.statistics failed path/SHA verification",
+            "passed": false,
+            "validator": "manifest"
+          },
+          "stderr": "",
+          "stdout": "{\n  \"checks\": [\n    {\n      \"check\": \"manifest_within_run_dir\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/run_manifest.json\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest_json\",\n      \"detail\": \"valid JSON object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.schema_version\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.run_id\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.stage\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.created_utc\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.git\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.environment\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.inputs\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.execution\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.outputs\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.verification\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.backup\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.body\",\n      \"detail\": \"'combined'\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.schema_version\",\n      \"detail\": \"1.0\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.run_id\",\n      \"detail\": \"swift0-impact-20261203-93\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.run_id_matches_expected\",\n      \"detail\": \"swift0-impact-20261203-93\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.stage\",\n      \"detail\": \"impact\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.body_value\",\n      \"detail\": \"combined\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.created_utc\",\n      \"detail\": \"2026-12-03T12:00:00Z\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.git\",\n      \"detail\": \"object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.environment\",\n      \"detail\": \"object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.yaml.sha256\",\n      \"detail\": \"expected=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f actual=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.yaml.size_bytes\",\n      \"detail\": \"expected=25 actual=25\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.combined_hdf5.sha256\",\n      \"detail\": \"expected=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8 actual=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.combined_hdf5.size_bytes\",\n      \"detail\": \"expected=29 actual=29\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.binary.sha256\",\n      \"detail\": \"expected=f537a2afca9c7710b118a28682b7ab80cfe367c261364374a10d5d443adfe68e actual=f537a2afca9c7710b118a28682b7ab80cfe367c261364374a10d5d443adfe68e\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.binary.size_bytes\",\n      \"detail\": \"expected=27 actual=27\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs_all_verified\",\n      \"detail\": \"yaml, combined_hdf5, binary\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.command\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.cwd\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.status\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.start_utc\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.wall_seconds\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.status\",\n      \"detail\": \"completed\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.command_value\",\n      \"detail\": \"fake-swift --hydro --self-gravity --threads=1 fake.yml\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.cwd_value\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.start_utc\",\n      \"detail\": \"2026-12-03T12:00:00Z\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.wall_seconds\",\n      \"detail\": \"10\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.end_utc_key\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.exit_code_key\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.end_utc\",\n      \"detail\": \"2026-12-03T12:00:10Z\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.exit_code\",\n      \"detail\": \"0\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"status_history\",\n      \"detail\": \"entries=2\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.count\",\n      \"detail\": \"1\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:t4_impact_r99.yml:sha256\",\n      \"detail\": \"expected=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f actual=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:t4_combined_r99.hdf5:sha256\",\n      \"detail\": \"expected=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8 actual=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:snapshots/t4_impact_r99_0000.hdf5:sha256\",\n      \"detail\": \"expected=9c633f9cdc42bffc88b305193f9f894bd50dc883aedef71466af41fb56214056 actual=9c633f9cdc42bffc88b305193f9f894bd50dc883aedef71466af41fb56214056\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:statistics.txt:sha256\",\n      \"detail\": \"expected=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64 actual=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:restart/swift_000000.rst:sha256\",\n      \"detail\": \"expected=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad actual=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:run.log:sha256\",\n      \"detail\": \"expected=4aa9ef0e5fe63b49107e7be12e94deb4ea4b7484930193f0dd7ffc99d27d285b actual=4aa9ef0e5fe63b49107e7be12e94deb4ea4b7484930193f0dd7ffc99d27d285b\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:snapshots/t4_impact_r99.xmf:sha256\",\n      \"detail\": \"expected=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9 actual=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/SHA256SUMS\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.first\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/snapshots/t4_impact_r99_0000.hdf5\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.last\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/snapshots/t4_impact_r99_0000.hdf5\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.actual_count\",\n      \"detail\": \"expected=1 actual=1\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.statistics\",\n      \"detail\": \"object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.restart\",\n      \"detail\": \"object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.statistics.sha256\",\n      \"detail\": \"expected=0000000000000000000000000000000000000000000000000000000000000000 actual=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64\",\n      \"ok\": false\n    }\n  ],\n  \"code\": \"OUTPUT_SHA_MISMATCH\",\n  \"decision\": \"REJECT\",\n  \"details\": {\n    \"expected_run_id\": \"swift0-impact-20261203-93\",\n    \"manifest\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/run_manifest.json\",\n    \"resolved_manifest\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run/run_manifest.json\",\n    \"resolved_run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run\",\n    \"run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run\"\n  },\n  \"message\": \"outputs.statistics failed path/SHA verification\",\n  \"passed\": false,\n  \"validator\": \"manifest\"\n}\n"
+        },
+        "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T09_output_sha_mismatch/run"
+      },
+      "id": "T09",
+      "name": "산출물 SHA 불일치",
+      "optional": false,
+      "status": "PASS"
+    },
+    {
+      "actual": "PASS",
+      "actual_code": "PASS",
+      "detail": "manifest structure, input SHA, output SHA, and SHA256SUMS passed",
+      "exit_code": 0,
+      "expected": "PASS",
+      "expected_code": "PASS",
+      "expected_exit": 0,
+      "failed_checks": [],
+      "fixture": {
+        "case": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha",
+        "manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/run_manifest.json",
+        "manifest_sha_after": "ac59659a8d931d06789e636a83ced6717cc67d39302f198d6979bb0e3861431f",
+        "manifest_sha_before": "ac59659a8d931d06789e636a83ced6717cc67d39302f198d6979bb0e3861431f",
+        "manifest_unchanged": true,
+        "proc": {
+          "command": [
+            "/usr/bin/python3",
+            "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2/manifest_validator.py",
+            "--manifest",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/run_manifest.json",
+            "--run-dir",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run",
+            "--expected-run-id",
+            "swift0-impact-20261203-93",
+            "--json"
+          ],
+          "exit_code": 0,
+          "parse_error": null,
+          "payload": {
+            "checks": [
+              {
+                "check": "manifest_within_run_dir",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/run_manifest.json",
+                "ok": true
+              },
+              {
+                "check": "manifest_json",
+                "detail": "valid JSON object",
+                "ok": true
+              },
+              {
+                "check": "manifest.schema_version",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.run_id",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.stage",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.created_utc",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.git",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.environment",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.inputs",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.execution",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.outputs",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.verification",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.backup",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.body",
+                "detail": "'combined'",
+                "ok": true
+              },
+              {
+                "check": "manifest.schema_version",
+                "detail": "1.0",
+                "ok": true
+              },
+              {
+                "check": "manifest.run_id",
+                "detail": "swift0-impact-20261203-93",
+                "ok": true
+              },
+              {
+                "check": "manifest.run_id_matches_expected",
+                "detail": "swift0-impact-20261203-93",
+                "ok": true
+              },
+              {
+                "check": "manifest.stage",
+                "detail": "impact",
+                "ok": true
+              },
+              {
+                "check": "manifest.body_value",
+                "detail": "combined",
+                "ok": true
+              },
+              {
+                "check": "manifest.created_utc",
+                "detail": "2026-12-03T12:00:00Z",
+                "ok": true
+              },
+              {
+                "check": "manifest.git",
+                "detail": "object",
+                "ok": true
+              },
+              {
+                "check": "manifest.environment",
+                "detail": "object",
+                "ok": true
+              },
+              {
+                "check": "inputs.yaml.sha256",
+                "detail": "expected=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f actual=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f",
+                "ok": true
+              },
+              {
+                "check": "inputs.yaml.size_bytes",
+                "detail": "expected=25 actual=25",
+                "ok": true
+              },
+              {
+                "check": "inputs.combined_hdf5.sha256",
+                "detail": "expected=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8 actual=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8",
+                "ok": true
+              },
+              {
+                "check": "inputs.combined_hdf5.size_bytes",
+                "detail": "expected=29 actual=29",
+                "ok": true
+              },
+              {
+                "check": "inputs.binary.sha256",
+                "detail": "expected=f537a2afca9c7710b118a28682b7ab80cfe367c261364374a10d5d443adfe68e actual=f537a2afca9c7710b118a28682b7ab80cfe367c261364374a10d5d443adfe68e",
+                "ok": true
+              },
+              {
+                "check": "inputs.binary.size_bytes",
+                "detail": "expected=27 actual=27",
+                "ok": true
+              },
+              {
+                "check": "inputs_all_verified",
+                "detail": "yaml, combined_hdf5, binary",
+                "ok": true
+              },
+              {
+                "check": "execution.command",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.cwd",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.status",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.start_utc",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.wall_seconds",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.status",
+                "detail": "completed",
+                "ok": true
+              },
+              {
+                "check": "execution.command_value",
+                "detail": "fake-swift --hydro --self-gravity --threads=1 fake.yml",
+                "ok": true
+              },
+              {
+                "check": "execution.cwd_value",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run",
+                "ok": true
+              },
+              {
+                "check": "execution.start_utc",
+                "detail": "2026-12-03T12:00:00Z",
+                "ok": true
+              },
+              {
+                "check": "execution.wall_seconds",
+                "detail": "10",
+                "ok": true
+              },
+              {
+                "check": "execution.end_utc_key",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.exit_code_key",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.end_utc",
+                "detail": "2026-12-03T12:00:10Z",
+                "ok": true
+              },
+              {
+                "check": "execution.exit_code",
+                "detail": "0",
+                "ok": true
+              },
+              {
+                "check": "status_history",
+                "detail": "entries=2",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.count",
+                "detail": "1",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:t4_impact_r99.yml:sha256",
+                "detail": "expected=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f actual=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:t4_combined_r99.hdf5:sha256",
+                "detail": "expected=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8 actual=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:snapshots/t4_impact_r99_0000.hdf5:sha256",
+                "detail": "expected=9c633f9cdc42bffc88b305193f9f894bd50dc883aedef71466af41fb56214056 actual=9c633f9cdc42bffc88b305193f9f894bd50dc883aedef71466af41fb56214056",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:statistics.txt:sha256",
+                "detail": "expected=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64 actual=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:restart/swift_000000.rst:sha256",
+                "detail": "expected=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad actual=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:run.log:sha256",
+                "detail": "expected=4aa9ef0e5fe63b49107e7be12e94deb4ea4b7484930193f0dd7ffc99d27d285b actual=4aa9ef0e5fe63b49107e7be12e94deb4ea4b7484930193f0dd7ffc99d27d285b",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:snapshots/t4_impact_r99.xmf:sha256",
+                "detail": "expected=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9 actual=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/SHA256SUMS",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.first",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/snapshots/t4_impact_r99_0000.hdf5",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.last",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/snapshots/t4_impact_r99_0000.hdf5",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.actual_count",
+                "detail": "expected=1 actual=1",
+                "ok": true
+              },
+              {
+                "check": "outputs.statistics",
+                "detail": "object",
+                "ok": true
+              },
+              {
+                "check": "outputs.restart",
+                "detail": "object",
+                "ok": true
+              },
+              {
+                "check": "outputs.statistics.sha256",
+                "detail": "expected=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64 actual=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64",
+                "ok": true
+              },
+              {
+                "check": "outputs.statistics.size_bytes",
+                "detail": "expected=31 actual=31",
+                "ok": true
+              },
+              {
+                "check": "outputs.statistics",
+                "detail": "verified",
+                "ok": true
+              },
+              {
+                "check": "outputs.restart.count",
+                "detail": "1",
+                "ok": true
+              },
+              {
+                "check": "outputs.restart.files[0].sha256",
+                "detail": "expected=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad actual=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad",
+                "ok": true
+              },
+              {
+                "check": "outputs.restart.files[0].size_bytes",
+                "detail": "expected=28 actual=28",
+                "ok": true
+              },
+              {
+                "check": "outputs.restart.files",
+                "detail": "verified=1",
+                "ok": true
+              },
+              {
+                "check": "outputs.xmf.sha256",
+                "detail": "expected=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9 actual=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9",
+                "ok": true
+              },
+              {
+                "check": "outputs.xmf.size_bytes",
+                "detail": "expected=24 actual=24",
+                "ok": true
+              },
+              {
+                "check": "outputs.xmf",
+                "detail": "verified",
+                "ok": true
+              },
+              {
+                "check": "verification.preflight",
+                "detail": "'PASS'",
+                "ok": true
+              },
+              {
+                "check": "verification.postflight",
+                "detail": "'PASS'",
+                "ok": true
+              },
+              {
+                "check": "verification",
+                "detail": "preflight/postflight present",
+                "ok": true
+              },
+              {
+                "check": "backup.archive_path",
+                "detail": "None",
+                "ok": true
+              },
+              {
+                "check": "backup.restore_tested",
+                "detail": "False",
+                "ok": true
+              },
+              {
+                "check": "no_write_performed",
+                "detail": "validator is read-only",
+                "ok": true
+              }
+            ],
+            "code": "PASS",
+            "decision": "PASS",
+            "details": {
+              "expected_run_id": "swift0-impact-20261203-93",
+              "manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/run_manifest.json",
+              "resolved_manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/run_manifest.json",
+              "resolved_run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run",
+              "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run"
+            },
+            "message": "manifest structure, input SHA, output SHA, and SHA256SUMS passed",
+            "passed": true,
+            "validator": "manifest"
+          },
+          "stderr": "",
+          "stdout": "{\n  \"checks\": [\n    {\n      \"check\": \"manifest_within_run_dir\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/run_manifest.json\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest_json\",\n      \"detail\": \"valid JSON object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.schema_version\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.run_id\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.stage\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.created_utc\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.git\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.environment\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.inputs\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.execution\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.outputs\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.verification\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.backup\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.body\",\n      \"detail\": \"'combined'\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.schema_version\",\n      \"detail\": \"1.0\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.run_id\",\n      \"detail\": \"swift0-impact-20261203-93\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.run_id_matches_expected\",\n      \"detail\": \"swift0-impact-20261203-93\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.stage\",\n      \"detail\": \"impact\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.body_value\",\n      \"detail\": \"combined\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.created_utc\",\n      \"detail\": \"2026-12-03T12:00:00Z\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.git\",\n      \"detail\": \"object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.environment\",\n      \"detail\": \"object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.yaml.sha256\",\n      \"detail\": \"expected=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f actual=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.yaml.size_bytes\",\n      \"detail\": \"expected=25 actual=25\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.combined_hdf5.sha256\",\n      \"detail\": \"expected=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8 actual=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.combined_hdf5.size_bytes\",\n      \"detail\": \"expected=29 actual=29\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.binary.sha256\",\n      \"detail\": \"expected=f537a2afca9c7710b118a28682b7ab80cfe367c261364374a10d5d443adfe68e actual=f537a2afca9c7710b118a28682b7ab80cfe367c261364374a10d5d443adfe68e\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.binary.size_bytes\",\n      \"detail\": \"expected=27 actual=27\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs_all_verified\",\n      \"detail\": \"yaml, combined_hdf5, binary\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.command\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.cwd\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.status\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.start_utc\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.wall_seconds\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.status\",\n      \"detail\": \"completed\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.command_value\",\n      \"detail\": \"fake-swift --hydro --self-gravity --threads=1 fake.yml\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.cwd_value\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.start_utc\",\n      \"detail\": \"2026-12-03T12:00:00Z\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.wall_seconds\",\n      \"detail\": \"10\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.end_utc_key\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.exit_code_key\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.end_utc\",\n      \"detail\": \"2026-12-03T12:00:10Z\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.exit_code\",\n      \"detail\": \"0\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"status_history\",\n      \"detail\": \"entries=2\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.count\",\n      \"detail\": \"1\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:t4_impact_r99.yml:sha256\",\n      \"detail\": \"expected=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f actual=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:t4_combined_r99.hdf5:sha256\",\n      \"detail\": \"expected=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8 actual=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:snapshots/t4_impact_r99_0000.hdf5:sha256\",\n      \"detail\": \"expected=9c633f9cdc42bffc88b305193f9f894bd50dc883aedef71466af41fb56214056 actual=9c633f9cdc42bffc88b305193f9f894bd50dc883aedef71466af41fb56214056\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:statistics.txt:sha256\",\n      \"detail\": \"expected=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64 actual=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:restart/swift_000000.rst:sha256\",\n      \"detail\": \"expected=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad actual=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:run.log:sha256\",\n      \"detail\": \"expected=4aa9ef0e5fe63b49107e7be12e94deb4ea4b7484930193f0dd7ffc99d27d285b actual=4aa9ef0e5fe63b49107e7be12e94deb4ea4b7484930193f0dd7ffc99d27d285b\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:snapshots/t4_impact_r99.xmf:sha256\",\n      \"detail\": \"expected=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9 actual=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/SHA256SUMS\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.first\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/snapshots/t4_impact_r99_0000.hdf5\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.last\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/snapshots/t4_impact_r99_0000.hdf5\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.actual_count\",\n      \"detail\": \"expected=1 actual=1\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.statistics\",\n      \"detail\": \"object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.restart\",\n      \"detail\": \"object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.statistics.sha256\",\n      \"detail\": \"expected=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64 actual=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.statistics.size_bytes\",\n      \"detail\": \"expected=31 actual=31\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.statistics\",\n      \"detail\": \"verified\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.restart.count\",\n      \"detail\": \"1\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.restart.files[0].sha256\",\n      \"detail\": \"expected=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad actual=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.restart.files[0].size_bytes\",\n      \"detail\": \"expected=28 actual=28\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.restart.files\",\n      \"detail\": \"verified=1\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.xmf.sha256\",\n      \"detail\": \"expected=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9 actual=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.xmf.size_bytes\",\n      \"detail\": \"expected=24 actual=24\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.xmf\",\n      \"detail\": \"verified\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"verification.preflight\",\n      \"detail\": \"'PASS'\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"verification.postflight\",\n      \"detail\": \"'PASS'\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"verification\",\n      \"detail\": \"preflight/postflight present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"backup.archive_path\",\n      \"detail\": \"None\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"backup.restore_tested\",\n      \"detail\": \"False\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"no_write_performed\",\n      \"detail\": \"validator is read-only\",\n      \"ok\": true\n    }\n  ],\n  \"code\": \"PASS\",\n  \"decision\": \"PASS\",\n  \"details\": {\n    \"expected_run_id\": \"swift0-impact-20261203-93\",\n    \"manifest\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/run_manifest.json\",\n    \"resolved_manifest\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run/run_manifest.json\",\n    \"resolved_run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run\",\n    \"run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run\"\n  },\n  \"message\": \"manifest structure, input SHA, output SHA, and SHA256SUMS passed\",\n  \"passed\": true,\n  \"validator\": \"manifest\"\n}\n"
+        },
+        "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T10_valid_manifest_sha/run"
+      },
+      "id": "T10",
+      "name": "정상적인 SHA 검증",
+      "optional": false,
+      "status": "PASS"
+    },
+    {
+      "actual": "REJECT",
+      "actual_code": "FORCE_NOT_ALLOWED",
+      "detail": "--force is not permitted",
+      "exit_code": 2,
+      "expected": "REJECT",
+      "expected_code": "FORCE_NOT_ALLOWED",
+      "expected_exit": 2,
+      "failed_checks": [
+        {
+          "check": "force_not_used",
+          "detail": "--force is forbidden",
+          "ok": false
+        }
+      ],
+      "fixture": {
+        "case": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T11_force_attempt",
+        "new_files": [],
+        "proc": {
+          "command": [
+            "/usr/bin/python3",
+            "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2/preflight_validator.py",
+            "--registry",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T11_force_attempt/registry.json",
+            "--runs-root",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T11_force_attempt/runs",
+            "--run-id",
+            "swift0-impact-20261203-96",
+            "--run-dir",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T11_force_attempt/runs/swift0-impact-20261203-96",
+            "--inputs-json",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T11_force_attempt/inputs.json",
+            "--new-run",
+            "--force",
+            "--json"
+          ],
+          "exit_code": 2,
+          "parse_error": null,
+          "payload": {
+            "checks": [
+              {
+                "check": "force_not_used",
+                "detail": "--force is forbidden",
+                "ok": false
+              }
+            ],
+            "code": "FORCE_NOT_ALLOWED",
+            "decision": "REJECT",
+            "details": {
+              "allow_empty_existing": false,
+              "force": true,
+              "new_run": true,
+              "registry": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T11_force_attempt/registry.json",
+              "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T11_force_attempt/runs/swift0-impact-20261203-96",
+              "run_id": "swift0-impact-20261203-96",
+              "runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T11_force_attempt/runs"
+            },
+            "message": "--force is not permitted",
+            "passed": false,
+            "validator": "preflight"
+          },
+          "stderr": "",
+          "stdout": "{\n  \"checks\": [\n    {\n      \"check\": \"force_not_used\",\n      \"detail\": \"--force is forbidden\",\n      \"ok\": false\n    }\n  ],\n  \"code\": \"FORCE_NOT_ALLOWED\",\n  \"decision\": \"REJECT\",\n  \"details\": {\n    \"allow_empty_existing\": false,\n    \"force\": true,\n    \"new_run\": true,\n    \"registry\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T11_force_attempt/registry.json\",\n    \"run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T11_force_attempt/runs/swift0-impact-20261203-96\",\n    \"run_id\": \"swift0-impact-20261203-96\",\n    \"runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T11_force_attempt/runs\"\n  },\n  \"message\": \"--force is not permitted\",\n  \"passed\": false,\n  \"validator\": \"preflight\"\n}\n"
+        },
+        "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T11_force_attempt/runs/swift0-impact-20261203-96",
+        "run_dir_exists_after": false,
+        "run_dir_file_count_after": 0,
+        "run_id": "swift0-impact-20261203-96"
+      },
+      "id": "T11",
+      "name": "--force 사용 시도",
+      "optional": false,
+      "status": "PASS"
+    },
+    {
+      "actual": "REJECT",
+      "actual_code": "OUTPUT_SHA_MISMATCH",
+      "detail": "SHA256SUMS verification failed",
+      "exit_code": 2,
+      "expected": "REJECT",
+      "expected_code": "OUTPUT_SHA_MISMATCH",
+      "expected_exit": 2,
+      "failed_checks": [
+        {
+          "check": "outputs.snapshots.sha256sums:run.log:sha256",
+          "detail": "expected=0000000000000000000000000000000000000000000000000000000000000000 actual=4aa9ef0e5fe63b49107e7be12e94deb4ea4b7484930193f0dd7ffc99d27d285b",
+          "ok": false
+        }
+      ],
+      "fixture": {
+        "case": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch",
+        "manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run/run_manifest.json",
+        "manifest_sha_after": "a2fc70b159df9d663c1cb76ebb41bef83218895c1538ec2135b1b3395c80f407",
+        "manifest_sha_before": "a2fc70b159df9d663c1cb76ebb41bef83218895c1538ec2135b1b3395c80f407",
+        "manifest_unchanged": true,
+        "proc": {
+          "command": [
+            "/usr/bin/python3",
+            "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2/manifest_validator.py",
+            "--manifest",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run/run_manifest.json",
+            "--run-dir",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run",
+            "--expected-run-id",
+            "swift0-impact-20261203-93",
+            "--json"
+          ],
+          "exit_code": 2,
+          "parse_error": null,
+          "payload": {
+            "checks": [
+              {
+                "check": "manifest_within_run_dir",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run/run_manifest.json",
+                "ok": true
+              },
+              {
+                "check": "manifest_json",
+                "detail": "valid JSON object",
+                "ok": true
+              },
+              {
+                "check": "manifest.schema_version",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.run_id",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.stage",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.created_utc",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.git",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.environment",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.inputs",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.execution",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.outputs",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.verification",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.backup",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "manifest.body",
+                "detail": "'combined'",
+                "ok": true
+              },
+              {
+                "check": "manifest.schema_version",
+                "detail": "1.0",
+                "ok": true
+              },
+              {
+                "check": "manifest.run_id",
+                "detail": "swift0-impact-20261203-93",
+                "ok": true
+              },
+              {
+                "check": "manifest.run_id_matches_expected",
+                "detail": "swift0-impact-20261203-93",
+                "ok": true
+              },
+              {
+                "check": "manifest.stage",
+                "detail": "impact",
+                "ok": true
+              },
+              {
+                "check": "manifest.body_value",
+                "detail": "combined",
+                "ok": true
+              },
+              {
+                "check": "manifest.created_utc",
+                "detail": "2026-12-03T12:00:00Z",
+                "ok": true
+              },
+              {
+                "check": "manifest.git",
+                "detail": "object",
+                "ok": true
+              },
+              {
+                "check": "manifest.environment",
+                "detail": "object",
+                "ok": true
+              },
+              {
+                "check": "inputs.yaml.sha256",
+                "detail": "expected=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f actual=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f",
+                "ok": true
+              },
+              {
+                "check": "inputs.yaml.size_bytes",
+                "detail": "expected=25 actual=25",
+                "ok": true
+              },
+              {
+                "check": "inputs.combined_hdf5.sha256",
+                "detail": "expected=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8 actual=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8",
+                "ok": true
+              },
+              {
+                "check": "inputs.combined_hdf5.size_bytes",
+                "detail": "expected=29 actual=29",
+                "ok": true
+              },
+              {
+                "check": "inputs.binary.sha256",
+                "detail": "expected=f537a2afca9c7710b118a28682b7ab80cfe367c261364374a10d5d443adfe68e actual=f537a2afca9c7710b118a28682b7ab80cfe367c261364374a10d5d443adfe68e",
+                "ok": true
+              },
+              {
+                "check": "inputs.binary.size_bytes",
+                "detail": "expected=27 actual=27",
+                "ok": true
+              },
+              {
+                "check": "inputs_all_verified",
+                "detail": "yaml, combined_hdf5, binary",
+                "ok": true
+              },
+              {
+                "check": "execution.command",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.cwd",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.status",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.start_utc",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.wall_seconds",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.status",
+                "detail": "completed",
+                "ok": true
+              },
+              {
+                "check": "execution.command_value",
+                "detail": "fake-swift --hydro --self-gravity --threads=1 fake.yml",
+                "ok": true
+              },
+              {
+                "check": "execution.cwd_value",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run",
+                "ok": true
+              },
+              {
+                "check": "execution.start_utc",
+                "detail": "2026-12-03T12:00:00Z",
+                "ok": true
+              },
+              {
+                "check": "execution.wall_seconds",
+                "detail": "10",
+                "ok": true
+              },
+              {
+                "check": "execution.end_utc_key",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.exit_code_key",
+                "detail": "present",
+                "ok": true
+              },
+              {
+                "check": "execution.end_utc",
+                "detail": "2026-12-03T12:00:10Z",
+                "ok": true
+              },
+              {
+                "check": "execution.exit_code",
+                "detail": "0",
+                "ok": true
+              },
+              {
+                "check": "status_history",
+                "detail": "entries=2",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.count",
+                "detail": "1",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:t4_impact_r99.yml:sha256",
+                "detail": "expected=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f actual=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:t4_combined_r99.hdf5:sha256",
+                "detail": "expected=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8 actual=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:snapshots/t4_impact_r99_0000.hdf5:sha256",
+                "detail": "expected=9c633f9cdc42bffc88b305193f9f894bd50dc883aedef71466af41fb56214056 actual=9c633f9cdc42bffc88b305193f9f894bd50dc883aedef71466af41fb56214056",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:statistics.txt:sha256",
+                "detail": "expected=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64 actual=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:restart/swift_000000.rst:sha256",
+                "detail": "expected=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad actual=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad",
+                "ok": true
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:run.log:sha256",
+                "detail": "expected=0000000000000000000000000000000000000000000000000000000000000000 actual=4aa9ef0e5fe63b49107e7be12e94deb4ea4b7484930193f0dd7ffc99d27d285b",
+                "ok": false
+              },
+              {
+                "check": "outputs.snapshots.sha256sums:snapshots/t4_impact_r99.xmf:sha256",
+                "detail": "expected=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9 actual=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9",
+                "ok": true
+              }
+            ],
+            "code": "OUTPUT_SHA_MISMATCH",
+            "decision": "REJECT",
+            "details": {
+              "expected_run_id": "swift0-impact-20261203-93",
+              "manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run/run_manifest.json",
+              "resolved_manifest": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run/run_manifest.json",
+              "resolved_run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run",
+              "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run"
+            },
+            "message": "SHA256SUMS verification failed",
+            "passed": false,
+            "validator": "manifest"
+          },
+          "stderr": "",
+          "stdout": "{\n  \"checks\": [\n    {\n      \"check\": \"manifest_within_run_dir\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run/run_manifest.json\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest_json\",\n      \"detail\": \"valid JSON object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.schema_version\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.run_id\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.stage\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.created_utc\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.git\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.environment\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.inputs\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.execution\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.outputs\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.verification\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.backup\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.body\",\n      \"detail\": \"'combined'\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.schema_version\",\n      \"detail\": \"1.0\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.run_id\",\n      \"detail\": \"swift0-impact-20261203-93\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.run_id_matches_expected\",\n      \"detail\": \"swift0-impact-20261203-93\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.stage\",\n      \"detail\": \"impact\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.body_value\",\n      \"detail\": \"combined\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.created_utc\",\n      \"detail\": \"2026-12-03T12:00:00Z\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.git\",\n      \"detail\": \"object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"manifest.environment\",\n      \"detail\": \"object\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.yaml.sha256\",\n      \"detail\": \"expected=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f actual=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.yaml.size_bytes\",\n      \"detail\": \"expected=25 actual=25\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.combined_hdf5.sha256\",\n      \"detail\": \"expected=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8 actual=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.combined_hdf5.size_bytes\",\n      \"detail\": \"expected=29 actual=29\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.binary.sha256\",\n      \"detail\": \"expected=f537a2afca9c7710b118a28682b7ab80cfe367c261364374a10d5d443adfe68e actual=f537a2afca9c7710b118a28682b7ab80cfe367c261364374a10d5d443adfe68e\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs.binary.size_bytes\",\n      \"detail\": \"expected=27 actual=27\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"inputs_all_verified\",\n      \"detail\": \"yaml, combined_hdf5, binary\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.command\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.cwd\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.status\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.start_utc\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.wall_seconds\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.status\",\n      \"detail\": \"completed\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.command_value\",\n      \"detail\": \"fake-swift --hydro --self-gravity --threads=1 fake.yml\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.cwd_value\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.start_utc\",\n      \"detail\": \"2026-12-03T12:00:00Z\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.wall_seconds\",\n      \"detail\": \"10\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.end_utc_key\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.exit_code_key\",\n      \"detail\": \"present\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.end_utc\",\n      \"detail\": \"2026-12-03T12:00:10Z\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"execution.exit_code\",\n      \"detail\": \"0\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"status_history\",\n      \"detail\": \"entries=2\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.count\",\n      \"detail\": \"1\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:t4_impact_r99.yml:sha256\",\n      \"detail\": \"expected=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f actual=6cfdaf0feff078efc2c66db885c7da4ad9c0531b3a501e895cc79e90fa9b869f\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:t4_combined_r99.hdf5:sha256\",\n      \"detail\": \"expected=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8 actual=cd2a95ab3d91bb364c132521ab23b2dbb55379c1de7059767c908ee8d0b52cf8\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:snapshots/t4_impact_r99_0000.hdf5:sha256\",\n      \"detail\": \"expected=9c633f9cdc42bffc88b305193f9f894bd50dc883aedef71466af41fb56214056 actual=9c633f9cdc42bffc88b305193f9f894bd50dc883aedef71466af41fb56214056\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:statistics.txt:sha256\",\n      \"detail\": \"expected=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64 actual=e56c6cc3571608df59c32be7e29e6afcbf193878999bcb41633a5160c5a3ea64\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:restart/swift_000000.rst:sha256\",\n      \"detail\": \"expected=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad actual=d91745883f7720bbb0a881b3a728333ebccd9d44e9cd195f82b690f3207ed8ad\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:run.log:sha256\",\n      \"detail\": \"expected=0000000000000000000000000000000000000000000000000000000000000000 actual=4aa9ef0e5fe63b49107e7be12e94deb4ea4b7484930193f0dd7ffc99d27d285b\",\n      \"ok\": false\n    },\n    {\n      \"check\": \"outputs.snapshots.sha256sums:snapshots/t4_impact_r99.xmf:sha256\",\n      \"detail\": \"expected=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9 actual=96ed03edf89b0ed5e3f7a39428fd01564ce4573ab2040f7593dd64e2166b90e9\",\n      \"ok\": true\n    }\n  ],\n  \"code\": \"OUTPUT_SHA_MISMATCH\",\n  \"decision\": \"REJECT\",\n  \"details\": {\n    \"expected_run_id\": \"swift0-impact-20261203-93\",\n    \"manifest\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run/run_manifest.json\",\n    \"resolved_manifest\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run/run_manifest.json\",\n    \"resolved_run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run\",\n    \"run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run\"\n  },\n  \"message\": \"SHA256SUMS verification failed\",\n  \"passed\": false,\n  \"validator\": \"manifest\"\n}\n"
+        },
+        "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T12_sha256sums_mismatch/run"
+      },
+      "id": "T12",
+      "name": "SHA256SUMS 산출물 SHA 불일치",
+      "optional": true,
+      "status": "PASS"
+    },
+    {
+      "actual": "REJECT",
+      "actual_code": "RUN_DIR_EXISTS",
+      "detail": "RUN_DIR already exists; empty-directory reuse requires --new-run and --allow-empty-existing",
+      "exit_code": 2,
+      "expected": "REJECT",
+      "expected_code": "RUN_DIR_EXISTS",
+      "expected_exit": 2,
+      "failed_checks": [
+        {
+          "check": "run_dir_absent_or_empty",
+          "detail": "empty directory but exception not enabled",
+          "ok": false
+        }
+      ],
+      "fixture": {
+        "case": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir",
+        "new_files": [],
+        "proc": {
+          "command": [
+            "/usr/bin/python3",
+            "/home/ubuntu/T12_work/b1_staged_tree/GPT/scripts/t8/phase2/preflight_validator.py",
+            "--registry",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/registry.json",
+            "--runs-root",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/runs",
+            "--run-id",
+            "swift0-impact-20261203-97",
+            "--run-dir",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/runs/swift0-impact-20261203-97",
+            "--inputs-json",
+            "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/inputs.json",
+            "--new-run",
+            "--json"
+          ],
+          "exit_code": 2,
+          "parse_error": null,
+          "payload": {
+            "checks": [
+              {
+                "check": "force_not_used",
+                "detail": "no --force",
+                "ok": true
+              },
+              {
+                "check": "run_id_format",
+                "detail": "swift0-impact-20261203-97",
+                "ok": true
+              },
+              {
+                "check": "run_dir_within_root",
+                "detail": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/runs/swift0-impact-20261203-97",
+                "ok": true
+              },
+              {
+                "check": "registry_schema",
+                "detail": "runs=0",
+                "ok": true
+              },
+              {
+                "check": "run_id_unique",
+                "detail": "not present in registry",
+                "ok": true
+              },
+              {
+                "check": "run_dir_absent_or_empty",
+                "detail": "empty directory but exception not enabled",
+                "ok": false
+              }
+            ],
+            "code": "RUN_DIR_EXISTS",
+            "decision": "REJECT",
+            "details": {
+              "allow_empty_existing": false,
+              "force": false,
+              "new_run": true,
+              "registry": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/registry.json",
+              "resolved_run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/runs/swift0-impact-20261203-97",
+              "resolved_runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/runs",
+              "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/runs/swift0-impact-20261203-97",
+              "run_id": "swift0-impact-20261203-97",
+              "runs_root": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/runs"
+            },
+            "message": "RUN_DIR already exists; empty-directory reuse requires --new-run and --allow-empty-existing",
+            "passed": false,
+            "validator": "preflight"
+          },
+          "stderr": "",
+          "stdout": "{\n  \"checks\": [\n    {\n      \"check\": \"force_not_used\",\n      \"detail\": \"no --force\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_format\",\n      \"detail\": \"swift0-impact-20261203-97\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_dir_within_root\",\n      \"detail\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/runs/swift0-impact-20261203-97\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"registry_schema\",\n      \"detail\": \"runs=0\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_id_unique\",\n      \"detail\": \"not present in registry\",\n      \"ok\": true\n    },\n    {\n      \"check\": \"run_dir_absent_or_empty\",\n      \"detail\": \"empty directory but exception not enabled\",\n      \"ok\": false\n    }\n  ],\n  \"code\": \"RUN_DIR_EXISTS\",\n  \"decision\": \"REJECT\",\n  \"details\": {\n    \"allow_empty_existing\": false,\n    \"force\": false,\n    \"new_run\": true,\n    \"registry\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/registry.json\",\n    \"resolved_run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/runs/swift0-impact-20261203-97\",\n    \"resolved_runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/runs\",\n    \"run_dir\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/runs/swift0-impact-20261203-97\",\n    \"run_id\": \"swift0-impact-20261203-97\",\n    \"runs_root\": \"/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/runs\"\n  },\n  \"message\": \"RUN_DIR already exists; empty-directory reuse requires --new-run and --allow-empty-existing\",\n  \"passed\": false,\n  \"validator\": \"preflight\"\n}\n"
+        },
+        "run_dir": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase2/fixtures/T13_empty_existing_run_dir/runs/swift0-impact-20261203-97",
+        "run_dir_exists_after": true,
+        "run_dir_file_count_after": 0,
+        "run_id": "swift0-impact-20261203-97"
+      },
+      "id": "T13",
+      "name": "빈 기존 RUN_DIR 기본 거부",
+      "optional": true,
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "pass": 17,
+  "fail": 0,
+  "total": 17,
+  "phase2_regression": "13/13",
+  "results": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase3/results/phase3_results.json",
+  "table": "/home/ubuntu/T12_work/b1_clean_clone_scratch/phase3/results/TEST_RESULTS.md"
+}

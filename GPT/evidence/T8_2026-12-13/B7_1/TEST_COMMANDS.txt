@@ -1,0 +1,55 @@
+T14 B7.1 test commands
+=======================
+Date: 2026-12-13
+Code/test commit: 79017b165ddcf167d389e07768631133bc0f407b
+Repository: /home/ubuntu/T12_work/t12_commit_clone_20261213
+Environment: Linux aarch64, Python 3.12.3, jsonschema 4.19.2
+Safety: sandbox-only fake process; no SWIFT, no operational Registry/RUNS_ROOT, no Supabase.
+
+1. B7.1 full suite (17/17)
+cd /home/ubuntu/T12_work/t12_commit_clone_20261213
+PYTHONPATH=GPT/scripts/t8 python3 \
+  GPT/scripts/t8/t14/tests/run_t14_b7_tests.py \
+  --scratch /tmp/b71_b7_final \
+  --report /tmp/b71_b7_final/report.json
+
+2. Historical B7 subset (12/12)
+PYTHONPATH=GPT/scripts/t8 python3 \
+  GPT/scripts/t8/t14/tests/run_t14_b7_tests.py \
+  --scratch /tmp/b71_b7_old \
+  --report /tmp/b71_b7_old/report.json \
+  --only B7-01,B7-02,B7-03,B7-04,B7-05,B7-06,B7-07,B7-08,B7-09,B7-10,B7-11,B7-12
+
+3. B5 (20/20)
+PYTHONPATH=GPT/scripts/t8 python3 \
+  GPT/scripts/t8/t14/tests/run_t14_b5_tests.py \
+  --scratch /tmp/b71_b5 \
+  --report /tmp/b71_b5/report.json
+
+4. B6 (12/12)
+PYTHONPATH=GPT/scripts/t8 python3 \
+  GPT/scripts/t8/t14/tests/run_t14_b6_tests.py \
+  --scratch /tmp/b71_b6 \
+  --report /tmp/b71_b6/report.json
+
+5. B3/B4/Fault (52/52)
+PYTHONPATH=GPT/scripts/t8 python3 \
+  GPT/scripts/t8/t14/tests/run_t14_runtime_tests.py \
+  --scratch /tmp/b71_52 \
+  --report /tmp/b71_52/report.json
+
+6. T8 Phase 2/3/Safety (46/46)
+python3 GPT/scripts/t8/run_tests.py \
+  --scratch /tmp/b71_t8/scratch \
+  --report-dir /tmp/b71_t8/reports
+
+7. T14 schema positive/negative (11/11)
+python3 /tmp/b71_schema/run_schema.py
+# harness copied from GPT/evidence/T8_2026-12-12/T14_EVENT_SCHEMA_NEGATIVE_TEST.py
+# only REPO_ROOT and REPORT_PATH were rebound to /tmp; historical harness untouched.
+
+8. WSL temp-only dry-run (PASS)
+PYTHONPATH=GPT/scripts/t8 python3 \
+  GPT/scripts/t8/t14/tests/t14_wsl_dryrun.py \
+  --root /tmp/b71_dryrun/root \
+  --report /tmp/b71_dryrun/report.json

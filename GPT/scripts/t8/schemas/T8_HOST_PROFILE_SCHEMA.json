@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:swift0:t8:host-profile:1.0",
+  "title": "SWIFT_0 T8/T11 Host Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "host_id",
+    "host_label",
+    "role",
+    "os",
+    "wsl",
+    "windows",
+    "swift",
+    "resources",
+    "render",
+    "gpu"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "host_id": {
+      "type": "string",
+      "pattern": "^host-[a-z0-9][a-z0-9-]{2,62}$"
+    },
+    "host_label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role": {
+      "enum": ["education", "operations", "render", "analysis"]
+    },
+    "os": {
+      "enum": ["windows-wsl2", "linux"]
+    },
+    "wsl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["distro", "control_root", "runs_root", "registry_path", "outbox_path"],
+      "properties": {
+        "distro": {"type": "string", "minLength": 1},
+        "control_root": {"type": "string", "pattern": "^/"},
+        "runs_root": {"type": "string", "pattern": "^/"},
+        "registry_path": {"type": "string", "pattern": "^/"},
+        "outbox_path": {"type": "string", "pattern": "^/"}
+      }
+    },
+    "windows": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data_root", "render_root", "final_video_root"],
+      "properties": {
+        "data_root": {"type": "string", "pattern": "^[A-Za-z]:\\\\"},
+        "render_root": {"type": "string", "pattern": "^[A-Za-z]:\\\\"},
+        "final_video_root": {"type": "string", "pattern": "^[A-Za-z]:\\\\"}
+      }
+    },
+    "swift": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["impact_binary", "settling_binary", "python", "eos_path"],
+      "properties": {
+        "impact_binary": {"type": "string", "pattern": "^/"},
+        "settling_binary": {"type": "string", "pattern": "^/"},
+        "python": {"type": "string", "pattern": "^/"},
+        "eos_path": {"type": "string", "pattern": "^/"}
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cpu_threads", "memory_limit_gib", "viewer_port"],
+      "properties": {
+        "cpu_threads": {"type": "integer", "minimum": 1},
+        "memory_limit_gib": {"type": "integer", "minimum": 1},
+        "viewer_port": {"type": "integer", "minimum": 1, "maximum": 65535}
+      }
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["backend", "gpu_device", "width", "height", "fps"],
+      "properties": {
+        "backend": {"enum": ["cpu", "cuda", "rocm", "metal"]},
+        "gpu_device": {"type": ["string", "null"]},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "fps": {"type": "integer", "minimum": 1}
+      }
+    },
+    "gpu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["physics_device", "render_device", "shared"],
+      "properties": {
+        "physics_device": {"type": ["string", "null"]},
+        "render_device": {"type": ["string", "null"]},
+        "shared": {"type": "boolean"}
+      }
+    }
+  }
+}
