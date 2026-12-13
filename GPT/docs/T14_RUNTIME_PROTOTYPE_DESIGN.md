@@ -1,4 +1,4 @@
-# T14 B3-B7 Local-First Runtime Prototype 설계·판정
+# T14 B3-B7.1 Local-First Runtime Prototype 설계·판정
 
 작성: 2026-12-13 (KST)
 
@@ -8,13 +8,13 @@
 
 ## 1. 결론
 
-B3(ID/Profile runtime), B4(SQLite Registry+Outbox), B5(정합성·동기화 보강), B6(Runner 연결·crash window), B7(launch ambiguity hardening)을 `GPT/scripts/t8/t14/`에 격리 구현했다. 시험은 **B3 12/12 + B4 25/25 + Fault 15/15 = 52/52**, **B5 20/20**, **B6 12/12**, **B7 12/12**로 분리 집계한다. 기존 T8 clean-clone **46/46**, T14 schema **11/11**도 유지됐다.
+B3(ID/Profile runtime), B4(SQLite Registry+Outbox), B5(정합성·동기화 보강), B6(Runner 연결·crash window), B7(launch ambiguity hardening), B7.1(launch cleanup·running gate 보완)을 `GPT/scripts/t8/t14/`에 격리 구현했다. 시험은 **B3 12/12 + B4 25/25 + Fault 15/15 = 52/52**, **B5 20/20**, **B6 12/12**, **B7 17/17**로 분리 집계한다. 기존 T8 clean-clone **46/46**, T14 schema **11/11**도 유지됐다.
 
 판정은 다음 두 단계로 나눈다.
 
 | 판정 | 결과 | 의미 |
 |---|---|---|
-| B3-B7 prototype acceptance | **PASS (sandbox only)** | 52 + 20 + 12 + 12개 격리 시험 통과. 후속 운영 통합의 기술 후보로 채택 가능 |
+| B3-B7.1 prototype acceptance | **PASS (sandbox only)** | 52 + 20 + 12 + 17개 격리 시험 통과. 후속 운영 통합의 기술 후보로 채택 가능 |
 | Operational adoption | **DEFERRED** | 실제 WSL ext4, 실제 Host Profile, 운영 Registry/RUNS_ROOT, 실제 SWIFT, 실제 Supabase 검증 전에는 채택 선언 불가 |
 
 SQLite는 이번 시험 범위에서 **채택 가능한 후보**다. 다만 “SQLite를 운영 Registry로 즉시 전환”하는 결정은 아니다. 기존 JSONL v1.0 계약과 역사 증거는 그대로 보존하고, 새 실행부터 적용할 versioned migration path가 필요하다.
@@ -165,9 +165,25 @@ B7은 다음 순서로 바꾼다.
 | launch intent + registration/`PROCESS_STARTING`/proc scan, live | `attempt_started` 재구성, run=`running` | 없음 |
 | launch intent + recorded PID dead | attempt=`interrupted`, run=`interrupted` | 없음 |
 | recorded PID/boot/ticks를 검증할 수 없음 | attempt=`unknown`, run=`quarantined` | 없음 |
+| running, `LAUNCH_GO` 없음, live identity 검증됨 | gate 1회 공개, run=`running` 유지 | 없음 |
+| running, `LAUNCH_GO` 없음, live identity 불확실 | attempt=`unknown`, run=`quarantined`, gate 없음 | 없음 |
+| `/proc` scan 일치 process가 2개 이상 | attempt=`unknown`, run=`quarantined` | 없음 |
+| `LAUNCH_GO`가 이미 존재 | 재기록 없음, 기존 gate 유지 | 없음 |
 | run이 `quarantined` | 재예약·추가 attempt 거부 | 없음 |
 
 `PROCESS_REGISTRATION.json`이 없어도 child argv의 run/attempt/nonce가 일치하는 live process를 `/proc`에서 찾으면 채택한다. 이 scan은 Linux/WSL 전용이며, 같은 사용자 권한의 cmdline 위조 가능성은 남는다. 따라서 nonce·run·attempt 세 값이 모두 일치할 때만 채택하고, 불확실하면 quarantine한다.
+
+#### B7.1: PID-only cleanup, running gate window, multi-match ambiguity
+
+B7.1은 B7 commit `9811bed107730ca09a4eef98c12e308da97903c3` 리뷰에서 확인된 세 결함을 보완한다.
+
+1. **PID-only cleanup 제거.** B7-11은 `/proc/<pid>` 존재 여부만 보고 `SIGKILL`을 보냈다. B7.1은 `terminate_verified_process()`를 사용해 PID, boot ID, process start ticks, run/attempt/nonce, child argv, `T14_TOKEN_SHA256`, `T14_COMMAND_SHA256`을 검증한다. Linux에서는 `pidfd_open()` + `signal.pidfd_send_signal()`로 신호를 보내며, 신원이 불확실하거나 pidfd를 사용할 수 없으면 임의 PID에 신호를 보내지 않는다. 직접 소유한 `Popen` child만 pidfd 미지원 시 명시적 fallback을 사용한다.
+2. **running commit 직후 crash window 보완.** `start_prepared_attempt()`가 SQLite `running`을 commit한 직후, `LAUNCH_GO` 생성 전에 runner가 죽을 수 있다. B7.1은 `running` attempt도 reconciliation 대상으로 삼는다. gate가 없고 기록된 PID/boot/ticks가 live이며 launch identity가 검증되면 gate를 한 번만 공개한다. live이지만 신원이 불확실하면 gate를 열지 않고 attempt=`unknown`, run=`quarantined`로 전환한다. process가 dead/unknown이면 gate를 만들지 않고 store recovery가 `interrupted`로 seal한다. `start_prepared_attempt()`를 다시 호출하거나 새 attempt를 만들지 않는다.
+3. **복수 `/proc` 일치 격리.** `_discover_launch_process()`는 일치 process를 모두 수집한다. 2개 이상이면 첫 번째 PID를 채택하지 않고 `PROCESS_LAUNCH_AMBIGUOUS_MULTIPLE`로 quarantine하며 gate를 열지 않는다. 1개일 때만 durable identity를 재검증한 뒤 채택한다.
+
+gate는 `_create_gate_once()`가 임시 파일을 fsync한 뒤 hard-link로 공개한다. 기존 gate가 있으면 덮어쓰지 않으므로 중복 gate 공개와 중복 실행 승인이 발생하지 않는다. `quarantine_attempt()`는 live process를 kill하지 않고, run=`quarantined`, attempt=`unknown`, incident를 한 transaction에 기록한다.
+
+B7.1 신규 시험은 B7-13~B7-17이다. B7-13은 신원 불일치 PID에 신호를 보내지 않는지, B7-14는 running+gate 누락을 검증 후 1회만 해제하는지, B7-15는 검증 불가 running process를 gate 없이 quarantine하는지, B7-16은 복수 `/proc` 일치를 첫 PID 채택 없이 quarantine하는지, B7-17은 gate 공개가 idempotent한지 확인한다.
 
 #### B5-09 역사 기준과 B7 새 기준
 
@@ -187,11 +203,11 @@ B5-09의 역사 결과와 시험 코드는 변경하지 않는다. B7은 별도 
 | Fault | **15/15 PASS** | SIGKILL 5종, ENOSPC/fsync, multi-writer, UID/idempotency collision, duplicate send, network failure, WAL/backup, profile escape, science original, clock regression, response loss |
 | B5 | **20/20 PASS** | remote event_id/idempotency/scope/host conflict, local_only, chain preflight, owner/lease recovery guard, prepared attempt, live/unknown PID, late attempt/start, retry due-time, response-loss duplicate, runtime↔schema cross-check |
 | B6 | **12/12 PASS** | durable reservation → RUN_DIR → manifest/input → prepared attempt → fake process → PID/boot/ticks → running → finish/abort → artifact, completion artifact durability, crash windows, no auto-kill/restart |
-| B7 | **12/12 PASS** | launch intent 전/후 crash, process 생성 전/후, evidence 전/후, handshake adoption, unregistered live process, PID unknown, concurrent recovery, repeated recovery, remote projection, real SIGKILL, normal exit |
+| B7 | **17/17 PASS** | 기존 B7-01~B7-12 (launch intent 전/후 crash, process 생성 전/후, evidence 전/후, handshake adoption, unregistered live process, PID unknown, concurrent recovery, repeated recovery, remote projection, real SIGKILL, normal exit) + B7.1 B7-13~B7-17 (verified pidfd cleanup, running gate recovery, unverified running quarantine, multi-match quarantine, exclusive gate) |
 | 기존 T8 | **46/46 PASS** | Phase 2 13/13 + Phase 3 17/17 + Safety 16/16 |
 | 기존 T14 | **11/11 PASS** | positive 4/4 + negative 7/7 |
 
-증거: `GPT/evidence/T8_2026-12-13/T14_RUNTIME_RESULTS.json`, `GPT/evidence/T8_2026-12-13/B7/`.
+증거: `GPT/evidence/T8_2026-12-13/T14_RUNTIME_RESULTS.json`, `GPT/evidence/T8_2026-12-13/B7/`, `GPT/evidence/T8_2026-12-13/B7_1/`.
 
 ## 5. 남은 결함·한계
 
@@ -206,13 +222,16 @@ B5-09의 역사 결과와 시험 코드는 변경하지 않는다. B7은 별도 
 9. remote replay의 run 단위 병렬화는 구현하지 않았다. 단일 worker 순차 replay만 시험했다.
 10. `attempt_started`의 `boot_id`/`process_start_ticks`는 Linux `/proc` 기반이다. Windows/WSL 재부팅 경계는 실제 WSL에서 추가 검증이 필요하다.
 11. `start_attempt()`는 reservation commit만 확인하고 RUN_DIR 존재·manifest 기록은 호출자 책임으로 둔다. B6 `Runner`는 `prepare_run()`에서 RUN_DIR/manifest를 먼저 만들고 `prepare_attempt()`/`launch_prepared()`로 순서를 강제하지만, 실제 T8 runner 연결은 아직 별도 통합 작업이다.
-12. B7은 launch 직후 evidence write 전 crash를 `unknown`/`quarantined`로 분류해 `failed_before_start` 오판을 제거했다. 다만 process 생성과 child registration 사이의 아주 짧은 구간, `/proc` scan 권한, 실제 WSL ext4 전원 손실·fsync 순서는 아직 실증되지 않았다. 운영 채택 전 실제 WSL에서 별도 시험이 필요하다.
+12. B7.1은 PID-only cleanup, running commit 직후 gate 누락, 복수 `/proc` 일치의 첫 PID 채택을 보완했다. 다만 process 생성과 child registration 사이의 아주 짧은 구간, 실제 WSL ext4 전원 손실·fsync 순서, `/proc/<pid>/environ` 권한, hard-link를 지원하지 않는 파일시스템은 아직 실증되지 않았다. 운영 채택 전 실제 WSL ext4에서 별도 시험이 필요하다.
 13. FakeSupabase는 실제 PostgreSQL unique constraint/transaction을 대체하지 않는다. `event_id`, idempotency, scope sequence, host ownership을 실제 schema에서도 unique/FK/trigger로 강제해야 한다.
 14. B5/B6는 sandbox fake process만 사용했다. 실제 SWIFT process group, signal, exit code, HDF5 writer, restart 파일은 시험하지 않았다.
 15. `RUN_SUMMARY.json`은 completion event 전에는 `completion_pending`, event 후에는 `completed`로 원자 교체된다. `after_complete` crash에서는 summary가 `completion_pending`으로 남을 수 있으므로 DB event를 정본으로 삼고, summary만으로 완료를 판정하지 않는다.
 16. 늦은 `attempt_started`는 같은 attempt면 `ATTEMPT_ALREADY_STARTED`, 다른 attempt면 `attempt_no` 비교로 late 여부를 판정한다. 다만 여러 host가 같은 run에 동시에 attempt를 만들지 못하도록 하는 전역 attempt_no 할당은 아직 로컬 transaction 범위다.
 17. `PROCESS_STARTING.json`에는 기존 계약대로 reservation token 원문이 남는다. B7 registration은 token SHA-256만 기록하지만, `PROCESS_STARTING.json`의 token 원문 제거는 기존 B5/B6 evidence 계약을 바꾸므로 별도 승인·migration이 필요하다.
 18. `/proc` scan은 Linux/WSL 전용이다. Windows native 또는 권한이 제한된 환경에서는 registration/evidence가 없을 때 `unknown`/`quarantined`로 남는다.
+19. `terminate_verified_process()`는 handshake child의 `/proc/<pid>/environ`을 읽어 token/command hash를 검증한다. 권한 제한으로 environ을 읽을 수 없으면 신호를 보내지 않는다. 이는 안전 우선 실패지만, 운영에서는 종료되지 않은 child가 handshake timeout까지 남을 수 있다.
+20. `pidfd_open()` 또는 `signal.pidfd_send_signal()`이 없는 Python/Linux에서는 helper가 신호를 보내지 않는다. 직접 소유한 `Popen` child만 명시적 fallback을 사용한다. 실제 WSL Python 버전에서 pidfd API 존재를 사전 확인해야 한다.
+21. `/proc` cmdline/environ 검증은 process가 살아 있는 동안 읽는 시점의 스냅샷이다. 검증과 gate 공개 사이의 PID 재사용은 boot ID와 start ticks로 차단하지만, 같은 사용자 권한의 악의적 process가 argv/environ을 위조할 수 있는 위협 모델은 별도 보안 검토가 필요하다.
 
 ## 6. 운영 채택 권고
 

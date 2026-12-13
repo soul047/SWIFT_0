@@ -965,3 +965,14 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `GPT/docs/T14_LOCAL_FIRST_IMPLEMENTATION_PLAN.md`, `GPT/docs/T14_OUTBOX_EVENT_CONTRACT.md`, `GPT/docs/SUPABASE_LEDGER_DESIGN.md`의 service-role/upsert 표현도 v1.1과 일치하도록 정정했다.
 - `GPT/docs/T14_B7_WSL_REVALIDATION.md`에 실제 WSL 재검증 명령을 정리했다. `/tmp` 새 디렉터리에서 B7 12/12, B5 20/20, B6 12/12, runtime 52/52, T8 46/46, WSL dry-run PASS를 확인하고, 실패 시 temp 증거를 보존한다. 실제 WSL 실행은 별도 승인 전 금지다.
 - 실제 Supabase schema/RPC/RLS/JWT, 실제 SWIFT 계산, 운영 Registry/RUNS_ROOT, 기존 과학 원본은 변경하지 않았다. T8/T14는 **OPEN**이다.
+
+## E-099 — T8 B7.1 launch cleanup·running gate 보완 (2026-12-13, Manus)
+
+- B7.1 코드·시험 commit은 `79017b165ddcf167d389e07768631133bc0f407b`다. B7 commit `9811bed107730ca09a4eef98c12e308da97903c3`의 후속이며, master merge는 하지 않았다.
+- PID-only cleanup을 제거했다. `terminate_verified_process()`는 PID, boot ID, process start ticks, run/attempt/nonce, argv, token SHA-256, command SHA-256을 검증하고 Linux pidfd로 신호를 보낸다. 신원이 불확실하거나 pidfd를 사용할 수 없으면 임의 PID에 신호를 보내지 않는다. B7-11 정리는 이 helper를 사용한다.
+- SQLite `running` commit 직후 `LAUNCH_GO` 생성 전 crash window를 보완했다. `running` attempt도 reconciliation 대상으로 삼고, live identity가 검증되면 gate를 1회만 공개한다. live이지만 불확실하면 gate 없이 attempt=`unknown`, run=`quarantined`로 전환하며, `start_prepared_attempt()` 재호출·새 attempt·자동 restart는 하지 않는다.
+- `/proc` scan은 일치 process가 2개 이상이면 첫 PID를 채택하지 않고 `PROCESS_LAUNCH_AMBIGUOUS_MULTIPLE`로 quarantine한다. gate는 `_create_gate_once()`의 fsync + hard-link로 공개해 기존 gate를 덮어쓰지 않는다.
+- 시험 결과: B7 **17/17 PASS** (기존 B7-01~B7-12 + 신규 B7-13~B7-17). 기존 역사 회귀 **153/153 PASS**: B7 historical 12 + B5 20 + B6 12 + B3/B4/Fault 52 + T8 46 + T14 schema 11. WSL temp-only dry-run PASS.
+- `GPT/docs/T14_B7_WSL_REVALIDATION.md`를 실제 WSL ext4 기준으로 수정했다. source path `/home/soulm/T8_WSL_VALIDATION/source-b7`, test root `/home/soulm/T8_WSL_VALIDATION` 아래 신규 디렉터리, `TMPDIR` 명시, `findmnt` ext4 검증, commit `79017b165ddcf167d389e07768631133bc0f407b` 고정. `/tmp`는 tmpfs이므로 사용하지 않는다.
+- 실제 SWIFT 계산, 운영 Registry/RUNS_ROOT/Host Profile, 실제 Supabase 변경, Flask 재시작, master merge는 수행하지 않았다. T8/T14는 **OPEN**이다.
+- 증거: `GPT/evidence/T8_2026-12-13/B7_1/`.
