@@ -976,3 +976,16 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `GPT/docs/T14_B7_WSL_REVALIDATION.md`를 실제 WSL ext4 기준으로 수정했다. source path `/home/soulm/T8_WSL_VALIDATION/source-b7`, test root `/home/soulm/T8_WSL_VALIDATION` 아래 신규 디렉터리, `TMPDIR` 명시, `findmnt` ext4 검증, commit `79017b165ddcf167d389e07768631133bc0f407b` 고정. `/tmp`는 tmpfs이므로 사용하지 않는다.
 - 실제 SWIFT 계산, 운영 Registry/RUNS_ROOT/Host Profile, 실제 Supabase 변경, Flask 재시작, master merge는 수행하지 않았다. T8/T14는 **OPEN**이다.
 - 증거: `GPT/evidence/T8_2026-12-13/B7_1/`.
+
+## E-100 — B7.1 실제 WSL 증거 독립 검증 및 T13 1단계 준비 (2026-12-13, Manus)
+
+- 사용자가 실제 WSL ext4에서 실행한 B7.1 결과 archive를 독립 검증했다. Archive는 **18,220 bytes**, SHA-256 **`9974cf37a9bb2eff5e33b0bb66d10e42632a3f34a932270dcf652defec6cfdbf`**로 기대값과 일치했다. 안전한 추출 결과 **20 members**, unsafe path **0**, symlink/hardlink/device/FIFO **0/0/0/0**이었고 원본 archive는 변경하지 않았다.
+- 내부 보고서 **7/7 SHA-256 일치**, T8 report의 source SHA **34/34**, schema/sample SHA **2/2** 일치. B7 **17/17**, B5 **20/20**, B6 **12/12**, runtime **52/52**, T8 **46/46**, T14 schema **11/11**, 합계 **158/158 PASS**, failed **0**을 확인했다. 이는 사용자가 WSL에서 실행한 결과 증거의 검증이며, Manus의 WSL 재실행 결과가 아니다.
+- SQLite `integrity_check=ok`, Foreign Key 위반 **0**, WAL. hosts/runs/run_attempts/reservations **1/1/1/1**, outbox/sync_state **7/7**, incidents/quarantine/orphans **0/0/0**, run/attempt `completed`, reservation `committed`.
+- Canonical event bytes/hash **7/7**, chain **7/7**, event type 순서 `run_reserved → attempt_started → 4× artifact_recorded → attempt_completed`. Artifact **4/4** 해시·크기 일치, `SHA256SUMS` **3/3 OK**. Launch 4단계 증거는 일관성 PASS였고, `LAUNCH_GO`는 3 bytes / `c2fc355f...792df`였다. PID·boot ID·token 값은 공개하지 않았다.
+- Dry-run report **PASS**, sync **7/7**, remote events **7**, artifacts **4**, incidents **0**, rejected **0**, `swift_invoked=false`, `supabase_connected=false`, `auto_kill=false`, `auto_restart=false`. Run/Attempt/Manifest/Summary 일관성도 PASS였다.
+- 판정: **WSL_RUNTIME_PROTOTYPE_VALIDATED** / **OPERATIONAL_ADOPTION_DEFERRED**. 이 판정은 증거 패키지의 무결성 검증이며, 운영 Registry/RUNS_ROOT 전환, 실제 SWIFT 계산, 실제 Supabase 연결, T13 storage semantics 검증 완료를 뜻하지 않는다.
+- 비식별화 증거는 `GPT/evidence/T8_2026-12-13/B7_1_WSL_VERIFICATION/`에 보존했다. `README.md`, `WSL_VERIFICATION_RESULT.json`(45/45 checks), 7개 report hash 목록 `REPORT_SHA256SUMS`, `SHA256SUMS`를 포함한다. Raw archive, SQLite, PID, boot ID, token, 절대경로는 공개 저장소에 넣지 않았다.
+- `GPT/docs/T13_STORAGE_READONLY_STAGE1.md`에 실제 사용자 PC의 읽기 전용 1단계 절차를 작성했다. Windows 물리 디스크/파티션/볼륨, C:/D: 물리 관계, WSL ext4, `/mnt/d` mount semantics, 여유 공간을 한 명령씩 확인한다. 첫 명령은 `powershell.exe -NoProfile -Command "Get-Disk | Select-Object ... | Format-Table -AutoSize"`이며, 실제 실행은 아직 하지 않았다.
+- T13 1단계는 **READ-ONLY**이며 파일 생성·이동·삭제, mount 변경, SWIFT 실행, 운영 Registry/RUNS_ROOT 생성, Supabase 변경을 하지 않는다. T13/T14/T8은 계속 **OPEN**이다.
+- 증거: `GPT/evidence/T8_2026-12-13/B7_1_WSL_VERIFICATION/`. 절차: `GPT/docs/T13_STORAGE_READONLY_STAGE1.md`.

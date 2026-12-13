@@ -205,6 +205,20 @@ T13에서 다음을 실제 WSL/Windows 환경에서 측정한 뒤 C1을 시작�
 
 B7 launch 경로의 실제 WSL 재검증 명령은 `GPT/docs/T14_B7_WSL_REVALIDATION.md`에 분리했다. 이 명령은 temp-only이며 실제 WSL 실행은 별도 승인 전 금지다.
 
+### 6.1 T13 1단계 — 읽기 전용 하드웨어·저장소 조사 (2026-12-13)
+
+T13의 첫 단계는 운영 전환이 아니라 현재 PC의 저장 구조를 기록하는 **읽기 전용 조사**다. 상세 절차와 중단 조건은 `GPT/docs/T13_STORAGE_READONLY_STAGE1.md`에 작성했다. 이 단계에서는 파일 생성·이동·삭제, 디스크/파티션/mount 변경, `fsck`/`mkfs`, WSL 배포판 이전, 운영 Registry/RUNS_ROOT 생성, SWIFT 실행, Supabase 변경을 하지 않는다.
+
+확인 범위는 Windows 물리 디스크와 C:/D: 파티션의 DiskNumber 관계, 볼륨 파일시스템과 여유 공간, WSL VHDX 위치, WSL ext4의 `findmnt`/`df`/`lsblk`, `/mnt/d`의 FSTYPE·mount options·여유 공간이다. 모든 출력은 채팅으로만 전달하고 파일로 저장하지 않는다.
+
+첫 번째 명령은 다음 하나다. 실행 전에 WSL 터미널인지 확인하고, 출력이 끝난 뒤 다음 명령으로 넘어간다.
+
+```bash
+powershell.exe -NoProfile -Command "Get-Disk | Select-Object Number,FriendlyName,SerialNumber,Size,PartitionStyle,BusType,HealthStatus,OperationalStatus | Format-Table -AutoSize"
+```
+
+1단계 종료 판정은 `READONLY_BASELINE_RECORDED` 또는 `BLOCKED`다. C:와 D:가 같은 DiskNumber이면 `C_D_SAME_PHYSICAL_DISK`으로 기록하고, D:를 독립 백업으로 부르지 않는다. WSL ext4 FSTYPE가 `ext4`가 아니거나 Avail이 5 GiB 미만이면 2단계로 넘어가지 않는다. 1단계 통과는 운영 전환 승인이 아니며, G0는 사용자가 기록표를 검토한 뒤에만 갱신한다.
+
 ## 7. 승인 Gate
 
 | Gate | 조건 | 담당 |

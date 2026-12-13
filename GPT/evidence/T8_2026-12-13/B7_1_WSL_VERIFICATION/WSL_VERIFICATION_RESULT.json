@@ -1,0 +1,429 @@
+{
+  "schema_version": "1.0",
+  "verification_utc": "2026-12-13T06:39:00Z",
+  "archive": {
+    "filename": "T14_B7_1_WSL_EVIDENCE_20261213.tar.gz",
+    "sha256": "9974cf37a9bb2eff5e33b0bb66d10e42632a3f34a932270dcf652defec6cfdbf",
+    "size_bytes": 18220,
+    "gzip_ok": true,
+    "safe_extraction": true,
+    "member_count": 20,
+    "unsafe_members": 0
+  },
+  "reports": {
+    "count": 7,
+    "sha256": {
+      "b7": "5421a6fe77cd15dc49e9434b2ba1525523318cc146f067408e9ed8018ec511a9",
+      "b5": "9cd86fcceb9056009aa77122f733f20f7e5ea1905fa6572e4bec935e86f627ca",
+      "b6": "b93db3d3f409b9c83c23626fb3604226293e41dc5c562a3d59b4d7d66d458d92",
+      "runtime": "1c52c52ef040cb20278030a8617385bdf2ca51ff0a2a9a8f42a7e0e58763c956",
+      "t8": "414bdbad9bc5516b340948aae19f069f735ad13fbfb5f1119b32f69da0d8a280",
+      "schema": "aabfbcdf2181cc52d6b4a186e9717fb1b2b85e3e06cc4443f4801ef7f1d110d6",
+      "dryrun": "6b78cd0602d614bc7d8d294b4fd4668440198f6250d21b0eb1f6d77532ad9cbb"
+    },
+    "all_parseable": true,
+    "archive_vs_extracted_hashes": {
+      "matched": 7,
+      "total": 7
+    },
+    "t8_source_hashes": {
+      "matched": 34,
+      "total": 34
+    },
+    "schema_and_sample_hashes": {
+      "schema": true,
+      "sample": true
+    }
+  },
+  "tests": {
+    "total": 158,
+    "passed": 158,
+    "failed": 0,
+    "b7": {
+      "passed": 17,
+      "total": 17,
+      "failed": 0
+    },
+    "b5": {
+      "passed": 20,
+      "total": 20,
+      "failed": 0
+    },
+    "b6": {
+      "passed": 12,
+      "total": 12,
+      "failed": 0
+    },
+    "runtime": {
+      "passed": 52,
+      "total": 52,
+      "failed": 0
+    },
+    "t8": {
+      "passed": 46,
+      "total": 46,
+      "failed": 0
+    },
+    "schema": {
+      "passed": 11,
+      "total": 11,
+      "failed": 0
+    }
+  },
+  "sqlite": {
+    "integrity_check": "ok",
+    "foreign_key_violations": 0,
+    "journal_mode": "wal",
+    "table_counts": {
+      "hosts": 1,
+      "runs": 1,
+      "run_attempts": 1,
+      "reservations": 1,
+      "outbox_events": 7,
+      "sync_state": 7,
+      "incidents": 0,
+      "quarantine_events": 0,
+      "sync_state_orphans": 0
+    },
+    "run_status": "completed",
+    "attempt_status": "completed",
+    "reservation_status": "committed"
+  },
+  "events": {
+    "count": 7,
+    "canonical_bytes_hashes_matched": 7,
+    "chain_ok": true,
+    "types": [
+      "run_reserved",
+      "attempt_started",
+      "artifact_recorded",
+      "artifact_recorded",
+      "artifact_recorded",
+      "artifact_recorded",
+      "attempt_completed"
+    ]
+  },
+  "artifacts": {
+    "count": 4,
+    "matched": 4,
+    "sha256sums_entries": 3,
+    "sha256sums_check": true,
+    "items": [
+      {
+        "kind": "manifest",
+        "sha256": "cc80f25a2a20332de8ca44fee5bbcecbc56b0db2c42567d0d2046baffec736ed",
+        "size_bytes": 523,
+        "match": true
+      },
+      {
+        "kind": "file",
+        "sha256": "0de84a974583d5f46edb947441b2381efb1dc2a00ee41ef7d3bba660f9d70876",
+        "size_bytes": 211,
+        "match": true
+      },
+      {
+        "kind": "file",
+        "sha256": "1ab30fbf3018238befa590c72165cd8a2ab636b54a87d3274d010083a16cb153",
+        "size_bytes": 41,
+        "match": true
+      },
+      {
+        "kind": "sha256sums",
+        "sha256": "cb2a647d876ce9cd42bbe0b860943e6d4a4a1594b153d35608c05b954f48325a",
+        "size_bytes": 260,
+        "match": true
+      }
+    ]
+  },
+  "launch": {
+    "launch_go_sha256": "c2fc355f2b52e01ea670dc8b27f1c8f3a268d68b4b399a0cf91544cb975792df",
+    "launch_go_size_bytes": 3,
+    "intent_attempt_match": true,
+    "registration_starting_match": true,
+    "command_sha256": "ba775d6f9705b7817c3c173146ecdeec90439b87de408bf6ef8f38d2b10daf0a"
+  },
+  "sync": {
+    "synced": 7,
+    "total": 7,
+    "incidents": 0,
+    "quarantine_events": 0,
+    "orphans": 0,
+    "chain_ok": true
+  },
+  "checks": [
+    {
+      "check": "archive_sha256_matches_expected",
+      "pass": true,
+      "detail": {
+        "sha256": "9974cf37a9bb2eff5e33b0bb66d10e42632a3f34a932270dcf652defec6cfdbf"
+      }
+    },
+    {
+      "check": "archive_size_bytes_is_18220",
+      "pass": true,
+      "detail": {
+        "size_bytes": 18220
+      }
+    },
+    {
+      "check": "archive_member_count_is_20",
+      "pass": true,
+      "detail": {
+        "member_count": 20
+      }
+    },
+    {
+      "check": "archive_has_no_unsafe_paths_or_special_members",
+      "pass": true,
+      "detail": {
+        "unsafe_count": 0
+      }
+    },
+    {
+      "check": "seven_reports_present",
+      "pass": true,
+      "detail": {
+        "report_count": 7
+      }
+    },
+    {
+      "check": "all_seven_reports_parse_as_json",
+      "pass": true
+    },
+    {
+      "check": "seven_reports_archive_vs_extracted_sha256_match",
+      "pass": true,
+      "detail": {
+        "matched": 7,
+        "total": 7
+      }
+    },
+    {
+      "check": "b7_test_ids_match_historical_suite",
+      "pass": true
+    },
+    {
+      "check": "b5_test_ids_match_historical_suite",
+      "pass": true
+    },
+    {
+      "check": "b6_test_ids_match_historical_suite",
+      "pass": true
+    },
+    {
+      "check": "runtime_test_ids_match_historical_suite",
+      "pass": true
+    },
+    {
+      "check": "all_six_suite_reports_pass",
+      "pass": true
+    },
+    {
+      "check": "total_tests_158_and_failed_0",
+      "pass": true,
+      "detail": {
+        "total": 158,
+        "failed": 0
+      }
+    },
+    {
+      "check": "t8_source_hashes_match_repository",
+      "pass": true,
+      "detail": {
+        "matched": 34,
+        "total": 34
+      }
+    },
+    {
+      "check": "schema_and_sample_hashes_match_repository",
+      "pass": true
+    },
+    {
+      "check": "sqlite_integrity_check_ok",
+      "pass": true
+    },
+    {
+      "check": "sqlite_foreign_key_check_empty",
+      "pass": true,
+      "detail": {
+        "violations": 0
+      }
+    },
+    {
+      "check": "sqlite_expected_table_counts",
+      "pass": true,
+      "detail": {
+        "hosts": 1,
+        "runs": 1,
+        "run_attempts": 1,
+        "reservations": 1,
+        "outbox_events": 7,
+        "sync_state": 7,
+        "incidents": 0,
+        "quarantine_events": 0,
+        "sync_state_orphans": 0
+      }
+    },
+    {
+      "check": "run_status_completed",
+      "pass": true
+    },
+    {
+      "check": "attempt_status_completed",
+      "pass": true
+    },
+    {
+      "check": "reservation_status_committed",
+      "pass": true
+    },
+    {
+      "check": "outbox_event_count_is_7",
+      "pass": true,
+      "detail": {
+        "count": 7
+      }
+    },
+    {
+      "check": "canonical_event_bytes_hash_7_of_7",
+      "pass": true,
+      "detail": {
+        "matched": 7
+      }
+    },
+    {
+      "check": "event_json_columns_canonical_7_of_7",
+      "pass": true
+    },
+    {
+      "check": "event_hash_chain_7_of_7",
+      "pass": true
+    },
+    {
+      "check": "event_type_order_matches_lifecycle",
+      "pass": true
+    },
+    {
+      "check": "sync_state_7_of_7_synced",
+      "pass": true
+    },
+    {
+      "check": "incidents_zero",
+      "pass": true
+    },
+    {
+      "check": "quarantine_events_zero",
+      "pass": true
+    },
+    {
+      "check": "sync_state_orphans_zero",
+      "pass": true
+    },
+    {
+      "check": "artifact_events_and_files_4_of_4",
+      "pass": true,
+      "detail": {
+        "events": 4,
+        "matched": 4,
+        "artifacts": [
+          {
+            "kind": "manifest",
+            "sha256": "cc80f25a2a20332de8ca44fee5bbcecbc56b0db2c42567d0d2046baffec736ed",
+            "size_bytes": 523,
+            "match": true
+          },
+          {
+            "kind": "file",
+            "sha256": "0de84a974583d5f46edb947441b2381efb1dc2a00ee41ef7d3bba660f9d70876",
+            "size_bytes": 211,
+            "match": true
+          },
+          {
+            "kind": "file",
+            "sha256": "1ab30fbf3018238befa590c72165cd8a2ab636b54a87d3274d010083a16cb153",
+            "size_bytes": 41,
+            "match": true
+          },
+          {
+            "kind": "sha256sums",
+            "sha256": "cb2a647d876ce9cd42bbe0b860943e6d4a4a1594b153d35608c05b954f48325a",
+            "size_bytes": 260,
+            "match": true
+          }
+        ]
+      }
+    },
+    {
+      "check": "sha256sums_has_three_entries",
+      "pass": true,
+      "detail": {
+        "lines": 3
+      }
+    },
+    {
+      "check": "sha256sums_check_passes",
+      "pass": true,
+      "detail": {
+        "stdout": "RUN_MANIFEST.json: OK\ninputs/input.json: OK\nartifacts/fake_output.txt: OK"
+      }
+    },
+    {
+      "check": "launch_go_exact_bytes",
+      "pass": true,
+      "detail": {
+        "size_bytes": 3,
+        "sha256": "c2fc355f2b52e01ea670dc8b27f1c8f3a268d68b4b399a0cf91544cb975792df"
+      }
+    },
+    {
+      "check": "launch_intent_sha256_matches_attempt",
+      "pass": true
+    },
+    {
+      "check": "launch_intent_fields_match_attempt",
+      "pass": true
+    },
+    {
+      "check": "process_command_sha256_consistent",
+      "pass": true
+    },
+    {
+      "check": "registration_matches_starting_identity",
+      "pass": true
+    },
+    {
+      "check": "registration_token_sha256_matches_starting_token",
+      "pass": true
+    },
+    {
+      "check": "attempt_process_identity_matches_starting",
+      "pass": true
+    },
+    {
+      "check": "manifest_matches_run_row",
+      "pass": true
+    },
+    {
+      "check": "manifest_command_and_input_match_files",
+      "pass": true
+    },
+    {
+      "check": "summary_matches_manifest_attempt_and_files",
+      "pass": true
+    },
+    {
+      "check": "summary_completed_event_matches_tail",
+      "pass": true
+    },
+    {
+      "check": "dryrun_report_consistent_and_safe",
+      "pass": true
+    }
+  ],
+  "summary": {
+    "passed": 45,
+    "failed": 0,
+    "overall": true
+  },
+  "verdict": "WSL_RUNTIME_PROTOTYPE_VALIDATED",
+  "operational_adoption": "DEFERRED"
+}
