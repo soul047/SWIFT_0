@@ -294,3 +294,15 @@ Replay는 다음 순서를 지킨다.
 ## 14. 저장 방식 결정과의 관계
 
 이 계약의 v1.0 저장 형식은 **append-only JSONL + 별도 `sync_state.json`**이다. SQLite 기반 outbox는 더 강한 transaction·crash recovery·동시성을 제공할 수 있지만, 기존 JSON Registry와의 원자성 경계를 아직 확정하지 않았으므로 v1.0 계약을 SQLite로 바꾸지 않는다. 비교와 권고는 `GPT/docs/T14_OUTBOX_STORAGE_DECISION.md`에 기록하며, SQLite 전환은 별도 승인과 Registry 통합 설계 후에만 검토한다.
+
+## 15. 2026-12-13 SQLite prototype compatibility note
+
+`GPT/scripts/t8/t14/sqlite_store.py`는 이 v1.0 envelope를 그대로 사용한다. 달라지는 것은 저장 매체뿐이다.
+
+- `outbox_events.canonical_bytes`는 `record_sha256`을 제외한 canonical JSON bytes를 저장한다.
+- JSONL export는 `canonical_bytes + "\n"`이며, 기존 JSONL은 별도 `legacy_jsonl` 테이블에 raw bytes/SHA로 보존한다.
+- `sync_state`는 별도 SQLite 테이블로 분리하며 event row를 UPDATE하지 않는다.
+- `outbox_events` UPDATE/DELETE는 trigger로 차단한다.
+- SQLite transaction은 DB 내부만 원자적이다. `RUN_DIR` 생성, manifest 기록, process start는 transaction 밖이며, crash window는 reservation/attempt 상태와 `recover_after_crash()`로 판정한다.
+- `fsync`/durable commit 이전 데이터 보존은 보장하지 않는다. commit 전 crash는 rollback되거나 보이지 않아야 한다.
+- 실제 운영 전환은 아직 아니다. 판정은 `DECISION-T14-STORAGE-002` (PROTOTYPE_ACCEPTED / OPERATIONAL_ADOPTION_DEFERRED)를 따른다.

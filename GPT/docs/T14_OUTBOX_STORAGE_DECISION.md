@@ -166,3 +166,53 @@ G3~G5 없이 기존 event를 SQLite에 넣거나, `record_sha256`을 다시 계�
 4. SQLite 채택 여부는 G1~G8을 통과한 뒤에만 확정한다.
 
 이 문서는 설계 검토이며, 실제 SQLite 파일·outbox·Registry·Supabase를 만들지 않는다.
+
+## 9. 2026-12-13 B4 격리 프로토타입 결과 — DECISION-T14-STORAGE-002
+
+상태: **PROTOTYPE_ACCEPTED (sandbox only) / OPERATIONAL_ADOPTION_DEFERRED.**
+
+기존 `DECISION-T14-STORAGE-001`의 역사 기록은 삭제하지 않는다. 이 절은 그 위에 추가하는 새 decision version이다. v1.0 JSONL 계약과 기존 증거는 그대로 유효하며, 이번 결과는 “SQLite가 후보로서 실제로 동작하는가”를 격리 Sandbox에서 검증한 것이다.
+
+### 9.1 구현·시험 결과
+
+- 구현: `GPT/scripts/t8/t14/sqlite_store.py` (단일 SQLite Registry+Outbox), `events.py`, `ids.py`, `profile.py`, `sync.py`.
+- 신규 시험: B3 **12/12**, B4 **25/25**, Fault **15/15**, 합계 **52/52 PASS**.
+- 기존 회귀: T8 Phase 2 13/13 + Phase 3 17/17 + Safety 16/16 = **46/46 PASS**; T14 schema **11/11 PASS**.
+- 핵심 검증:
+  - 실행 예약과 최초 `run_reserved` event가 한 transaction에서 함께 commit/rollback.
+  - `outbox_events` UPDATE/DELETE trigger 차단.
+  - 같은 event/payload duplicate, 같은 ID·다른 payload quarantine, 같은 scope+sequence 다른 event_type 거부.
+  - canonical bytes, `record_sha256`, `prev_record_sha256` chain.
+  - run-level/attempt-level sequence 분리.
+  - SIGKILL 5개 창, ENOSPC/fsync 실패, 4-writer 동시 예약, UID/idempotency 충돌, duplicate send, network failure/reconnect, WAL backup/restore, Host Profile escape, science original 보호, clock regression, remote response loss.
+  - sync state 재구성, fake Supabase 부모→자식 replay, backup/restore/integrity_check.
+  - 기존 JSON Registry/JSONL bytes/SHA 보존.
+
+### 9.2 판정
+
+| 항목 | 판정 | 근거 |
+|---|---|---|
+| SQLite 단일 Registry+Outbox 기술 가능성 | **PASS (prototype)** | 52/52, transaction/immutability/recovery 시험 |
+| 기존 JSONL v1.0 계약 | **유지** | 기존 bytes/SHA export 보존, 역사 증거 불변 |
+| 운영 Registry 전환 | **DEFERRED** | 실제 WSL ext4, 실제 Host Profile, 운영 RUNS_ROOT, 실제 SWIFT, 실제 Supabase 미검증 |
+| T8/T14 완료 | **아님** | T8/T14 모두 OPEN 유지 |
+
+### 9.3 남은 Gate
+
+1. 실제 WSL ext4에서 Host Profile fixture + fake runner dry-run.
+2. 실제 Supabase schema/RPC/RLS/unique constraint는 ChatGPT 담당이 적용.
+3. 실제 DB read-only dry-run → 1건 upsert → duplicate replay 순서.
+4. JSON Registry → SQLite migration/cutover/rollback 절차 별도 설계.
+5. 운영 Registry/RUNS_ROOT 생성은 별도 사용자 승인.
+
+### 9.4 결정 기록
+
+| 항목 | 값 |
+|---|---|
+| Decision ID | `DECISION-T14-STORAGE-002` |
+| 상태 | **PROTOTYPE_ACCEPTED / OPERATIONAL_ADOPTION_DEFERRED** |
+| 채택 후보 | 단일 SQLite Registry+Outbox (`T14_RUNTIME.sqlite3`) |
+| 유지 대상 | v1.0 JSONL event contract, 기존 JSONL/JSON evidence bytes/SHA |
+| 시험 증거 | `GPT/evidence/T8_2026-12-13/T14_RUNTIME_RESULTS.json` |
+| 상세 설계 | `GPT/docs/T14_RUNTIME_PROTOTYPE_DESIGN.md` |
+| 금지 | 운영 전환 선언, 기존 event 재작성, 운영 Registry/RUNS_ROOT 생성, 실제 Supabase 변경 |

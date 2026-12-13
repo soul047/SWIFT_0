@@ -1,0 +1,180 @@
+# T14 B3/B4 Local-First Runtime Prototype 설계·판정
+
+작성: 2026-12-13 (KST)
+
+상태: **격리 Sandbox 프로토타입 검증 완료. 운영 채택은 DEFERRED.**
+
+관련: `T14_LOCAL_FIRST_IMPLEMENTATION_PLAN.md`, `T14_OUTBOX_EVENT_CONTRACT.md`, `T14_OUTBOX_STORAGE_DECISION.md`, `T8_MULTI_PC_CONTRACT.md`
+
+## 1. 결론
+
+B3(ID/Profile runtime)와 B4(SQLite Registry+Outbox)를 `GPT/scripts/t8/t14/`에 격리 구현했고, 신규 시험 **B3 12/12 + B4 25/25 + Fault 15/15 = 52/52 PASS**를 얻었다. 기존 T8 clean-clone **46/46**, T14 schema **11/11**도 유지됐다.
+
+판정은 다음 두 단계로 나눈다.
+
+| 판정 | 결과 | 의미 |
+|---|---|---|
+| B3/B4 prototype acceptance | **PASS (sandbox only)** | 52개 격리 시험 통과. 후속 운영 통합의 기술 후보로 채택 가능 |
+| Operational adoption | **DEFERRED** | 실제 WSL ext4, 실제 Host Profile, 운영 Registry/RUNS_ROOT, 실제 SWIFT, 실제 Supabase 검증 전에는 채택 선언 불가 |
+
+SQLite는 이번 시험 범위에서 **채택 가능한 후보**다. 다만 “SQLite를 운영 Registry로 즉시 전환”하는 결정은 아니다. 기존 JSONL v1.0 계약과 역사 증거는 그대로 보존하고, 새 실행부터 적용할 versioned migration path가 필요하다.
+
+## 2. B3: ID와 Host Profile
+
+### 2.1 UUIDv7
+
+- `run_uid`, `attempt_uid`, `event_id`는 모두 RFC 9562 UUIDv7만 허용한다.
+- `display_run_id`는 사람이 읽는 표시명이며 전역 유일성 키가 아니다.
+- UUIDv4, ULID, 대문자/비정규 형식은 새 기록에서 거부한다.
+- 같은 `display_run_id`가 두 PC에서 만들어져도 `run_uid`가 다르면 별도 실행이다.
+- 기존 UID/legacy 기록을 자동으로 새 UUID로 바꾸지 않는다.
+- Python 3.10+를 요구한다. 실제 Python 3.12.3에서 시험했고, 기존 SWIFT venv는 변경하지 않았다.
+
+### 2.2 Host Profile
+
+- v1.0 schema는 역사 호환을 위해 유지한다.
+- v1.1 schema `GPT/scripts/t8/schemas/T8_HOST_PROFILE_SCHEMA_V2.json`은 `os=windows-wsl2`일 때만 Windows block을 요구하고, `os=linux`에서는 생략을 허용한다.
+- 로더는 JSON Schema가 표현하지 못하는 다음을 추가로 검증한다.
+  - `control_root`와 `runs_root`는 절대 POSIX 경로다.
+  - `runs_root`는 `control_root`의 strict descendant다.
+  - `registry_path`, `outbox_path`는 `control_root` 안에 있고 `runs_root` 밖에 있다.
+  - 기존 경로 component에 symlink가 있으면 거부한다.
+  - `..`, NUL, Windows drive path를 POSIX 필드에서 거부한다.
+  - `sqlite_path`는 `control_root` 안, `runs_root` 밖이어야 한다.
+  - protected science root와 `RUN_DIR`이 겹치면 거부한다.
+- `RUN_DIR`은 `RUNS_ROOT`의 direct child여야 하고, 기존 디렉터리·symlink·protected root와 겹치면 거부한다.
+- `windows.render_root`와 `windows.final_video_root`는 `windows.data_root`의 strict child여야 한다. 드라이브가 다르거나 `data_root` 밖이면 거부한다.
+- 실제 Host Profile 파일은 만들지 않는다. 시험은 fixture dict만 사용한다.
+
+## 3. B4: SQLite Registry+Outbox
+
+### 3.1 저장 구조
+
+단일 SQLite 파일에 다음 논리 테이블을 둔다.
+
+| 테이블 | 역할 |
+|---|---|
+| `schema_meta` | schema version |
+| `hosts` | host_id, label, role, OS, profile SHA |
+| `runs` | `run_uid` PK, display ID, host, stage/body, status, run_dir_relpath |
+| `run_attempts` | `attempt_uid` PK, run FK, attempt_no, status, PID/boot/start ticks |
+| `event_sequences` | `(run_uid, attempt_scope)`별 next sequence |
+| `outbox_events` | immutable event, canonical bytes, hash chain |
+| `sync_state` | event별 pending/retry/synced/dead_letter |
+| `reservations` | token, reserved/committed/abandoned |
+| `incidents` | 장애·복구·정합성 사건 |
+| `quarantine_events` | event ID/idempotency/sequence 충돌 원문 |
+| `legacy_registry`, `legacy_jsonl`, `legacy_runs` | 기존 JSON/JSONL 원문·SHA 보존 |
+
+PRAGMA는 `journal_mode=WAL`, `synchronous=FULL`, `foreign_keys=ON`, `busy_timeout=5000`을 사용한다.
+
+### 3.2 단일 transaction 예약
+
+`reserve_run()`은 `BEGIN IMMEDIATE` 안에서 다음을 함께 수행한다.
+
+1. host 존재 확인
+2. `run_uid`/`display_run_id` 충돌 확인
+3. `runs` insert
+4. `reservations` insert
+5. `run_reserved` outbox event insert
+6. `sync_state=pending` insert
+
+어느 단계든 실패하면 전부 rollback한다. 따라서 “Registry insert 성공, event insert 실패” 상태는 남지 않는다.
+
+`start_attempt()`는 reservation이 `committed` 상태일 때만 허용한다. commit 전 process start는 `RESERVATION_NOT_COMMITTED`로 거부한다. 단, RUN_DIR의 실제 존재 여부는 호출자(runner)가 보장해야 하며, 이 prototype은 DB 상태만 검증한다.
+같은 reservation token으로 `commit_reservation()`을 다시 호출하면 idempotent하게 기존 `committed` 상태를 반환한다. 다른 token은 `RESERVATION_TOKEN_MISMATCH`로 거부한다.
+
+### 3.3 Event 불변성과 중복
+
+- `outbox_events`에는 UPDATE/DELETE를 막는 trigger가 있다.
+- 같은 `event_id` + 같은 canonical bytes는 정상 duplicate로 기존 event를 반환한다.
+- 같은 `event_id` + 다른 payload는 `OUTBOX_EVENT_ID_CONFLICT`로 quarantine한다.
+- 같은 `idempotency_key` + 다른 event는 `IDEMPOTENCY_CONFLICT`로 quarantine한다.
+- 같은 `(run_uid, attempt_scope, event_sequence)`에서 event_type만 다른 경우 `EVENT_SEQUENCE_CONFLICT`로 거부한다.
+- event의 `run_uid`는 존재하는 run이어야 하고, `host_id`·`display_run_id`는 그 run과 일치해야 한다. `attempt_uid`가 있으면 같은 run에 속해야 하며, 아니면 `EVENT_HOST_MISMATCH`/`EVENT_DISPLAY_ID_MISMATCH`/`EVENT_ATTEMPT_SCOPE_MISMATCH`로 거부한다.
+- `record_sha256`은 `record_sha256`을 제외한 canonical JSON의 SHA-256이다. `prev_record_sha256` chain을 매 replay마다 재검증한다.
+- event line 최대 64 KiB, finite JSON number, SHA 형식, 상대경로, payload 타입·범위를 검증한다.
+
+### 3.4 Sequence 범위
+
+- run-level event는 `attempt_scope='none'`에서 1부터 증가한다.
+- attempt-level event는 `attempt_uid` scope에서 별도로 1부터 증가한다.
+- `idempotency_key`는 `run_uid`, `attempt_uid|none`, `event_type`, `event_sequence`를 모두 포함한다.
+- `occurred_utc`가 과거로 역행해도 `event_sequence`가 순서를 결정한다. 시각 보정으로 기존 event를 재작성하지 않는다.
+
+### 3.5 Crash window와 복구
+
+SQLite transaction은 DB 내부만 원자적이다. 다음 외부 단계는 별도 상태로 표현한다.
+
+| 시점 | 남는 상태 | 복구 판정 |
+|---|---|---|
+| transaction 시작 전 SIGKILL | 없음 | 재시도 가능 |
+| `runs` insert 후 event insert 전 SIGKILL | rollback | 없음 |
+| event insert 후 commit 전 SIGKILL | rollback | 없음 |
+| commit 후 `RUN_DIR` 생성 전 SIGKILL | run=`reserved`, reservation=`reserved` | `RESERVATION_NOT_COMMITTED`로 abandon |
+| `RUN_DIR` 생성 후 process start 전 SIGKILL | run=`reserved`, reservation=`committed` | `PROCESS_NOT_STARTED` / `failed_before_start` |
+| `attempt_started` 후 process 사망 | attempt=`running`, PID stale | `RUN_INTERRUPTED`로 seal, 자동 재개 없음 |
+| 같은 boot/PID/start ticks가 살아 있음 | attempt=`running` | `LIVE_PROCESS_NOT_KILLED`, 자동 kill 없음 |
+
+`recover_after_crash()`는 어떤 경우에도 SWIFT를 kill하거나 restart하지 않는다.
+
+### 3.6 기록 저장 실패
+
+- 새 실행 예약 중 event/commit 실패: fail-closed. `RUN_DIR`을 만들지 않는다.
+- 실행 중 기록 실패: `record_runtime_failure()`가 incident를 시도하고, DB가 실패하면 `diagnostics/runtime_failure_<uuid>.json`을 남긴다. 프로세스를 자동 kill하지 않는다.
+- `fsync`/durable commit 이전 데이터 보존은 보장하지 않는다. 이 경계는 문서와 시험(F03/F06/B4-24)에 명시했다.
+
+### 3.7 Sync
+
+- `FakeSupabase`는 `run_reserved` → `attempt_started` → 나머지 event 순서를 강제한다.
+- `SyncWorker`는 pending/retry event를 replay하고 성공 시 `synced`, 네트워크 실패 시 `retry`, 영구 충돌 시 `dead_letter`로 기록한다.
+- 같은 event를 두 번 보내도 adapter의 `idempotency_key` index 때문에 원격 row는 1개다.
+- remote commit 후 response loss가 나면 local은 retry로 남고, 다음 replay는 duplicate로 처리되어 최종 `synced`가 된다.
+- 실제 Supabase endpoint/key에는 접속하지 않는다.
+
+### 3.8 Backup/restore와 legacy 보존
+
+- `backup_to()`는 SQLite backup API를 사용하고 `integrity_check`를 수행한다.
+- `restore_from()`은 새 target에만 복원하며, target이 이미 있으면 거부한다.
+- 기존 JSON Registry는 raw bytes/SHA 그대로 `legacy_registry`에 보존하고, `export_registry_json(legacy_compatible=True)`로 바이트 동일 export가 가능하다.
+- 기존 JSONL은 line raw bytes/SHA 그대로 `legacy_jsonl`에 보존하고, `export_legacy_jsonl()`로 바이트 동일 export가 가능하다.
+- 같은 legacy 파일을 다시 import하면 동일 bytes/SHA는 idempotent하게 통과하고, bytes가 달라지면 `LEGACY_REGISTRY_CONFLICT`/`LEGACY_JSONL_CONFLICT`로 거부한다. 기존 증거를 덮어쓰지 않는다.
+- 새 event의 JSONL export는 canonical bytes + newline 순서다.
+
+## 4. 시험 결과
+
+| 그룹 | 결과 | 범위 |
+|---|---:|---|
+| B3 | **12/12 PASS** | UUIDv7, ID 분리, Host Profile v1.0/v1.1, path escape, symlink, control/RUNS_ROOT 분리, protected root |
+| B4 | **25/25 PASS** | transaction, immutable event, duplicate/quarantine, sequence, hash chain, finite JSON, sync state, replay order, recovery, diagnostics, backup/restore, legacy export, clock regression |
+| Fault | **15/15 PASS** | SIGKILL 5종, ENOSPC/fsync, multi-writer, UID/idempotency collision, duplicate send, network failure, WAL/backup, profile escape, science original, clock regression, response loss |
+| 기존 T8 | **46/46 PASS** | Phase 2 13/13 + Phase 3 17/17 + Safety 16/16 |
+| 기존 T14 | **11/11 PASS** | positive 4/4 + negative 7/7 |
+
+증거: `GPT/evidence/T8_2026-12-13/T14_RUNTIME_RESULTS.json`.
+
+## 5. 남은 결함·한계
+
+1. 실제 WSL ext4에서 multi-process stress를 수행하지 않았다. 4-writer sandbox 시험만 통과했다.
+2. 실제 Host Profile 파일을 만들지 않았다. v1.1 loader는 fixture 시험만 통과했다.
+3. 실제 SWIFT binary를 실행하지 않았다. fake child만 사용했다.
+4. 실제 Supabase RPC/schema/RLS와 연결하지 않았다. fake adapter만 사용했다.
+5. SQLite DB encryption, backup rotation, WAL checkpoint 정책은 구현하지 않았다.
+6. JSON Registry → SQLite migration은 read/import/export prototype만 있고, 운영 cutover/rollback 절차는 없다.
+7. event payload 전체를 JSON Schema로 재검증하지 않고, `events.py`의 의미 검증과 기존 T14 schema 시험을 병행한다.
+8. `sync_state` orphan은 보존 테이블에 기록하지만, 운영자 UI/알림은 없다.
+9. remote replay의 run 단위 병렬화는 구현하지 않았다. 단일 worker 순차 replay만 시험했다.
+10. `attempt_started`의 `boot_id`/`process_start_ticks`는 Linux `/proc` 기반이다. Windows/WSL 재부팅 경계는 실제 WSL에서 추가 검증이 필요하다.
+11. `start_attempt()`는 reservation commit만 확인하고 RUN_DIR 존재·manifest 기록은 호출자 책임으로 둔다. 실제 runner 통합 시 이 순서를 강제하는 별도 guard가 필요하다.
+
+## 6. 운영 채택 권고
+
+권고 순서는 다음과 같다.
+
+1. B3/B4 commit을 `t8/phase3-safety-v2` 개발 브랜치에 보존한다.
+2. Draft PR #23에서 ChatGPT가 schema/RPC/RLS 관점 검토를 한다.
+3. 실제 WSL ext4에서 Host Profile fixture + fake runner로 T14-P6 dry-run을 수행한다.
+4. 실제 Supabase는 ChatGPT가 schema/RLS/unique constraint를 적용한 뒤 read-only dry-run부터 시작한다.
+5. 그 뒤에만 운영 Registry/RUNS_ROOT 전환을 별도 승인한다.
+
+이번 판정은 T8/T14 완료 선언이 아니다. T8과 T14는 계속 **OPEN**이다.

@@ -1,9 +1,9 @@
-"""T14 local-first runtime prototype: B3 ID/profile layer.
+"""T14 local-first runtime prototype.
 
-This package is intentionally isolated from the operational T8 runner.  B3
-adds UUIDv7 identity helpers and the Host Profile loader; the SQLite
-Registry+Outbox layer is added separately by B4.
+This package is intentionally isolated from the operational T8 runner.  It
+contains ID/profile helpers and the SQLite Registry+Outbox prototype used by
+the sandbox-only B3/B4 tests.
 """
 
-__all__ = ["ids", "profile"]
+__all__ = ["ids", "profile", "events", "sqlite_store", "sync"]
 __version__ = "0.1.0-prototype"

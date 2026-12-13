@@ -266,3 +266,28 @@ Manus는 이번 작업에서 Supabase에 연결하지 않는다. 실제 endpoint
 - Supabase 연결·schema 변경·row 변경
 - 기존 T4-1/T4-2 데이터 수정·이동·삭제
 - master commit/push
+
+## 14. 2026-12-13 B3/B4 격리 구현 상태
+
+상태: **B3/B4 prototype PASS (sandbox only). 운영 적용 DEFERRED.**
+
+| 단계 | 구현 | 시험 | 판정 |
+|---|---|---|---|
+| T14-P1 ID/Profile | `GPT/scripts/t8/t14/ids.py`, `profile.py` | B3 12/12 | PASS (fixture only) |
+| T14-P2 Outbox/SQLite | `events.py`, `sqlite_store.py` | B4 25/25 | PASS (sandbox only) |
+| T14-P3 attempt 통합 후보 | `start_attempt`, `complete_attempt`, `fail_attempt`, `recover_after_crash` | B4-06/16/17 | PASS (fake process only) |
+| T14-P4 fake sync | `sync.py`, `FakeSupabase` | F09/F10/F15 | PASS (in-process fake) |
+| Fault injection | `tests/fault_child.py`, `tests/run_t14_runtime_tests.py` | 15/15 | PASS |
+
+신규 시험 합계는 **52/52**다. 기존 T8 **46/46**, T14 **11/11**은 별도 회귀로 유지한다.
+
+이번 구현은 다음을 하지 않았다.
+
+- 실제 Host Profile 파일 생성
+- 실제 운영 `RUNS_ROOT`/Registry 생성
+- 실제 SWIFT 실행
+- 실제 WSL ext4 적용
+- 실제 Supabase 연결·schema·row 변경
+- master merge 또는 T8/T14 완료 선언
+
+상세 설계·남은 결함은 `GPT/docs/T14_RUNTIME_PROTOTYPE_DESIGN.md`와 `GPT/docs/T14_OUTBOX_STORAGE_DECISION.md` 9절에 기록한다.

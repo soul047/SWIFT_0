@@ -932,3 +932,15 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - ChatGPT 독립 42/42 JSON 원본을 B1 증거로 보존한다. SHA-256은 `5eeb05cd8367764b49093aac6dedf20c9027365faed3abd9d52423be7ad30654`이며, 이는 46/46 clean-clone 결과와 별개의 역사적 독립 검증이다.
 - T8은 **OPEN**이다. 46/46과 11/11은 단일 Linux Sandbox clean clone 결과이며 WSL ext4 운영 PASS가 아니다. WSL 재시험, last-good 정책, early failure manifest WSL 확인, binary TOCTOU 잔여 창, O-01 실제 Registry/RUNS_ROOT 생성, Supabase schema/RLS는 별도 Gate다.
 - 실제 SWIFT 계산, WSL 운영 적용, 운영 Registry/RUNS_ROOT 생성, 기존 HDF5/YAML/log/Restart 변경, Supabase 실제 변경, Flask 재시작, master merge는 수행하지 않았다.
+
+## E-096 — T8 B3/B4 격리 런타임 프로토타입 52/52 (2026-12-13, Manus)
+
+- B3(ID/Host Profile)와 B4(SQLite Registry+Outbox)를 `GPT/scripts/t8/t14/`에 격리 구현했다. 실제 WSL 운영 코드, 운영 Registry/RUNS_ROOT, 실제 Host Profile, 실제 SWIFT, 실제 Supabase와 분리했다.
+- B3 시험: **12/12 PASS**. UUIDv7 형식·중복·비-v7 거부, `run_uid`/`attempt_uid`/`event_id`/`display_run_id` 분리, Host Profile v1.0/v1.1, Linux/WSL 조건 분리, 절대경로·symlink·control/RUNS_ROOT 분리, protected science root guard.
+- B4 시험: **25/25 PASS**. 단일 transaction 예약, immutable event trigger, duplicate/quarantine, run-level/attempt-level sequence, canonical bytes/hash chain, finite JSON/payload/path/SHA/range 검증, sync state 재구성, fake Supabase 부모→자식 replay, recovery, runtime diagnostics, backup/restore/integrity_check, legacy JSON/JSONL bytes/SHA 보존, clock regression.
+- Fault injection: **15/15 PASS**. transaction 전 SIGKILL, Registry insert 후 event 전 SIGKILL, event insert 후 commit 전 SIGKILL, commit 후 RUN_DIR 전 SIGKILL, RUN_DIR 후 process 전 SIGKILL, ENOSPC/fsync, 4-writer 동시 예약, UID/idempotency 충돌, duplicate send, network failure/reconnect, WAL backup/restore, Host Profile escape, science original 보호, clock regression, remote response loss.
+- 기존 회귀: T8 Phase 2 **13/13**, Phase 3 **17/17**, Safety **16/16**, 전체 **46/46 PASS**. T14 positive **4/4**, negative **7/7**, 합계 **11/11 PASS**.
+- 판정: **B3/B4 prototype PASS (sandbox only) / operational adoption DEFERRED**. SQLite는 단일 Registry+Outbox 후보로 기술 검증됐지만, 실제 WSL ext4·운영 RUNS_ROOT·실제 Supabase 검증 전에는 운영 전환이 아니다.
+- 기존 T14 v1.0 JSONL 계약과 역사 증거는 보존한다. 새 decision은 `DECISION-T14-STORAGE-002`로 기록했고, `DECISION-T14-STORAGE-001`의 DEFERRED 역사는 삭제하지 않았다.
+- 실제 SWIFT 계산, WSL 운영 적용, 운영 Registry/RUNS_ROOT/Host Profile 생성, 기존 HDF5/YAML/log/Restart 변경, Supabase 실제 변경, Flask 재시작, master merge는 수행하지 않았다. T8/T14는 **OPEN** 유지다.
+- 증거: `GPT/evidence/T8_2026-12-13/T14_RUNTIME_RESULTS.json`. 상세: `GPT/docs/T14_RUNTIME_PROTOTYPE_DESIGN.md`.

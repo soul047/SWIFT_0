@@ -1,0 +1,187 @@
+{
+  "schema": "t14.event_schema_negative_tests.v2",
+  "date": "2026-12-12",
+  "schema_path": "GPT/scripts/t8/schemas/T14_OUTBOX_EVENT_SCHEMA.json",
+  "schema_sha256": "8635d5ab2797cef983fc242dad44482dd2cc3a328adee2d4571c96631e1fca00",
+  "sample_path": "GPT/evidence/T8_2026-12-12/T14_SAMPLE_EVENTS.jsonl",
+  "sample_sha256": "24e551762c6b51031db471871c77cc534731a0bf29300ddfdd3271b5e3cd65d2",
+  "validator": "jsonschema 4.26.0",
+  "draft": "2020-12",
+  "positive": [
+    {
+      "index": 1,
+      "event_type": "run_reserved",
+      "schema_valid": true,
+      "semantic_valid": true,
+      "schema_errors": [],
+      "semantic_errors": [],
+      "passed": true
+    },
+    {
+      "index": 2,
+      "event_type": "attempt_completed",
+      "schema_valid": true,
+      "semantic_valid": true,
+      "schema_errors": [],
+      "semantic_errors": [],
+      "passed": true
+    },
+    {
+      "index": 3,
+      "event_type": "incident_opened",
+      "schema_valid": true,
+      "semantic_valid": true,
+      "schema_errors": [],
+      "semantic_errors": [],
+      "passed": true
+    },
+    {
+      "index": 4,
+      "event_type": "outbox_recovered",
+      "schema_valid": true,
+      "semantic_valid": true,
+      "schema_errors": [],
+      "semantic_errors": [],
+      "passed": true
+    }
+  ],
+  "negative": [
+    {
+      "name": "event_id_ulid_rejected",
+      "schema_valid": false,
+      "semantic_valid": true,
+      "schema_errors": [
+        {
+          "path": "event_id",
+          "message": "'01ARZ3NDEKTSV4RRFFQ69G5FAV' does not match '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'"
+        }
+      ],
+      "semantic_errors": [],
+      "expected_schema_valid": false,
+      "expected_semantic_valid": true,
+      "passed": true
+    },
+    {
+      "name": "event_id_uuidv4_rejected",
+      "schema_valid": false,
+      "semantic_valid": true,
+      "schema_errors": [
+        {
+          "path": "event_id",
+          "message": "'018f4c8e-7b2a-4c31-9e44-2b6f5d1a9c31' does not match '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'"
+        }
+      ],
+      "semantic_errors": [],
+      "expected_schema_valid": false,
+      "expected_semantic_valid": true,
+      "passed": true
+    },
+    {
+      "name": "run_uid_uuidv4_rejected",
+      "schema_valid": false,
+      "semantic_valid": true,
+      "schema_errors": [
+        {
+          "path": "idempotency_key",
+          "message": "'v1:018f4c8e-7b2a-4c31-9e44-2b6f5d1a9c30:none:run_reserved:000001' does not match '^v1:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:(none|[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}):[a-z_]+:[0-9]{6,10}$'"
+        },
+        {
+          "path": "run_uid",
+          "message": "'018f4c8e-7b2a-4c31-9e44-2b6f5d1a9c30' does not match '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'"
+        }
+      ],
+      "semantic_errors": [],
+      "expected_schema_valid": false,
+      "expected_semantic_valid": true,
+      "passed": true
+    },
+    {
+      "name": "attempt_uid_uuidv4_rejected",
+      "schema_valid": false,
+      "semantic_valid": true,
+      "schema_errors": [
+        {
+          "path": "attempt_uid",
+          "message": "'018f4d01-6c11-4a22-8f33-1a2b3c4d5e6f' is not valid under any of the given schemas"
+        },
+        {
+          "path": "attempt_uid",
+          "message": "'018f4d01-6c11-4a22-8f33-1a2b3c4d5e6f' is not of type 'null'"
+        },
+        {
+          "path": "idempotency_key",
+          "message": "'v1:018f4c8e-7b2a-7c31-9e44-2b6f5d1a9c30:018f4d01-6c11-4a22-8f33-1a2b3c4d5e6f:run_reserved:000001' does not match '^v1:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:(none|[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}):[a-z_]+:[0-9]{6,10}$'"
+        }
+      ],
+      "semantic_errors": [],
+      "expected_schema_valid": false,
+      "expected_semantic_valid": true,
+      "passed": true
+    },
+    {
+      "name": "idempotency_key_bad_pattern_rejected",
+      "schema_valid": false,
+      "semantic_valid": false,
+      "schema_errors": [
+        {
+          "path": "idempotency_key",
+          "message": "'v1:not-a-uuid:none:run_reserved:000001' does not match '^v1:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:(none|[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}):[a-z_]+:[0-9]{6,10}$'"
+        }
+      ],
+      "semantic_errors": [
+        {
+          "code": "T14_IDEMPOTENCY_MISMATCH",
+          "message": "idempotency_key does not exactly bind run_uid/attempt_uid/event_type/event_sequence"
+        }
+      ],
+      "expected_schema_valid": false,
+      "expected_semantic_valid": false,
+      "passed": true
+    },
+    {
+      "name": "idempotency_key_semantic_mismatch",
+      "schema_valid": true,
+      "semantic_valid": false,
+      "schema_errors": [],
+      "semantic_errors": [
+        {
+          "code": "T14_IDEMPOTENCY_MISMATCH",
+          "message": "idempotency_key does not exactly bind run_uid/attempt_uid/event_type/event_sequence"
+        }
+      ],
+      "expected_schema_valid": true,
+      "expected_semantic_valid": false,
+      "passed": true
+    },
+    {
+      "name": "record_sha256_tamper",
+      "schema_valid": true,
+      "semantic_valid": false,
+      "schema_errors": [],
+      "semantic_errors": [
+        {
+          "code": "T14_RECORD_SHA256_MISMATCH",
+          "message": "record_sha256 does not match canonical envelope"
+        }
+      ],
+      "expected_schema_valid": true,
+      "expected_semantic_valid": false,
+      "passed": true
+    }
+  ],
+  "semantic_contract": {
+    "idempotency_binding": "exact v1:<run_uid>:<attempt_uid|none>:<event_type>:<sequence:06d>",
+    "schema_limitation": "JSON Schema checks the key pattern only; exact cross-field equality requires runtime validation (T14-P2).",
+    "duplicate_same_payload": "DUPLICATE_SAME_PAYLOAD",
+    "duplicate_different_payload": "OUTBOX_EVENT_ID_CONFLICT",
+    "duplicate_policy": "same event_id + different payload => OUTBOX_EVENT_ID_CONFLICT / quarantine; implementation pending T14-P2."
+  },
+  "summary": {
+    "positive_passed": 4,
+    "positive_total": 4,
+    "negative_passed": 7,
+    "negative_total": 7,
+    "overall": true
+  },
+  "verdict": "PASS: 4/4 samples valid; ULID, UUIDv4, malformed key, semantic key mismatch, and record-hash tamper are rejected by the stated layer; duplicate conflict policy recorded."
+}
