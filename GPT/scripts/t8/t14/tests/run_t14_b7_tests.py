@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import signal
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -37,8 +38,10 @@ from t14.runner import (
     Runner,
     RunnerFault,
     RunningRun,
+    _create_gate_once,
+    terminate_verified_process,
 )
-from t14.sqlite_store import SqliteRegistryOutbox
+from t14.sqlite_store import SqliteRegistryOutbox, _process_start_ticks
 from t14.sync import FakeSupabase, SyncWorker
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
@@ -622,14 +625,27 @@ runner.launch_prepared(prepared)
         assert store.get_runs()[0]["status"] == "running"
         assert store.get_attempts()[0]["status"] == "running"
         assert any(a["action"] == "adopted_live_process" for a in recovery["reconciled"])
-        pid = store.get_attempts()[0]["pid"]
-        if pid and Path(f"/proc/{pid}").exists():
-            os.kill(pid, signal.SIGKILL)
+        attempt = store.get_attempts()[0]
+        reservation = store.get_reservations()[0]
+        cleanup = terminate_verified_process(
+            pid=attempt["pid"],
+            boot_id=attempt["boot_id"],
+            process_start_ticks=attempt["process_start_ticks"],
+            run_uid=attempt["run_uid"],
+            attempt_uid=attempt["attempt_uid"],
+            launch_nonce=attempt["launch_nonce"],
+            token_sha256=hashlib.sha256(reservation["token"].encode("utf-8")).hexdigest(),
+            command_sha256=attempt["command_sha256"],
+        )
+        assert cleanup.get("terminated") or cleanup.get("identity_reason") == "process_not_live", (
+            cleanup
+        )
         return {
             "runner_returncode": completed.returncode,
             "mechanism": "SIGKILL",
             "recovered": "adopted_live_process",
             "attempt": prepared["attempt_uid"],
+            "cleanup": cleanup,
         }
 
 
@@ -673,6 +689,213 @@ def b7_12_normal_child_exit_is_interrupted_not_before_start() -> dict:
             runner.close()
 
 
+def b7_13_pidfd_cleanup_refuses_unverified_pid() -> dict:
+    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+    try:
+        boot_id = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8").strip()
+        ticks = _process_start_ticks(child.pid)
+        assert ticks is not None
+        result = terminate_verified_process(
+            pid=child.pid,
+            boot_id=boot_id,
+            process_start_ticks=ticks,
+            run_uid=str(uuid7()),
+            attempt_uid=str(uuid7()),
+            launch_nonce=str(uuid7()),
+            token_sha256="0" * 64,
+            command_sha256="1" * 64,
+        )
+        assert result["terminated"] is False, result
+        assert result["identity_verified"] is False, result
+        assert child.poll() is None, "unverified PID must not receive a signal"
+        return {"terminated": False, "identity_verified": False, "reason": result["reason"]}
+    finally:
+        child.kill()
+        child.wait(timeout=5)
+
+
+def b7_14_running_without_gate_is_released_after_verification() -> dict:
+    with tempfile.TemporaryDirectory() as tmp:
+        store, profile = make_store(Path(tmp))
+        runner = Runner(
+            store,
+            profile,
+            launcher=FakeProcessLauncher(sleep_seconds=30),
+            owner_pid=999999,
+            owner_process_start_ticks=0,
+            lease_seconds=0,
+            fault_hook=lambda point: crash_hook(point) if point == "before_launch_go" else None,
+        )
+        handle = None
+        try:
+            prepared = runner.prepare_run(display_run_id="b7-running-no-gate")
+            expect_fault(lambda: runner.launch_prepared(prepared), "before_launch_go")
+            handle = runner.handles[prepared.run_uid]
+            attempt = store.get_attempts()[0]
+            assert attempt["status"] == "running", attempt
+            assert not (prepared.run_dir / "LAUNCH_GO").exists()
+            recovery = recovery_runner(store, profile).recover()
+            assert (prepared.run_dir / "LAUNCH_GO").is_file()
+            assert any(
+                action["action"] == "released_gate_for_running"
+                for action in recovery["reconciled"]
+            ), recovery
+            events_after_first = len(store.get_event_objects())
+            second = recovery_runner(store, profile).recover()
+            assert len(store.get_event_objects()) == events_after_first
+            assert not any(
+                action["action"] == "released_gate_for_running"
+                for action in second["reconciled"]
+            )
+            assert handle.is_alive(), "gate release must not kill the running child"
+            started = [
+                event
+                for event in store.get_event_objects()
+                if event["event_type"] == "attempt_started"
+            ]
+            assert len(started) == 1, started
+            return {
+                "run": "running",
+                "gate": "released",
+                "duplicate_attempt_started": 0,
+                "second_recovery_events": 0,
+            }
+        finally:
+            if handle is not None:
+                handle.terminate()
+            runner.close()
+
+
+def b7_15_unverified_running_process_is_quarantined_without_gate() -> dict:
+    with tempfile.TemporaryDirectory() as tmp:
+        store, profile = make_store(Path(tmp))
+        runner = Runner(
+            store,
+            profile,
+            launcher=FakeProcessLauncher(sleep_seconds=30),
+            owner_pid=999999,
+            owner_process_start_ticks=0,
+            lease_seconds=0,
+            fault_hook=lambda point: crash_hook(point) if point == "before_launch_go" else None,
+        )
+        handle = None
+        try:
+            prepared = runner.prepare_run(display_run_id="b7-running-unverified")
+            expect_fault(lambda: runner.launch_prepared(prepared), "before_launch_go")
+            handle = runner.handles[prepared.run_uid]
+            conn = sqlite3.connect(str(profile.sqlite_path))
+            try:
+                conn.execute(
+                    "UPDATE run_attempts SET launch_nonce=? WHERE attempt_uid=?",
+                    (str(uuid7()), prepared.attempt_uid),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+            recovery = recovery_runner(store, profile).recover()
+            run = store.get_runs()[0]
+            attempt = store.get_attempts()[0]
+            assert run["status"] == "quarantined", run
+            assert attempt["status"] == "unknown", attempt
+            assert attempt["failure_code"] == "PROCESS_IDENTITY_UNVERIFIED", attempt
+            assert not (prepared.run_dir / "LAUNCH_GO").exists()
+            assert handle.is_alive(), "quarantine must not kill an unverified live process"
+            assert any(
+                action["action"] == "quarantined_running_identity"
+                for action in recovery["reconciled"]
+            ), recovery
+            return {
+                "run": "quarantined",
+                "attempt": "unknown",
+                "gate": False,
+                "child_alive": True,
+            }
+        finally:
+            if handle is not None:
+                handle.terminate()
+            runner.close()
+
+
+def b7_16_multiple_proc_matches_are_quarantined() -> dict:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        store, profile = make_store(root)
+        runner = Runner(
+            store,
+            profile,
+            owner_pid=999999,
+            owner_process_start_ticks=0,
+            lease_seconds=0,
+        )
+        launcher = FakeProcessLauncher(sleep_seconds=30)
+        handles = []
+        try:
+            prepared = runner.prepare_run(display_run_id="b7-multiple-proc")
+            nonce = record_intent(store, prepared)
+            attempt = store.get_attempts()[0]
+            token_sha = hashlib.sha256(prepared.token.encode("utf-8")).hexdigest()
+            for index in (1, 2):
+                handshake_dir = root / f"handshake-{index}"
+                handshake_dir.mkdir()
+                handles.append(
+                    launcher.launch(
+                        registration_path=handshake_dir / "PROCESS_REGISTRATION.json",
+                        go_path=handshake_dir / "LAUNCH_GO",
+                        launch_nonce=nonce,
+                        run_uid=prepared.run_uid,
+                        attempt_uid=prepared.attempt_uid,
+                        token_sha256=token_sha,
+                        command_sha256=attempt["command_sha256"],
+                    )
+                )
+            for handle in handles:
+                handle.wait_for_registration()
+            recovery = recovery_runner(store, profile).recover()
+            run = store.get_runs()[0]
+            recovered_attempt = store.get_attempts()[0]
+            assert run["status"] == "quarantined", run
+            assert recovered_attempt["status"] == "unknown", recovered_attempt
+            assert recovered_attempt["failure_code"] == "PROCESS_LAUNCH_AMBIGUOUS_MULTIPLE"
+            assert not (prepared.run_dir / "LAUNCH_GO").exists()
+            assert all(handle.is_alive() for handle in handles)
+            match_action = next(
+                action
+                for action in recovery["reconciled"]
+                if action["action"] == "quarantined_multiple_proc_matches"
+            )
+            assert match_action["match_count"] >= 2, match_action
+            events_after_first = len(store.get_event_objects())
+            second = recovery_runner(store, profile).recover()
+            assert len(store.get_event_objects()) == events_after_first
+            assert not any(
+                action["action"] == "quarantined_multiple_proc_matches"
+                for action in second["reconciled"]
+            )
+            return {
+                "run": "quarantined",
+                "attempt": "unknown",
+                "matches": match_action["match_count"],
+                "children_alive": len(handles),
+                "gate": False,
+            }
+        finally:
+            for handle in handles:
+                handle.terminate()
+            runner.close()
+
+
+def b7_17_exclusive_gate_is_idempotent() -> dict:
+    with tempfile.TemporaryDirectory() as tmp:
+        gate = Path(tmp) / "LAUNCH_GO"
+        assert _create_gate_once(gate) is True
+        assert gate.read_bytes() == b"go\n"
+        assert _create_gate_once(gate) is False
+        assert gate.read_bytes() == b"go\n"
+        leftovers = list(gate.parent.glob(f".{gate.name}.tmp-*"))
+        assert not leftovers, leftovers
+        return {"first_create": True, "second_create": False, "content": "go"}
+
+
 B7_TESTS = [
     ("B7-01", "crash before launch intent", b7_01_crash_before_launch_intent),
     ("B7-02", "crash after intent before process creation", b7_02_crash_after_intent_before_process),
@@ -714,6 +937,27 @@ B7_TESTS = [
         "normal child exit is interrupted, not failed_before_start",
         b7_12_normal_child_exit_is_interrupted_not_before_start,
     ),
+    (
+        "B7-13",
+        "pidfd cleanup refuses an unverified PID",
+        b7_13_pidfd_cleanup_refuses_unverified_pid,
+    ),
+    (
+        "B7-14",
+        "running attempt without LAUNCH_GO is released after verification",
+        b7_14_running_without_gate_is_released_after_verification,
+    ),
+    (
+        "B7-15",
+        "unverified running process is quarantined without a gate",
+        b7_15_unverified_running_process_is_quarantined_without_gate,
+    ),
+    (
+        "B7-16",
+        "multiple /proc matches are quarantined, not first-adopted",
+        b7_16_multiple_proc_matches_are_quarantined,
+    ),
+    ("B7-17", "exclusive gate publication is idempotent", b7_17_exclusive_gate_is_idempotent),
 ]
 
 
@@ -721,11 +965,23 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--scratch", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument(
+        "--only",
+        default=None,
+        help="comma-separated test IDs; used to rerun the historical B7 subset",
+    )
     args = parser.parse_args()
     args.scratch.mkdir(parents=True, exist_ok=True)
+    selected = B7_TESTS
+    if args.only:
+        wanted = {part.strip() for part in args.only.split(",") if part.strip()}
+        selected = [test for test in B7_TESTS if test[0] in wanted]
+        missing = wanted - {test[0] for test in selected}
+        if missing:
+            raise SystemExit(f"unknown test IDs: {sorted(missing)}")
     results = []
     passed = 0
-    for test_id, title, fn in B7_TESTS:
+    for test_id, title, fn in selected:
         try:
             detail = fn()
             results.append({"id": test_id, "title": title, "pass": True, "detail": detail})
@@ -743,12 +999,12 @@ def main() -> int:
             )
             print(f"FAIL {test_id} {title}: {type(exc).__name__}: {exc}")
     report = {
-        "overall_pass": passed == len(B7_TESTS),
+        "overall_pass": passed == len(selected),
         "group": "b7",
         "passed": passed,
-        "total": len(B7_TESTS),
-        "failed": len(B7_TESTS) - passed,
-        "gate": passed == len(B7_TESTS),
+        "total": len(selected),
+        "failed": len(selected) - passed,
+        "gate": passed == len(selected),
         "tests": results,
     }
     args.report.parent.mkdir(parents=True, exist_ok=True)

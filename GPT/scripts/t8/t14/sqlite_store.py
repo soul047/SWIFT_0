@@ -169,6 +169,9 @@ def _process_state(pid: int | None, boot_id: str | None, ticks: int | None) -> s
     fields = raw[close + 2 :].split()
     if len(fields) < 20:
         return "unknown"
+    if fields[0] == "Z":
+        # A zombie has already stopped executing and cannot be adopted.
+        return "dead"
     try:
         current_ticks = int(fields[19])
     except ValueError:
@@ -1992,6 +1995,113 @@ class SqliteRegistryOutbox:
                 )
                 self._insert_event_locked(conn, event)
             return dict(conn.execute("SELECT * FROM incidents WHERE incident_id=?", (incident_id,)).fetchone())
+
+    def quarantine_attempt(
+        self,
+        *,
+        run_uid: str,
+        attempt_uid: str,
+        code: str,
+        message: str,
+        severity: str = "critical",
+    ) -> dict:
+        """Quarantine a starting/running attempt without killing its process.
+
+        This is used when a live process exists but cannot be tied to exactly
+        one durable launch identity.  The process is left untouched; no gate is
+        released, no replacement is started, and the ambiguity is recorded as a
+        terminal local incident.
+        """
+        if severity not in SEVERITIES:
+            raise T14StoreError("INVALID_SEVERITY", f"unknown severity: {severity}")
+        with self._transaction() as conn:
+            run_row = conn.execute("SELECT * FROM runs WHERE run_uid=?", (run_uid,)).fetchone()
+            attempt_row = conn.execute(
+                "SELECT * FROM run_attempts WHERE attempt_uid=?", (attempt_uid,)
+            ).fetchone()
+            if run_row is None or attempt_row is None:
+                raise T14StoreError(
+                    "ATTEMPT_NOT_FOUND", "run or attempt does not exist for quarantine"
+                )
+            run = dict(run_row)
+            attempt = dict(attempt_row)
+            if run["current_attempt_uid"] not in {None, attempt_uid}:
+                return {
+                    "changed": False,
+                    "reason": "not_current_attempt",
+                    "run_uid": run_uid,
+                    "attempt_uid": attempt_uid,
+                }
+            if attempt["status"] == "unknown" and run["status"] == "quarantined":
+                return {
+                    "changed": False,
+                    "reason": "already_quarantined",
+                    "run_uid": run_uid,
+                    "attempt_uid": attempt_uid,
+                }
+            if attempt["status"] not in {"starting", "running"}:
+                return {
+                    "changed": False,
+                    "reason": f"attempt_not_active:{attempt['status']}",
+                    "run_uid": run_uid,
+                    "attempt_uid": attempt_uid,
+                }
+            validate_transition("attempt", attempt["status"], "unknown")
+            validate_transition("run", run["status"], "quarantined")
+            now = self.clock()
+            sequence = self._next_sequence_locked(conn, run_uid, attempt_uid)
+            event = self._build_event_locked(
+                conn,
+                run_uid=run_uid,
+                attempt_uid=attempt_uid,
+                event_type="attempt_failed",
+                payload={
+                    "exit_code": None,
+                    "failure_code": code,
+                    "failure_message": message,
+                    "duration_seconds": None,
+                    "evidence_relpath": "",
+                    "attempt_no": int(attempt["attempt_no"]),
+                },
+                host_id=run["host_id"],
+                display_run_id=run["display_run_id"],
+                event_sequence=sequence,
+            )
+            self._insert_event_locked(conn, event)
+            conn.execute(
+                "UPDATE run_attempts SET status='unknown', ended_utc=?, failure_code=?, "
+                "failure_message=?, updated_utc=? WHERE attempt_uid=?",
+                (now, code, message, now, attempt_uid),
+            )
+            conn.execute(
+                "UPDATE runs SET status='quarantined', updated_utc=? WHERE run_uid=?",
+                (now, run_uid),
+            )
+            incident_id = uuid7()
+            conn.execute(
+                "INSERT INTO incidents(incident_id, run_uid, attempt_uid, severity, code, message, "
+                "evidence_relpath, opened_utc, closed_utc, details_json) "
+                "VALUES(?,?,?,?,?,?,?,?,NULL,'{}')",
+                (
+                    incident_id,
+                    run_uid,
+                    attempt_uid,
+                    severity,
+                    code,
+                    message,
+                    run["run_dir_relpath"],
+                    now,
+                ),
+            )
+            return {
+                "changed": True,
+                "run_uid": run_uid,
+                "attempt_uid": attempt_uid,
+                "event_id": event["event_id"],
+                "incident_id": incident_id,
+                "run_status": "quarantined",
+                "attempt_status": "unknown",
+            }
 
     # ----------------------------------------------------------------- recovery
     def recover_after_crash(self) -> dict:

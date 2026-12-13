@@ -137,6 +137,252 @@ def _atomic_write(path: Path, data: bytes) -> None:
         os.close(dirfd)
 
 
+def _create_gate_once(path: Path) -> bool:
+    """Publish a launch gate without ever replacing an existing one.
+
+    A plain ``os.replace`` can overwrite a gate that another recovery process
+    already published.  The hard-link step is atomic and exclusive: exactly one
+    caller can make the gate visible, and every other caller observes the
+    existing file.  The gate content is durable before it becomes visible.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.tmp-{uuid7()}")
+    try:
+        with tmp.open("wb") as handle:
+            handle.write(b"go\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            os.link(tmp, path)
+        except FileExistsError:
+            return False
+        dirfd = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(dirfd)
+        finally:
+            os.close(dirfd)
+        return True
+    finally:
+        try:
+            tmp.unlink()
+        except FileNotFoundError:
+            pass
+
+
+def _read_proc_cmdline(pid: int) -> list[str] | None:
+    try:
+        raw = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        return None
+    return [part.decode("utf-8", errors="replace") for part in raw.split(b"\0") if part]
+
+
+def _read_proc_environ(pid: int) -> dict[str, str] | None:
+    try:
+        raw = Path(f"/proc/{pid}/environ").read_bytes()
+    except OSError:
+        return None
+    values: dict[str, str] = {}
+    for part in raw.split(b"\0"):
+        if not part or b"=" not in part:
+            continue
+        key, value = part.split(b"=", 1)
+        values[key.decode("utf-8", errors="replace")] = value.decode(
+            "utf-8", errors="replace"
+        )
+    return values
+
+
+def _verify_process_identity(
+    *,
+    pid: int | None,
+    boot_id: str | None,
+    process_start_ticks: int | None,
+    run_uid: str | None = None,
+    attempt_uid: str | None = None,
+    launch_nonce: str | None = None,
+    token_sha256: str | None = None,
+    command_sha256: str | None = None,
+    expected_command: list[str] | tuple[str, ...] | None = None,
+) -> tuple[bool, str]:
+    """Verify a PID against durable boot/start/launch identity.
+
+    A PID number alone is never evidence.  For a handshake child, the run UID,
+    attempt UID and launch nonce must all be present in argv and the launch
+    environment must match the durable token/command hashes.  For a plain
+    fixture child, the complete expected argv is compared instead.
+    """
+    if _process_state(pid, boot_id, process_start_ticks) != "live":
+        return False, "process_not_live"
+    assert isinstance(pid, int)
+    args = _read_proc_cmdline(pid)
+    if args is None:
+        return False, "cmdline_unreadable"
+    if expected_command is not None and args != list(expected_command):
+        return False, "command_mismatch"
+    launch_values = (run_uid, attempt_uid, launch_nonce)
+    if any(value is not None for value in launch_values):
+        if not all(isinstance(value, str) and value for value in launch_values):
+            return False, "launch_identity_incomplete"
+        if not all(value in args for value in launch_values):
+            return False, "launch_identity_mismatch"
+        environment = _read_proc_environ(pid)
+        if environment is None:
+            return False, "environ_unreadable"
+        expected_environment = {
+            "T14_RUN_UID": run_uid,
+            "T14_ATTEMPT_UID": attempt_uid,
+            "T14_LAUNCH_NONCE": launch_nonce,
+        }
+        if token_sha256 is not None:
+            expected_environment["T14_TOKEN_SHA256"] = token_sha256
+        if command_sha256 is not None:
+            expected_environment["T14_COMMAND_SHA256"] = command_sha256
+        for key, expected in expected_environment.items():
+            if environment.get(key) != expected:
+                return False, f"launch_environment_mismatch:{key}"
+    return True, "verified"
+
+
+def terminate_verified_process(
+    *,
+    pid: int | None,
+    boot_id: str | None,
+    process_start_ticks: int | None,
+    run_uid: str | None = None,
+    attempt_uid: str | None = None,
+    launch_nonce: str | None = None,
+    token_sha256: str | None = None,
+    command_sha256: str | None = None,
+    expected_command: list[str] | tuple[str, ...] | None = None,
+    grace_seconds: float = 1.0,
+    kill_seconds: float = 2.0,
+) -> dict:
+    """Terminate only a fully verified process, using a pidfd when available.
+
+    If identity cannot be verified, or pidfd support is unavailable, no signal
+    is sent by this helper.  Callers that own a direct ``Popen`` child may make
+    a separate, explicit fallback decision after inspecting this result.
+    """
+    if not isinstance(pid, int) or pid <= 0:
+        return {"terminated": False, "reason": "missing_pid", "identity_verified": False}
+    if not hasattr(os, "pidfd_open") or not hasattr(signal, "pidfd_send_signal"):
+        verified, reason = _verify_process_identity(
+            pid=pid,
+            boot_id=boot_id,
+            process_start_ticks=process_start_ticks,
+            run_uid=run_uid,
+            attempt_uid=attempt_uid,
+            launch_nonce=launch_nonce,
+            token_sha256=token_sha256,
+            command_sha256=command_sha256,
+            expected_command=expected_command,
+        )
+        return {
+            "terminated": False,
+            "reason": "pidfd_unavailable",
+            "identity_verified": verified,
+            "identity_reason": reason,
+        }
+    try:
+        pidfd = os.pidfd_open(pid, 0)
+    except AttributeError:
+        verified, reason = _verify_process_identity(
+            pid=pid,
+            boot_id=boot_id,
+            process_start_ticks=process_start_ticks,
+            run_uid=run_uid,
+            attempt_uid=attempt_uid,
+            launch_nonce=launch_nonce,
+            token_sha256=token_sha256,
+            command_sha256=command_sha256,
+            expected_command=expected_command,
+        )
+        return {
+            "terminated": False,
+            "reason": "pidfd_unavailable",
+            "identity_verified": verified,
+            "identity_reason": reason,
+        }
+    except OSError as exc:
+        verified, reason = _verify_process_identity(
+            pid=pid,
+            boot_id=boot_id,
+            process_start_ticks=process_start_ticks,
+            run_uid=run_uid,
+            attempt_uid=attempt_uid,
+            launch_nonce=launch_nonce,
+            token_sha256=token_sha256,
+            command_sha256=command_sha256,
+            expected_command=expected_command,
+        )
+        return {
+            "terminated": False,
+            "reason": f"pidfd_open_failed:{exc.errno}",
+            "identity_verified": verified,
+            "identity_reason": reason,
+        }
+    try:
+        verified, reason = _verify_process_identity(
+            pid=pid,
+            boot_id=boot_id,
+            process_start_ticks=process_start_ticks,
+            run_uid=run_uid,
+            attempt_uid=attempt_uid,
+            launch_nonce=launch_nonce,
+            token_sha256=token_sha256,
+            command_sha256=command_sha256,
+            expected_command=expected_command,
+        )
+        if not verified:
+            return {
+                "terminated": False,
+                "reason": reason,
+                "identity_verified": False,
+            }
+        try:
+            signal.pidfd_send_signal(pidfd, signal.SIGTERM)
+        except ProcessLookupError:
+            return {
+                "terminated": True,
+                "signal": "already_gone",
+                "identity_verified": True,
+            }
+        deadline = time.monotonic() + max(0.0, float(grace_seconds))
+        while time.monotonic() < deadline:
+            if _process_state(pid, boot_id, process_start_ticks) != "live":
+                return {
+                    "terminated": True,
+                    "signal": "SIGTERM",
+                    "identity_verified": True,
+                }
+            time.sleep(0.02)
+        try:
+            signal.pidfd_send_signal(pidfd, signal.SIGKILL)
+        except ProcessLookupError:
+            return {
+                "terminated": True,
+                "signal": "SIGKILL_after_exit",
+                "identity_verified": True,
+            }
+        deadline = time.monotonic() + max(0.0, float(kill_seconds))
+        while time.monotonic() < deadline:
+            if _process_state(pid, boot_id, process_start_ticks) != "live":
+                return {
+                    "terminated": True,
+                    "signal": "SIGKILL",
+                    "identity_verified": True,
+                }
+            time.sleep(0.02)
+        return {
+            "terminated": False,
+            "reason": "still_live_after_sigkill",
+            "identity_verified": True,
+        }
+    finally:
+        os.close(pidfd)
+
+
 @dataclass
 class FakeProcessHandle:
     pid: int
@@ -148,6 +394,9 @@ class FakeProcessHandle:
     registration_path: Path | None = None
     go_path: Path | None = None
     launch_nonce: str | None = None
+    run_uid: str | None = None
+    attempt_uid: str | None = None
+    token_sha256: str | None = None
 
     def is_alive(self) -> bool:
         return self.process.poll() is None and _process_state(
@@ -155,13 +404,41 @@ class FakeProcessHandle:
         ) == "live"
 
     def terminate(self, timeout: float = 5.0) -> None:
-        if self.process.poll() is None:
-            self.process.terminate()
+        if self.process.poll() is not None:
+            return
+        result = terminate_verified_process(
+            pid=self.pid,
+            boot_id=self.boot_id,
+            process_start_ticks=self.process_start_ticks,
+            run_uid=self.run_uid,
+            attempt_uid=self.attempt_uid,
+            launch_nonce=self.launch_nonce,
+            token_sha256=self.token_sha256,
+            command_sha256=self.command_sha256,
+            expected_command=None if self.launch_nonce else self.command,
+            grace_seconds=min(1.0, float(timeout)),
+            kill_seconds=min(2.0, float(timeout)),
+        )
+        if result.get("terminated"):
+            try:
+                self.process.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                pass
+            return
+        # A direct Popen child cannot have its PID reused before it is reaped.
+        # This fallback is therefore only used when pidfd is unavailable and
+        # the full identity check already succeeded.
+        if result.get("reason") == "pidfd_unavailable" and result.get("identity_verified"):
+            try:
+                self.process.terminate()
+            except ProcessLookupError:
+                return
         try:
             self.process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
-            self.process.kill()
-            self.process.wait(timeout=timeout)
+            if result.get("reason") == "pidfd_unavailable" and result.get("identity_verified"):
+                self.process.kill()
+                self.process.wait(timeout=timeout)
 
     def wait_for_registration(self, timeout: float = 5.0) -> dict:
         if self.registration_path is None:
@@ -183,7 +460,7 @@ class FakeProcessHandle:
 
     def release_launch_gate(self) -> None:
         if self.go_path is not None:
-            _atomic_write(self.go_path, b"go\n")
+            _create_gate_once(self.go_path)
 
 
 class FakeProcessLauncher:
@@ -272,6 +549,9 @@ class FakeProcessLauncher:
             registration_path=registration_path,
             go_path=go_path,
             launch_nonce=launch_nonce,
+            run_uid=run_uid,
+            attempt_uid=attempt_uid,
+            token_sha256=token_sha256,
         )
 
 
@@ -670,18 +950,20 @@ class Runner:
     # --------------------------------------------------------------- recovery
     def _discover_launch_process(
         self, *, run_uid: str, attempt_uid: str, launch_nonce: str
-    ) -> dict | None:
+    ) -> dict:
         """Find a live handshake child when its registration file is missing.
 
         The child carries the run/attempt/nonce in argv specifically so a
         crash between process creation and evidence write does not make the
         launch invisible.  Matching all three values is deliberate; a bare PID
-        is never trusted.
+        is never trusted.  Multiple matches are reported as ambiguous and must
+        never be reduced to the first PID encountered.
         """
         proc = Path("/proc")
         if not proc.is_dir():
-            return None
+            return {"status": "unavailable", "matches": []}
         boot_id = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8").strip()
+        matches: list[dict] = []
         for entry in proc.iterdir():
             if not entry.name.isdigit():
                 continue
@@ -696,20 +978,168 @@ class Runner:
             ticks = _process_start_ticks(pid)
             if ticks is None or _process_state(pid, boot_id, ticks) != "live":
                 continue
-            return {
-                "pid": pid,
-                "boot_id": boot_id,
-                "process_start_ticks": ticks,
-                "command_sha256": None,
+            matches.append(
+                {
+                    "pid": pid,
+                    "boot_id": boot_id,
+                    "process_start_ticks": ticks,
+                    "command_sha256": None,
+                }
+            )
+            if len(matches) > 1:
+                return {
+                    "status": "ambiguous",
+                    "matches": matches,
+                    "reason": "multiple_proc_matches",
+                }
+        if not matches:
+            return {"status": "none", "matches": []}
+        return {
+            "status": "unique",
+            "pid": matches[0]["pid"],
+            "boot_id": matches[0]["boot_id"],
+            "process_start_ticks": matches[0]["process_start_ticks"],
+            "command_sha256": None,
+            "matches": matches,
+        }
+
+    def _reconcile_running_attempt(
+        self,
+        *,
+        attempt: dict,
+        run: dict,
+        reservation: dict | None,
+        run_dir: Path,
+        gate_path: Path,
+    ) -> list[dict]:
+        """Release a missing gate only for a fully verified running process.
+
+        The SQLite running commit can succeed immediately before ``LAUNCH_GO``
+        is created.  Recovery may close that window only after re-checking the
+        durable PID, boot ID, start ticks, argv launch identity, and launch
+        environment.  A live but unverified process is quarantined without a
+        gate, kill, or replacement attempt.
+        """
+        actions: list[dict] = []
+
+        def quarantine(code: str, message: str) -> None:
+            result = self.store.quarantine_attempt(
+                run_uid=run["run_uid"],
+                attempt_uid=attempt["attempt_uid"],
+                code=code,
+                message=message,
+            )
+            actions.append(
+                {
+                    "run_uid": run["run_uid"],
+                    "attempt_uid": attempt["attempt_uid"],
+                    "action": "quarantined_running_identity",
+                    "code": code,
+                    "changed": bool(result.get("changed")),
+                }
+            )
+
+        if reservation is None:
+            quarantine(
+                "PROCESS_RESERVATION_MISSING",
+                "running attempt has no reservation; gate cannot be verified",
+            )
+            return actions
+        pid = attempt["pid"]
+        boot_id = attempt["boot_id"]
+        ticks = attempt["process_start_ticks"]
+        if not isinstance(pid, int) or pid <= 0 or not boot_id or ticks is None:
+            quarantine(
+                "PROCESS_IDENTITY_MISSING",
+                "running attempt lacks durable PID, boot ID, or start ticks",
+            )
+            return actions
+        state = _process_state(pid, boot_id, ticks)
+        if state != "live":
+            actions.append(
+                {
+                    "run_uid": run["run_uid"],
+                    "attempt_uid": attempt["attempt_uid"],
+                    "action": "running_process_not_live",
+                    "code": "RUN_INTERRUPTED" if state == "dead" else "PROCESS_STATE_UNKNOWN",
+                }
+            )
+            return actions
+
+        token = reservation["token"]
+        token_sha256 = _sha256_bytes(str(token).encode("utf-8"))
+        evidence_error: Exception | None = None
+        for filename in ("PROCESS_STARTING.json", "PROCESS_REGISTRATION.json"):
+            candidate = run_dir / filename
+            if not candidate.exists():
+                continue
+            try:
+                payload = json.loads(candidate.read_text(encoding="utf-8"))
+                if payload.get("run_uid") != run["run_uid"] or payload.get(
+                    "attempt_uid"
+                ) != attempt["attempt_uid"]:
+                    raise ValueError("process evidence scope mismatch")
+                if str(payload.get("command_sha256")) != str(attempt["command_sha256"]):
+                    raise ValueError("process evidence command_sha256 mismatch")
+                if int(payload.get("pid", -1)) != pid:
+                    raise ValueError("process evidence PID mismatch")
+                if str(payload.get("boot_id")) != str(boot_id):
+                    raise ValueError("process evidence boot ID mismatch")
+                if int(payload.get("process_start_ticks", -1)) != int(ticks):
+                    raise ValueError("process evidence start ticks mismatch")
+                if filename == "PROCESS_STARTING.json":
+                    if str(payload.get("token")) != str(token):
+                        raise ValueError("process evidence reservation token mismatch")
+                else:
+                    if payload.get("token_sha256") != token_sha256:
+                        raise ValueError("registration token hash mismatch")
+                    if attempt.get("launch_nonce") != payload.get("launch_nonce"):
+                        raise ValueError("registration launch nonce mismatch")
+            except Exception as exc:  # noqa: BLE001
+                evidence_error = exc
+            break
+        if evidence_error is not None:
+            quarantine(
+                "PROCESS_EVIDENCE_INVALID",
+                f"running attempt evidence is not trustworthy: {evidence_error}",
+            )
+            return actions
+
+        verified, reason = _verify_process_identity(
+            pid=pid,
+            boot_id=boot_id,
+            process_start_ticks=ticks,
+            run_uid=run["run_uid"],
+            attempt_uid=attempt["attempt_uid"],
+            launch_nonce=attempt.get("launch_nonce"),
+            token_sha256=token_sha256,
+            command_sha256=attempt["command_sha256"],
+        )
+        if not verified:
+            quarantine(
+                "PROCESS_IDENTITY_UNVERIFIED",
+                f"running process identity could not be verified: {reason}",
+            )
+            return actions
+        created = _create_gate_once(gate_path)
+        actions.append(
+            {
+                "run_uid": run["run_uid"],
+                "attempt_uid": attempt["attempt_uid"],
+                "action": "released_gate_for_running",
+                "code": "LIVE_PROCESS_NOT_KILLED",
+                "gate_created": created,
+                "identity": reason,
             }
-        return None
+        )
+        return actions
 
     def _reconcile_evidence(self) -> list[dict]:
         actions: list[dict] = []
         runs = {run["run_uid"]: run for run in self.store.get_runs()}
         reservations = {row["run_uid"]: row for row in self.store.get_reservations()}
         for attempt in self.store.get_attempts():
-            if attempt["status"] != "starting":
+            if attempt["status"] not in {"starting", "running"}:
                 continue
             run = runs.get(attempt["run_uid"])
             if run is None or run["status"] not in {"reserved", "running"}:
@@ -719,6 +1149,22 @@ class Runner:
                 run_dir = self.profile.runs_root / run_dir
             reservation = reservations.get(run["run_uid"])
             token = reservation["token"] if reservation is not None else None
+            gate_path = run_dir / "LAUNCH_GO"
+            if attempt["status"] == "running":
+                if gate_path.exists():
+                    # The normal launch path already released this gate.  Do
+                    # not re-open it; store recovery owns the live/dead result.
+                    continue
+                actions.extend(
+                    self._reconcile_running_attempt(
+                        attempt=attempt,
+                        run=run,
+                        reservation=reservation,
+                        run_dir=run_dir,
+                        gate_path=gate_path,
+                    )
+                )
+                continue
             evidence = None
             evidence_source = None
             evidence_error = None
@@ -763,7 +1209,27 @@ class Runner:
                         attempt_uid=attempt["attempt_uid"],
                         launch_nonce=str(attempt["launch_nonce"]),
                     )
-                    if discovered is not None:
+                    if discovered.get("status") == "ambiguous":
+                        self.store.quarantine_attempt(
+                            run_uid=run["run_uid"],
+                            attempt_uid=attempt["attempt_uid"],
+                            code="PROCESS_LAUNCH_AMBIGUOUS_MULTIPLE",
+                            message=(
+                                "multiple live processes matched the durable launch "
+                                "identity; no PID was adopted and no gate was released"
+                            ),
+                        )
+                        actions.append(
+                            {
+                                "run_uid": run["run_uid"],
+                                "attempt_uid": attempt["attempt_uid"],
+                                "action": "quarantined_multiple_proc_matches",
+                                "code": "PROCESS_LAUNCH_AMBIGUOUS_MULTIPLE",
+                                "match_count": len(discovered.get("matches", [])),
+                            }
+                        )
+                        continue
+                    if discovered.get("status") == "unique":
                         evidence = discovered
                         evidence_source = "proc_scan"
                         pid = int(discovered["pid"])
@@ -813,8 +1279,7 @@ class Runner:
                     # durable adoption, release it; otherwise the adopted child
                     # would remain gated forever.
                     gate_path = run_dir / "LAUNCH_GO"
-                    if not gate_path.exists():
-                        _atomic_write(gate_path, b"go\n")
+                    _create_gate_once(gate_path)
                     actions.append(
                         {
                             "run_uid": run["run_uid"],
