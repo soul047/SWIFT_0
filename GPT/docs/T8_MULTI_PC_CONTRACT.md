@@ -222,3 +222,37 @@ T8의 `t8_run_guard.py`는 현재 `run_id` 기반 로컬 Registry를 사용한�
 - DB 장애는 로컬 실행 기록을 지우는 이유가 아니다.
 - 중단된 attempt는 자동 재개하지 않고 `interrupted`로 봉인한다.
 - Supabase schema/RLS/migration은 ChatGPT 담당이며, Manus는 이번 작업에서 Supabase에 연결하지 않는다.
+
+## 9. 2026-12-13 B3/B4 구현 계약 보강
+
+### 9.1 Host 등록 데이터·인터페이스
+
+로컬 SQLite 후보는 `hosts` 테이블에 다음 최소 필드를 둔다.
+
+| 필드 | 형식 | 의미 |
+|---|---|---|
+| `host_id` | `host-...` | 영구 ID. hostname 대체 아님 |
+| `host_label` | 문자열 | 표시명 |
+| `role` | `education`/`operations`/`render`/`analysis` | 역할 |
+| `os` | `windows-wsl2`/`linux` | profile branch |
+| `profile_sha256` | 64 hex | canonical profile bytes SHA |
+| `registered_utc` | RFC3339 UTC | 최초 등록 시각 |
+
+인터페이스는 `register_host(profile)`이며, 같은 `host_id` + 같은 `profile_sha256`은 idempotent, 같은 `host_id` + 다른 SHA는 `HOST_PROFILE_CONFLICT`로 거부한다. 기존 host row를 덮어쓰지 않는다.
+
+### 9.2 Sequence scope
+
+`event_sequence`는 전역 순번이 아니다.
+
+- run-level event: `attempt_scope='none'`, 1부터 증가
+- attempt-level event: `attempt_scope=<attempt_uid>`, 별도로 1부터 증가
+- `idempotency_key = v1:<run_uid>:<attempt_uid|none>:<event_type>:<sequence:06d>`
+
+같은 `(run_uid, attempt_scope, event_sequence)`에서 event_type만 다른 event는 `EVENT_SEQUENCE_CONFLICT`로 거부한다. `occurred_utc` 역행은 순서를 바꾸지 않는다.
+
+### 9.3 Replay와 복구
+
+- Replay는 `run_reserved` → `attempt_started` → 나머지 event 순서를 지킨다. wall-clock 정렬은 금지한다.
+- process start 전 실패는 `failed_before_start`/`PROCESS_NOT_STARTED`, 실행 중 stale process는 `interrupted`/`RUN_INTERRUPTED`로 구분한다.
+- live PID + 같은 boot ID + 같은 process start ticks는 건드리지 않는다. 자동 kill/restart는 없다.
+- 새 실행 예약의 기록 저장 실패는 fail-closed다. 실행 중 기록 실패는 incident/diagnostics로 남긴다.
