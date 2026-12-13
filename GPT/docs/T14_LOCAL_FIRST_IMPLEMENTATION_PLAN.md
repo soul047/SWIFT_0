@@ -267,9 +267,9 @@ Manus는 이번 작업에서 Supabase에 연결하지 않는다. 실제 endpoint
 - 기존 T4-1/T4-2 데이터 수정·이동·삭제
 - master commit/push
 
-## 14. 2026-12-13 B3/B4 격리 구현 상태
+## 14. 2026-12-13 B3-B6 격리 구현 상태
 
-상태: **B3/B4 prototype PASS (sandbox only). 운영 적용 DEFERRED.**
+상태: **B3-B6 prototype PASS (sandbox only). 운영 적용 DEFERRED.**
 
 | 단계 | 구현 | 시험 | 판정 |
 |---|---|---|---|
@@ -278,8 +278,25 @@ Manus는 이번 작업에서 Supabase에 연결하지 않는다. 실제 endpoint
 | T14-P3 attempt 통합 후보 | `start_attempt`, `complete_attempt`, `fail_attempt`, `recover_after_crash` | B4-06/16/17 | PASS (fake process only) |
 | T14-P4 fake sync | `sync.py`, `FakeSupabase` | F09/F10/F15 | PASS (in-process fake) |
 | Fault injection | `tests/fault_child.py`, `tests/run_t14_runtime_tests.py` | 15/15 | PASS |
+| T14-P2/P4 정합성 보강 | `state.py`, `events.py`, `sqlite_store.py`, `sync.py` | B5 20/20 | PASS (sandbox only) |
+| T14-P3/P6 Runner 연결 | `runner.py`, `tests/run_t14_b6_tests.py` | B6 12/12 | PASS (fake process only) |
 
-신규 시험 합계는 **52/52**다. 기존 T8 **46/46**, T14 **11/11**은 별도 회귀로 유지한다.
+신규 시험 합계는 **52/52 + B5 20/20 + B6 12/12**이다. 기존 T8 **46/46**, T14 **11/11**은 별도 회귀로 유지한다.
+
+### 14.1 B5: 정합성·동기화 보강
+
+- `state.py`가 run/attempt/sync 상태 집합과 전이표를 공유한다.
+- 예약 소유자 PID/boot/start ticks/token/lease를 기록하고, recovery는 live/unknown 소유자나 유효 lease를 건드리지 않는다.
+- prepared attempt는 process 시작 전 `starting`으로 남으며, 소유자가 dead이고 lease가 만료된 경우에만 `failed_before_start`로 봉인한다.
+- process 시작 후 attempt 기록 전 중단은 `PROCESS_STARTING.json` evidence로 복구한다. live는 누락 `attempt_started`를 채택하고, dead는 `interrupted`, 판정 불가면 `unknown`/quarantine이다. 자동 kill/restart는 없다.
+- 같은 attempt의 두 번째 `attempt_started`는 `ATTEMPT_ALREADY_STARTED`로 거부한다. 다른 attempt의 늦은 start는 `attempt_no`가 현재보다 낮거나 같으면 late로만 기록하고, 더 높은 번호는 새 attempt로 채택한다.
+- FakeSupabase는 event_id/canonical bytes/idempotency/scope sequence/host ownership을 검증하고, `local_only`를 거부한다. SyncWorker는 local chain preflight, local_only 제외, next_retry_utc gate, response-loss duplicate를 구현한다.
+
+### 14.2 B6: Runner 연결과 crash window
+
+`runner.py`는 durable reservation → 새 RUN_DIR → input/`RUN_MANIFEST.json` → reservation preparing → prepared attempt → fake process → `PROCESS_STARTING.json` → PID/boot/start ticks 확인 → `attempt_started`/running → fake process 종료 → `SHA256SUMS`/artifact → `attempt_completed` 순서를 강제한다. Artifact를 completion event보다 먼저 기록해 완료 직후 crash에서도 증거가 남는다. `tests/run_t14_b6_tests.py`는 reservation 직후, RUN_DIR 직후, manifest/prepare 직후, process 시작 직후(live/dead), running 중 finish 직전, 완료 event 직후, 정상 준비 중 recovery, abort, 기존 RUN_DIR/과학 원본 보호를 시험한다.
+
+WSL dry-run 스크립트 `tests/t14_wsl_dryrun.py`는 `/tmp` 아래의 새 디렉터리에서만 fixture + fake runner를 실행한다. 실제 WSL ext4 시험은 별도 승인 후 수행하며, 운영 Host Profile/Registry/RUNS_ROOT는 만들지 않는다.
 
 이번 구현은 다음을 하지 않았다.
 

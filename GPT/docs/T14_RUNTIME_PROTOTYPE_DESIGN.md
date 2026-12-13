@@ -1,4 +1,4 @@
-# T14 B3/B4 Local-First Runtime Prototype 설계·판정
+# T14 B3-B6 Local-First Runtime Prototype 설계·판정
 
 작성: 2026-12-13 (KST)
 
@@ -8,13 +8,13 @@
 
 ## 1. 결론
 
-B3(ID/Profile runtime)와 B4(SQLite Registry+Outbox)를 `GPT/scripts/t8/t14/`에 격리 구현했고, 신규 시험 **B3 12/12 + B4 25/25 + Fault 15/15 = 52/52 PASS**를 얻었다. 기존 T8 clean-clone **46/46**, T14 schema **11/11**도 유지됐다.
+B3(ID/Profile runtime), B4(SQLite Registry+Outbox), B5(정합성·동기화 보강), B6(Runner 연결·crash window)를 `GPT/scripts/t8/t14/`에 격리 구현했다. 시험은 **B3 12/12 + B4 25/25 + Fault 15/15 = 52/52**, **B5 20/20**, **B6 12/12**로 분리 집계한다. 기존 T8 clean-clone **46/46**, T14 schema **11/11**도 유지됐다.
 
 판정은 다음 두 단계로 나눈다.
 
 | 판정 | 결과 | 의미 |
 |---|---|---|
-| B3/B4 prototype acceptance | **PASS (sandbox only)** | 52개 격리 시험 통과. 후속 운영 통합의 기술 후보로 채택 가능 |
+| B3-B6 prototype acceptance | **PASS (sandbox only)** | 52 + 20 + 12개 격리 시험 통과. 후속 운영 통합의 기술 후보로 채택 가능 |
 | Operational adoption | **DEFERRED** | 실제 WSL ext4, 실제 Host Profile, 운영 Registry/RUNS_ROOT, 실제 SWIFT, 실제 Supabase 검증 전에는 채택 선언 불가 |
 
 SQLite는 이번 시험 범위에서 **채택 가능한 후보**다. 다만 “SQLite를 운영 Registry로 즉시 전환”하는 결정은 아니다. 기존 JSONL v1.0 계약과 역사 증거는 그대로 보존하고, 새 실행부터 적용할 versioned migration path가 필요하다.
@@ -131,6 +131,9 @@ SQLite transaction은 DB 내부만 원자적이다. 다음 외부 단계는 별�
 - 같은 event를 두 번 보내도 adapter의 `idempotency_key` index 때문에 원격 row는 1개다.
 - remote commit 후 response loss가 나면 local은 retry로 남고, 다음 replay는 duplicate로 처리되어 최종 `synced`가 된다.
 - 실제 Supabase endpoint/key에는 접속하지 않는다.
+- B5부터 `event_id`/canonical bytes/idempotency/scope sequence/host ownership을 모두 검증하고, `local_only`는 원격 후보에서 제외한다.
+- 원격 전송 전 로컬 outbox 전체 chain을 검증한다. `local_only` 생략·다중 host 때문에 원격 chain이 비연속일 수 있으므로 원격에는 chain 연속성을 강제하지 않는다.
+- `next_retry_utc`가 있으면 그 이전에는 재전송하지 않는다. B5 시험은 명시적 backoff schedule로 due-time gate를 검증한다.
 
 ### 3.8 Backup/restore와 legacy 보존
 
@@ -148,6 +151,8 @@ SQLite transaction은 DB 내부만 원자적이다. 다음 외부 단계는 별�
 | B3 | **12/12 PASS** | UUIDv7, ID 분리, Host Profile v1.0/v1.1, path escape, symlink, control/RUNS_ROOT 분리, protected root |
 | B4 | **25/25 PASS** | transaction, immutable event, duplicate/quarantine, sequence, hash chain, finite JSON, sync state, replay order, recovery, diagnostics, backup/restore, legacy export, clock regression |
 | Fault | **15/15 PASS** | SIGKILL 5종, ENOSPC/fsync, multi-writer, UID/idempotency collision, duplicate send, network failure, WAL/backup, profile escape, science original, clock regression, response loss |
+| B5 | **20/20 PASS** | remote event_id/idempotency/scope/host conflict, local_only, chain preflight, owner/lease recovery guard, prepared attempt, live/unknown PID, late attempt/start, retry due-time, response-loss duplicate, runtime↔schema cross-check |
+| B6 | **12/12 PASS** | durable reservation → RUN_DIR → manifest/input → prepared attempt → fake process → PID/boot/ticks → running → finish/abort → artifact, completion artifact durability, crash windows, no auto-kill/restart |
 | 기존 T8 | **46/46 PASS** | Phase 2 13/13 + Phase 3 17/17 + Safety 16/16 |
 | 기존 T14 | **11/11 PASS** | positive 4/4 + negative 7/7 |
 
@@ -165,15 +170,20 @@ SQLite transaction은 DB 내부만 원자적이다. 다음 외부 단계는 별�
 8. `sync_state` orphan은 보존 테이블에 기록하지만, 운영자 UI/알림은 없다.
 9. remote replay의 run 단위 병렬화는 구현하지 않았다. 단일 worker 순차 replay만 시험했다.
 10. `attempt_started`의 `boot_id`/`process_start_ticks`는 Linux `/proc` 기반이다. Windows/WSL 재부팅 경계는 실제 WSL에서 추가 검증이 필요하다.
-11. `start_attempt()`는 reservation commit만 확인하고 RUN_DIR 존재·manifest 기록은 호출자 책임으로 둔다. 실제 runner 통합 시 이 순서를 강제하는 별도 guard가 필요하다.
+11. `start_attempt()`는 reservation commit만 확인하고 RUN_DIR 존재·manifest 기록은 호출자 책임으로 둔다. B6 `Runner`는 `prepare_run()`에서 RUN_DIR/manifest를 먼저 만들고 `prepare_attempt()`/`launch_prepared()`로 순서를 강제하지만, 실제 T8 runner 연결은 아직 별도 통합 작업이다.
+12. `PROCESS_STARTING.json` evidence는 runner가 process launch 직후 원자적으로 써야 한다. launch와 evidence write 사이의 아주 짧은 crash window는 여전히 `failed_before_start`로 오판할 수 있으며, 실제 WSL ext4에서 fsync 순서·전원 손실 시험으로 추가 검증해야 한다.
+13. FakeSupabase는 실제 PostgreSQL unique constraint/transaction을 대체하지 않는다. `event_id`, idempotency, scope sequence, host ownership을 실제 schema에서도 unique/FK/trigger로 강제해야 한다.
+14. B5/B6는 sandbox fake process만 사용했다. 실제 SWIFT process group, signal, exit code, HDF5 writer, restart 파일은 시험하지 않았다.
+15. `RUN_SUMMARY.json`은 completion event 전에는 `completion_pending`, event 후에는 `completed`로 원자 교체된다. `after_complete` crash에서는 summary가 `completion_pending`으로 남을 수 있으므로 DB event를 정본으로 삼고, summary만으로 완료를 판정하지 않는다.
+16. 늦은 `attempt_started`는 같은 attempt면 `ATTEMPT_ALREADY_STARTED`, 다른 attempt면 `attempt_no` 비교로 late 여부를 판정한다. 다만 여러 host가 같은 run에 동시에 attempt를 만들지 못하도록 하는 전역 attempt_no 할당은 아직 로컬 transaction 범위다.
 
 ## 6. 운영 채택 권고
 
 권고 순서는 다음과 같다.
 
-1. B3/B4 commit을 `t8/phase3-safety-v2` 개발 브랜치에 보존한다.
+1. B5/B6 commit을 `t8/phase3-safety-v2` 개발 브랜치에 B3/B4와 분리해 보존한다.
 2. Draft PR #23에서 ChatGPT가 schema/RPC/RLS 관점 검토를 한다.
-3. 실제 WSL ext4에서 Host Profile fixture + fake runner로 T14-P6 dry-run을 수행한다.
+3. 실제 WSL ext4에서 Host Profile fixture + fake runner로 T14-P6 dry-run을 수행한다. 스크립트는 `tests/t14_wsl_dryrun.py`이며, 실제 실행은 별도 승인 후다.
 4. 실제 Supabase는 ChatGPT가 schema/RLS/unique constraint를 적용한 뒤 read-only dry-run부터 시작한다.
 5. 그 뒤에만 운영 Registry/RUNS_ROOT 전환을 별도 승인한다.
 

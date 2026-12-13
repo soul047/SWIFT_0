@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "root": "/tmp/t14-wsl-dryrun-b5b6",
+  "run_uid": "01a26d78-6d69-718c-8b2b-4967620e8f7a",
+  "attempt_uid": "01a26d78-6d74-7214-8a75-a5ec678d7f38",
+  "run_status": "completed",
+  "attempt_status": "completed",
+  "manifest_sha256": "225011a2aae6c8a931c635e44ba2631672c05ef777fcccfc6a8d7c8f0b26e9d1",
+  "sha256sums_sha256": "5948d97d024b1ecba065c9a27404181dd7241b6b1067fdce53f90d37827ed906",
+  "artifact_event_count": 4,
+  "sync": {
+    "chain_ok": true,
+    "considered": 7,
+    "sent": 7,
+    "synced": 7,
+    "retries": 0,
+    "dead_letter": 0,
+    "local_only": 0,
+    "skipped_backoff": 0,
+    "remote": {
+      "hosts": 1,
+      "runs": 1,
+      "run_attempts": 1,
+      "run_events": 7,
+      "incidents": 0,
+      "artifacts": 4,
+      "render_jobs": 0,
+      "send_count": 7,
+      "rejected_count": 0
+    }
+  },
+  "auto_kill": false,
+  "auto_restart": false,
+  "swift_invoked": false,
+  "supabase_connected": false
+}
