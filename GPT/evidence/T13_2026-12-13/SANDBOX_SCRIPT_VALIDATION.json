@@ -1,0 +1,299 @@
+{
+  "notes": [
+    "This is script validation in the Manus sandbox, not a user-PC storage measurement.",
+    "No user WSL ext4 or D: DrvFs write test was executed.",
+    "The sandbox ext4 result is 14 PASS and 2 OBSERVED (replace_existing and case_sensitivity).",
+    "Actual scratch bytes are checked against max_total_bytes; the run was below the cap.",
+    "Host free bytes were supplied as a parameter; guest statvfs is not Windows host free space.",
+    "fsync success is not a power-loss durability proof."
+  ],
+  "plan_smoke": {
+    "host_free_status": "RECORDED",
+    "output_created": false,
+    "root_unchanged": true,
+    "status": "PLAN_ONLY"
+  },
+  "run": {
+    "cleanup": {
+      "performed": true,
+      "reason": null,
+      "requested": true,
+      "scratch_dir_name": "run-20261213T083903Z-7f7d7f60-8zb_th4k",
+      "verified": true
+    },
+    "created_utc": "2026-12-13T08:39:04.226016Z",
+    "environment": {
+      "machine": "aarch64",
+      "platform": "Linux-6.18.38+-aarch64-with-glibc2.39",
+      "python": "3.12.3",
+      "release": "6.18.38+",
+      "system": "Linux"
+    },
+    "limits": {
+      "actual_scratch_bytes": 85988632,
+      "capacity_limit_exceeded": false,
+      "estimated_max_bytes": 100663296,
+      "fixed_overhead_mib": 32,
+      "host_free_bytes": 78598094848,
+      "host_free_status": "RECORDED",
+      "max_total_bytes": 268435456,
+      "perf_mib": 64
+    },
+    "mount": {
+      "fstype": "ext4",
+      "method": "findmnt",
+      "options": "rw,noatime",
+      "source": "/dev/vda",
+      "target": "/"
+    },
+    "notes": [
+      "fsync success is not proof of power-loss durability.",
+      "Rename atomicity is observed at API level, not proven under power loss.",
+      "DrvFs/9p unsupported optional features are recorded as UNSUPPORTED, not silently ignored.",
+      "Host free bytes are supplied separately with --host-free-bytes; guest statvfs is not Windows host free space."
+    ],
+    "root_basename": "T13_SCRATCH",
+    "root_label": "ext4-sandbox-audit",
+    "run_id": "20261213T083903Z-7f7d7f60",
+    "schema_version": "t13.fs_semantics.v1",
+    "scratch_dir_name": "run-20261213T083903Z-7f7d7f60-8zb_th4k",
+    "status": "COMPLETE",
+    "statvfs_after": {
+      "blocks": 12393722,
+      "blocks_available": 9148072,
+      "blocks_free": 9152168,
+      "bytes_available": 37470502912,
+      "bytes_free": 37487280128,
+      "bytes_total": 50764685312,
+      "fragment_size": 4096
+    },
+    "statvfs_before": {
+      "blocks": 12393722,
+      "blocks_available": 9169078,
+      "blocks_free": 9173174,
+      "bytes_available": 37556543488,
+      "bytes_free": 37573320704,
+      "bytes_total": 50764685312,
+      "fragment_size": 4096
+    },
+    "summary": {
+      "OBSERVED": 2,
+      "PASS": 14
+    },
+    "tests": [
+      {
+        "detail": "second O_CREAT|O_EXCL rejected",
+        "errno": 17,
+        "errno_name": "EEXIST",
+        "id": "exclusive_create",
+        "outcome": "PASS"
+      },
+      {
+        "detail": "rename to new path preserved bytes",
+        "errno": null,
+        "errno_name": null,
+        "id": "rename_new_path",
+        "outcome": "PASS",
+        "sha256": "351081b95a453764062e6fa9ac506955c1ad4a295943769bb5c78945cc942b60"
+      },
+      {
+        "detail": "os.replace overwrote existing target",
+        "errno": null,
+        "errno_name": null,
+        "id": "replace_existing",
+        "outcome": "OBSERVED",
+        "overwrote_existing": true
+      },
+      {
+        "detail": "hardlink refused existing target",
+        "errno": 17,
+        "errno_name": "EEXIST",
+        "id": "hardlink_overwrite_protection",
+        "outcome": "PASS"
+      },
+      {
+        "detail": "RENAME_NOREPLACE rejected existing target",
+        "errno": 17,
+        "errno_name": "EEXIST",
+        "id": "renameat2_noreplace_existing",
+        "outcome": "PASS"
+      },
+      {
+        "detail": "RENAME_NOREPLACE new-target result",
+        "errno": null,
+        "errno_name": null,
+        "id": "renameat2_noreplace_new",
+        "outcome": "PASS"
+      },
+      {
+        "after_release": {
+          "errno": null,
+          "errno_name": null,
+          "locked": true,
+          "timeout": false
+        },
+        "blocked": {
+          "errno": 11,
+          "errno_name": "EAGAIN",
+          "locked": false,
+          "timeout": false
+        },
+        "detail": "child was blocked while parent held lock; release acquisition checked",
+        "errno": null,
+        "errno_name": null,
+        "id": "flock_process_lock",
+        "outcome": "PASS"
+      },
+      {
+        "after_release": {
+          "errno": null,
+          "errno_name": null,
+          "locked": true,
+          "timeout": false
+        },
+        "blocked": {
+          "errno": 11,
+          "errno_name": "EAGAIN",
+          "locked": false,
+          "timeout": false
+        },
+        "detail": "child was blocked while parent held lock; release acquisition checked",
+        "errno": null,
+        "errno_name": null,
+        "id": "lockf_process_lock",
+        "outcome": "PASS"
+      },
+      {
+        "detail": "file fsync returned success",
+        "errno": null,
+        "errno_name": null,
+        "id": "fsync_file",
+        "outcome": "PASS"
+      },
+      {
+        "detail": "directory fsync returned success",
+        "errno": null,
+        "errno_name": null,
+        "id": "fsync_directory",
+        "outcome": "PASS"
+      },
+      {
+        "detail": "symlink created and resolved",
+        "errno": null,
+        "errno_name": null,
+        "followed_size": 11,
+        "id": "symlink",
+        "is_symlink": true,
+        "lstat_is_symlink": true,
+        "outcome": "PASS",
+        "readlink": "link_target.txt"
+      },
+      {
+        "detail": "hardlink inode and shared content checked",
+        "errno": null,
+        "errno_name": null,
+        "id": "hardlink",
+        "nlink": 2,
+        "outcome": "PASS",
+        "same_inode": true
+      },
+      {
+        "after_chmod": "0o640",
+        "detail": "mode bits observed",
+        "effective": true,
+        "errno": null,
+        "errno_name": null,
+        "id": "permissions",
+        "initial_mode": "0o600",
+        "outcome": "PASS"
+      },
+      {
+        "case_sensitive": true,
+        "detail": "both case variants exist independently",
+        "errno": null,
+        "errno_name": null,
+        "id": "case_sensitivity",
+        "outcome": "OBSERVED",
+        "same_file": false
+      },
+      {
+        "copy": "a134d29ecedaebae488c758df2ba95f9a4a4a3b68b7603930a0ba2da3c676555",
+        "detail": "write/read/copy/rename SHA-256 equality",
+        "errno": null,
+        "errno_name": null,
+        "expected": "a134d29ecedaebae488c758df2ba95f9a4a4a3b68b7603930a0ba2da3c676555",
+        "id": "sha256_integrity",
+        "outcome": "PASS",
+        "renamed": "a134d29ecedaebae488c758df2ba95f9a4a4a3b68b7603930a0ba2da3c676555",
+        "source": "a134d29ecedaebae488c758df2ba95f9a4a4a3b68b7603930a0ba2da3c676555"
+      },
+      {
+        "detail": "bounded sequential write including fsync, then read",
+        "errno": null,
+        "errno_name": null,
+        "id": "sequential_io",
+        "outcome": "PASS",
+        "perf_mib": 64,
+        "read_mib_s": 1321.345,
+        "read_seconds": 0.048435,
+        "sha256": "8bfd41769015b589af316c758f5630ca56043f5b6c06985c3d5b3425cca66f44",
+        "sha_match": true,
+        "write_mib_s": 847.832,
+        "write_seconds": 0.075487
+      }
+    ]
+  },
+  "safety_guards": [
+    {
+      "detail": "existing output path rejected before plan/write",
+      "id": "existing_output",
+      "outcome": "PASS"
+    },
+    {
+      "detail": "output path inside T13 scratch root rejected",
+      "id": "output_inside_root",
+      "outcome": "PASS"
+    },
+    {
+      "detail": "output path containing SWIFT rejected",
+      "id": "protected_output",
+      "outcome": "PASS"
+    },
+    {
+      "detail": "root containing SWIFT rejected",
+      "id": "protected_root",
+      "outcome": "PASS"
+    },
+    {
+      "detail": "insufficient --host-free-bytes rejected",
+      "id": "small_host_free",
+      "outcome": "PASS"
+    },
+    {
+      "detail": "--max-total-mib below fixed overhead rejected",
+      "id": "small_max_total",
+      "outcome": "PASS"
+    },
+    {
+      "detail": "symlink root rejected",
+      "id": "symlink_root",
+      "outcome": "PASS"
+    },
+    {
+      "detail": "--plan created no output file and left root unchanged",
+      "id": "plan_no_file",
+      "outcome": "PASS"
+    },
+    {
+      "detail": "mismatched owner marker rejected by validate_cleanup_target",
+      "id": "cleanup_revalidation",
+      "outcome": "PASS"
+    }
+  ],
+  "schema_version": "t13.fs_semantics.sandbox_validation.v1",
+  "script": {
+    "path": "GPT/scripts/t13/t13_fs_semantics.py",
+    "sha256": "f3ea43be8fa3f5a8059f06b26663b6df19b7a248dd2cf2626510e408d86aff1e"
+  },
+  "validation_scope": "Manus sandbox ext4 only; not user WSL and not D: DrvFs"
+}

@@ -217,13 +217,37 @@ T13의 첫 단계는 운영 전환이 아니라 현재 PC의 저장 구조를 �
 powershell.exe -NoProfile -Command "Get-Disk | Select-Object Number,FriendlyName,SerialNumber,Size,PartitionStyle,BusType,HealthStatus,OperationalStatus | Format-Table -AutoSize"
 ```
 
-1단계 종료 판정은 `READONLY_BASELINE_RECORDED` 또는 `BLOCKED`다. C:와 D:가 같은 DiskNumber이면 `C_D_SAME_PHYSICAL_DISK`으로 기록하고, D:를 독립 백업으로 부르지 않는다. WSL ext4 FSTYPE가 `ext4`가 아니거나 Avail이 5 GiB 미만이면 2단계로 넘어가지 않는다. 1단계 통과는 운영 전환 승인이 아니며, G0는 사용자가 기록표를 검토한 뒤에만 갱신한다.
+1단계 종료 판정은 `READONLY_BASELINE_RECORDED`, `PARTIAL_READONLY_BASELINE`, 또는 `BLOCKED`다. C:와 D:가 같은 DiskNumber이면 `C_D_SAME_PHYSICAL_DISK`으로 기록하고, D:를 독립 백업으로 부르지 않는다. WSL ext4 FSTYPE가 `ext4`가 아니거나 Avail이 5 GiB 미만이면 2단계로 넘어가지 않는다. 1단계 통과는 운영 전환 승인이 아니며, G0는 사용자가 기록표를 검토한 뒤에만 갱신한다.
+
+### 6.2 T13 1단계 실제 결과 — 2026-12-13
+
+사용자가 실제 Windows/WSL에서 읽기 전용으로 확인한 결과는 `GPT/evidence/T13_2026-12-13/`에 기록했다. Manus가 사용자 PC에서 실행한 것은 아니다.
+
+| 항목 | 결과 |
+|---|---|
+| C: | Disk 1, TS512GSSD370S, SATA SSD, NTFS, 475.347 GiB, free 73.200 GiB |
+| D: | Disk 0, WDC WD10EZEX-22MFCA0, SATA HDD, NTFS, 931.496 GiB, free 914.765 GiB |
+| C:/D: 물리 관계 | **`C_D_DIFFERENT_PHYSICAL_DISK`** |
+| `/mnt/d` | FSTYPE `9p`, `rw,noatime,...` |
+| `D:\SWIFT_DATA` | 존재, 파일 0개, `du` 0, `df` 932G/17G/915G/2% |
+| WSL ext4 | `/dev/sdd`, target `/`, FSTYPE `ext4`, 1007G/6.4G/950G/1% |
+| 1단계 판정 | **`READONLY_BASELINE_RECORDED`** |
+
+WSL ext4의 950G는 **guest 가상 여유 공간**이며, Windows host의 실제 여유 C: 73.200 GiB, D: 914.765 GiB와 구분한다. D:는 data plane 후보로는 충분한 여유가 있지만, D:의 POSIX 의미론은 아직 측정되지 않았다. 따라서 D:를 control plane으로 승격하지 않는다. 다음 순서는 다음과 같다.
+
+1. WSL ext4에서 `findmnt -T "$HOME"`와 `df -hT "$HOME"`를 읽기 전용으로 확인한다. **완료: `/dev/sdd`, ext4, 950G avail.**
+2. `GPT/scripts/t13/t13_fs_semantics.py`를 ext4에서 `--plan`으로 먼저 검증한다.
+3. 사용자 승인 후 ext4 write test를 실행한다.
+4. ext4 결과를 검토한 뒤 D: DrvFs에서 `--plan`과 별도 승인된 write test를 실행한다.
+5. SQLite backup API와 restore-to-scratch, Google Drive 재다운로드 검증으로 넘어간다.
+
+시험 설계는 `GPT/docs/T13_FS_SEMANTICS_TEST_DESIGN.md`, SQLite 계획은 `GPT/docs/T13_SQLITE_BACKUP_RESTORE_PLAN.md`, Google Drive 설계는 `GPT/docs/T13_GOOGLE_DRIVE_BACKUP_DESIGN.md`에 있다. 어떤 단계도 아직 운영 전환이 아니다.
 
 ## 7. 승인 Gate
 
 | Gate | 조건 | 담당 |
 |---|---|---|
-| G0 | T13 storage 측정 완료 | Manus/사용자 |
+| G0 | T13 Stage 1 read-only baseline 기록 + write semantics 완료 (read-only baseline 완료, write semantics pending — 현재 **PARTIAL**) | Manus/사용자 |
 | G1 | 독립 백업 restore 성공 | Manus |
 | G2 | SQLite cutover shadow 검증 | Manus |
 | G3 | Supabase schema/RPC/RLS 적용 | ChatGPT |
@@ -236,3 +260,5 @@ G5 전에는 운영 Registry/RUNS_ROOT를 만들지 않는다. G6 전에는 “�
 ## 8. 하지 않는 것
 
 이 문서는 설계다. 실제 SQLite 파일, 운영 Registry/RUNS_ROOT, 실제 Host Profile, 실제 Supabase schema/RPC/RLS, 실제 SWIFT 계산, D: migration, Flask 재시작을 수행하지 않는다. 기존 T4-1/T4-2 원본, 완료 RUN_DIR, T12 evidence, JSONL/JSON bytes를 수정·이동·삭제하지 않는다.
+
+`GPT/scripts/t13/t13_fs_semantics.py`는 준비됐지만 사용자 PC에서 쓰기 시험을 실행하지 않았다. `T13_SQLITE_BACKUP_RESTORE_PLAN.md`와 `T13_GOOGLE_DRIVE_BACKUP_DESIGN.md`도 계획/설계이며, 실제 backup·restore·upload·download는 별도 승인 전 금지한다.

@@ -989,3 +989,35 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `GPT/docs/T13_STORAGE_READONLY_STAGE1.md`에 실제 사용자 PC의 읽기 전용 1단계 절차를 작성했다. Windows 물리 디스크/파티션/볼륨, C:/D: 물리 관계, WSL ext4, `/mnt/d` mount semantics, 여유 공간을 한 명령씩 확인한다. 첫 명령은 `powershell.exe -NoProfile -Command "Get-Disk | Select-Object ... | Format-Table -AutoSize"`이며, 실제 실행은 아직 하지 않았다.
 - T13 1단계는 **READ-ONLY**이며 파일 생성·이동·삭제, mount 변경, SWIFT 실행, 운영 Registry/RUNS_ROOT 생성, Supabase 변경을 하지 않는다. T13/T14/T8은 계속 **OPEN**이다.
 - 증거: `GPT/evidence/T8_2026-12-13/B7_1_WSL_VERIFICATION/`. 절차: `GPT/docs/T13_STORAGE_READONLY_STAGE1.md`.
+
+## E-101 — T13 1단계 실제 저장소 기준선 및 의미론 시험 준비 (2026-12-13, Manus)
+
+- 사용자가 실제 Windows/WSL에서 읽기 전용으로 확인한 T13 1단계 결과를 `GPT/evidence/T13_2026-12-13/`에 기록했다. Manus가 사용자 PC에서 명령을 실행한 것은 아니다.
+- C:는 Disk 1의 TS512GSSD370S SATA SSD, NTFS, 475.347 GiB, free 73.200 GiB다. D:는 Disk 0의 WDC WD10EZEX-22MFCA0 SATA HDD, NTFS, 931.496 GiB, free 914.765 GiB다. 판정은 **`C_D_DIFFERENT_PHYSICAL_DISK`**다. DiskNumber는 하드웨어 변경 후 달라질 수 있으므로 모델·크기를 교차 근거로 사용했고, `Get-PhysicalDisk` 별도 출력은 미확인으로 남겼다.
+- `/mnt/d`는 FSTYPE `9p`, `rw,noatime,aname=drvfs;path=D:\;uid=1000;gid=1000;symlinkroot=/mnt/,cache=0x`로 기록됐다. `D:\SWIFT_DATA`는 존재, 파일 0개, `du` 0, `df` 932G/17G/915G/2%다.
+- WSL ext4의 FSTYPE와 여유 공간은 이번 보고에 없어 **UNVERIFIED**로 남겼다. C: 여유 공간은 VHDX 내부 ext4 여유 공간과 같지 않다. 따라서 1단계 판정은 **`PARTIAL_READONLY_BASELINE`**이며, T13은 **OPEN**이다.
+- `GPT/scripts/t13/t13_fs_semantics.py`를 작성했다. `O_EXCL`, rename/replace, `renameat2(RENAME_NOREPLACE)`, hardlink overwrite protection, `flock`/`lockf` child-process lock, file/directory fsync, symlink/hardlink, permissions, case sensitivity, SHA-256, 64 MiB bounded sequential I/O를 시험한다.
+- 스크립트 안전장치: root basename `T13_SCRATCH` 강제, `SWIFT`/`SWIFT_0`/`RUNS_ROOT`/`registry`/`DemoImpactRun*` 포함 경로 거부, 고유 `run-...` 디렉터리와 ownership marker, 기본 cleanup 없음, 출력 덮어쓰기 거부, 여유 공간 사전 확인. 기본 최대 예상 사용량은 96 MiB, 허용 상한은 256 MiB다.
+- Manus sandbox ext4에서 스크립트를 시험했다: **16개 중 14 PASS + 2 OBSERVED, FAIL 0, ERROR 0**. OBSERVED는 `replace_existing`(POSIX 덮어쓰기)과 `case_sensitivity`(대소문자 구분)다. Safety guard 3종(기존 output, 과도한 max-total, 보호 경로)은 모두 거부됐고, `--cleanup`은 ownership marker가 일치하는 scratch만 제거했다.
+- Sandbox 결과는 **Manus sandbox ext4 script validation**일 뿐 사용자 WSL ext4 또는 D: DrvFs 측정이 아니다. 증거는 `GPT/evidence/T13_2026-12-13/SANDBOX_SCRIPT_VALIDATION.json`에 분리했다.
+- `GPT/docs/T13_FS_SEMANTICS_TEST_DESIGN.md`에 16개 시험의 예상, 안전 실패 조건, 중단 조건, 실행 순서, 최대 사용량, 승인 경계를 기록했다. 실제 사용자 PC 쓰기 시험은 ext4 `--plan` → 승인 → ext4 write → 결과 검토 → D: `--plan` → 별도 승인 → D: write 순서다.
+- `GPT/docs/T13_SQLITE_BACKUP_RESTORE_PLAN.md`에 SQLite backup API, `integrity_check`/FK/count/chain 검증, restore-to-scratch, manifest, rollback, Google Drive handoff를 계획했다. `GPT/docs/T13_GOOGLE_DRIVE_BACKUP_DESIGN.md`에 고유 backup_id, `rclone copy --immutable`, `sync`/delete 금지, 2세대 보존, 재다운로드 SHA-256 비교, 삭제 위험 통제를 설계했다.
+- Manus sandbox의 synthetic SQLite DB로 backup API 조각을 1회 연습했다: `integrity_check=ok`, `foreign_key_check=[]`, `runs/events` count 1/1. 이는 조각의 API 동작 확인일 뿐 실제 운영 DB backup/restore 검증이 아니다.
+- Google Drive는 **독립 백업 후보**로 채택됐지만 upload/re-download/SHA-256/SQLite restore가 없으므로 **CANDIDATE_ONLY**다. SQLite backup/restore는 **PLANNED_ONLY**다. 실제 사용자 PC 쓰기 시험, 운영 DB backup/restore, Google Drive upload, 운영 Registry/RUNS_ROOT, 실제 SWIFT 계산, 실제 Supabase 변경, master merge는 수행하지 않았다.
+- 증거: `GPT/evidence/T13_2026-12-13/`. 설계: `GPT/docs/T13_FS_SEMANTICS_TEST_DESIGN.md`, `GPT/docs/T13_SQLITE_BACKUP_RESTORE_PLAN.md`, `GPT/docs/T13_GOOGLE_DRIVE_BACKUP_DESIGN.md`.
+
+## E-102 — T13 WSL ext4 기준선 보완 및 파일시스템 시험 안전성 감사 (2026-12-13, Manus)
+
+- 사용자가 실제 WSL ext4에서 읽기 전용으로 확인한 결과를 추가 증거로 반영했다. target `/`, source `/dev/sdd`, FSTYPE `ext4`, options `rw,relatime,discard,errors=remount-ro,data=ordered`, `df` 1007G/6.4G/950G/1%다. 이는 Manus가 사용자 PC에서 실행한 결과가 아니라 사용자 제공 증거다.
+- WSL ext4의 950 GiB는 **guest 가상 여유 공간**이고, Windows host의 실제 여유 C: 78,598,094,848 bytes(73.200 GiB), D: 982,221,049,856 bytes(914.765 GiB)와 구분한다. 실제 용량 제한은 Windows host 저장소를 기준으로 판단한다. WSL ext4 FSTYPE와 여유 공간이 기록됐으므로 T13 1단계 판정을 **`READONLY_BASELINE_RECORDED`**로 갱신했다. T13 전체는 계속 **OPEN**이다.
+- `T13_STORAGE_BASELINE.json`, evidence README, `T13_STORAGE_READONLY_STAGE1.md`, `T13_T14_OPERATIONAL_CUTOVER_PLAN.md`, `DATA_LIFECYCLE_POLICY.md`, `TICKETS.md`, `PROJECT_STATUS.md`에 WSL ext4 결과와 host/guest 용량 구분을 반영했다. G0는 read-only baseline만 완료되고 write semantics가 남아 있으므로 **PARTIAL**을 유지한다. `Get-PhysicalDisk` 교차 출력, `lsblk`, write semantics, SQLite backup/restore, Google Drive upload/download는 미검증으로 남겼다.
+- T8 문서 정합성을 E-100 및 B7.1 최종 증거와 맞췄다. `TICKETS.md`와 `PROJECT_STATUS.md`에 WSL 회귀 **158/158 PASS**, Manus 독립 증거 검증 **45/45 PASS**, 판정 **`WSL_RUNTIME_PROTOTYPE_VALIDATED` / `OPERATIONAL_ADOPTION_DEFERRED`**, T8 **OPEN**을 기록했다. 158/158은 사용자가 WSL에서 실행한 결과 증거의 독립 검증이며 Manus의 WSL 재실행이 아니다.
+- `GPT/scripts/t13/t13_fs_semantics.py`의 안전성을 코드 수준에서 보완했다. `--host-free-bytes`를 추가해 Windows host 여유가 `estimated + 64 MiB`보다 작으면 중단하고, `host_free_status`를 plan/result에 기록한다. 출력 경로는 symlink 거부, 부모 canonical resolve, 기존 파일 거부, scratch root 내부 거부, 보호 경로 구성요소 거부를 적용한다.
+- root device/inode와 canonical path를 실행 중 재검증한다. scratch 실제 bytes를 계산해 `max_total_bytes`를 넘으면 `ABORTED_CAPACITY`로 중단한다. 출력은 `O_EXCL` 임시 파일 + fsync + symlink/directory 재검사 + `os.replace`로 원자적으로 갱신한다.
+- cleanup은 root identity, scratch symlink/canonical path/direct child/uid, marker uid, run_id/owner를 재검증한다. 검증 실패 시 삭제하지 않고 `cleanup.verified=false`와 generic reason만 기록한다. 자동 cleanup은 기본 비활성이며 `--cleanup` 명시 시에만 수행한다.
+- `flock`/`lockf` child 시험은 `Popen` + `start_new_session=True` + 15초 timeout으로 변경했다. timeout 시 process group에 `SIGKILL`을 보내고 fallback kill을 수행하며 결과에 `timeout`을 기록한다. hardlink overwrite protection, file fsync, permissions에서 `EPERM/EACCES/ENOSYS/EOPNOTSUPP/ENOTSUP/EXDEV/EINVAL` 등은 실제 실패와 구분해 `UNSUPPORTED`로 기록한다.
+- 최신 스크립트로 Manus sandbox ext4에서 깨끗한 full run을 1회 수행했다: **14 PASS + 2 OBSERVED, FAIL 0, ERROR 0**, `status=COMPLETE`, `actual_scratch_bytes=85,988,632`(약 82.0 MiB), `capacity_limit_exceeded=false`, `host_free_status=RECORDED`, `cleanup.performed=true`, `cleanup.verified=true`. OBSERVED는 `replace_existing`(POSIX overwrite)와 `case_sensitivity`(case-sensitive)다.
+- Safety guard **9종 PASS**: 기존 output 거부, output inside root 거부, protected output(`SWIFT`) 거부, protected root(`SWIFT/T13_SCRATCH`) 거부, small host free 거부, too-small max-total 거부, symlink root 거부, `--plan` 무파일 생성, cleanup marker tamper 거부. `--plan`은 output file을 만들지 않았고 root의 기존 파일 외 변경이 없었다.
+- 현재 스크립트 SHA-256은 **`f3ea43be8fa3f5a8059f06b26663b6df19b7a248dd2cf2626510e408d86aff1e`**다. `SANDBOX_SCRIPT_VALIDATION.json`을 새 run 결과와 위 safety guard로 재생성하고, evidence `SHA256SUMS`를 README, baseline JSON, sandbox validation JSON 기준으로 재계산한다.
+- 위 full run과 guard test는 모두 **Manus sandbox ext4**에서 수행했다. 사용자 WSL ext4 또는 D: DrvFs 측정이 아니며, 실제 사용자 PC 쓰기 시험, 실제 SWIFT 계산, 운영 Registry/RUNS_ROOT 생성·전환, WSL VHDX 이동·축소, 실제 Supabase 변경, 실제 Google Drive upload/download, master merge는 수행하지 않았다. T8/T13/T14는 **OPEN**이다.
+- 증거: `GPT/evidence/T13_2026-12-13/`. 설계: `GPT/docs/T13_FS_SEMANTICS_TEST_DESIGN.md`. 스크립트: `GPT/scripts/t13/t13_fs_semantics.py`.

@@ -16,7 +16,7 @@ T1–T10은 이전 저장소에서 이관된 프로젝트 작업이다. 상세 �
 | [T5](https://github.com/soul047/SWIFT_0/issues/5) | Flask·viewer 서버 | CLOSED | 서버·HTTP 및 T5 v1 검증 완료 |
 | [T6](https://github.com/soul047/SWIFT_0/issues/6) | HDF5 3D 로딩·재생 | CLOSED | 25 snapshots 재생 |
 | [T7](https://github.com/soul047/SWIFT_0/issues/7) | MP4 기술 검증 | CLOSED | 720p 기능 검증본. 고화질 완성본 아님 |
-| [T8](https://github.com/soul047/SWIFT_0/issues/8) | 실행 안전·RUN_ID·Registry·백업 | OPEN | T12 종료 시점 Sandbox 30/30 역사값, B1 46/46, T14 계약 11/11, WSL 적용 및 ext4 검증 미완 |
+| [T8](https://github.com/soul047/SWIFT_0/issues/8) | 실행 안전·RUN_ID·Registry·백업 | OPEN | T12 종료 시점 Sandbox 30/30 역사값, B1 46/46, T14 계약 11/11; WSL 회귀 158/158 PASS, Manus 독립 검증 45/45 PASS, WSL_RUNTIME_PROTOTYPE_VALIDATED / OPERATIONAL_ADOPTION_DEFERRED |
 | [T9](https://github.com/soul047/SWIFT_0/issues/9) | WoMa/SEAGen 초기조건 생성 | CLOSED | 생성 경로 검증 완료 |
 | [T10](https://github.com/soul047/SWIFT_0/issues/10) | Fixed-entropy settling | CLOSED | 기존 완료 보고 유지 |
 | [T11](https://github.com/soul047/SWIFT_0/issues/11) | 환경 이식성·PC별 프로파일 | OPEN | D: storage profile 추가 반영 |
@@ -26,7 +26,7 @@ T1–T10은 이전 저장소에서 이관된 프로젝트 작업이다. 상세 �
 | Ticket | 주제 | 상태 | 선행 관계 |
 |---|---|---|---|
 | [T12](https://github.com/soul047/SWIFT_0/issues/12) | T4-1 사고 복구 및 T4-2 전체 증거 기준선 | **CLOSED (2026-12-12)** | T4-1 조사 종료, T4-2 35/43 기준선 |
-| [T13](https://github.com/soul047/SWIFT_0/issues/13) | D:\\SWIFT_DATA 저장소·Archive·수명주기 | OPEN | T12 종료 후 진행, T8 제어계층 원칙 준수 |
+| [T13](https://github.com/soul047/SWIFT_0/issues/13) | D:\\SWIFT_DATA 저장소·Archive·수명주기 | **OPEN — Stage 1 READONLY_BASELINE_RECORDED** | C:/D: different physical disks, D: 9p mount, WSL ext4 /dev/sdd 950G guest free recorded; D: write semantics, SQLite backup/restore, Google Drive verification pending |
 | [T14](https://github.com/soul047/SWIFT_0/issues/14) | Supabase 영구 실험 장부·운영 DB | OPEN | T8·T13 설계와 연동 |
 | [T15](https://github.com/soul047/SWIFT_0/issues/15) | FHD 오프라인 렌더링·FFmpeg 스트리밍 | OPEN | T13 storage 검증 및 T14 metadata contract 이후 |
 
@@ -46,7 +46,7 @@ T1–T10은 이전 저장소에서 이관된 프로젝트 작업이다. 상세 �
 - Phase 2/3는 Manus Sandbox에서의 시험 보고이며 WSL ext4에서의 실증이나 실제 저장소 적용을 의미하지 않는다.
 - T8 B1/B2 개발 브랜치에서 Phase 2 13/13, Phase 3 17/17, Safety S01–S16 16/16, 전체 **46/46 PASS**와 T14 계약 **11/11 PASS**(positive 4/4, negative 7/7)를 재확인했다. 이는 GitHub 정본 배치의 clean clone 결과이며 여전히 WSL ext4 운영 PASS가 아니다.
 - 실제 WSL Registry/RUNS_ROOT/Manifest는 생성·적용되지 않았다. Supabase `swift-run-registry`는 **ACTIVE_HEALTHY**(PostgreSQL 17, public tables 0, migrations 0)이지만 schema/RLS/SWIFT 연동은 미구축이다. D: 통합은 T13 검증 전이다.
-- D:\\SWIFT_DATA root는 존재한다. 렌더링 작업·대용량 임시 파일·최종 MP4 우선이며, 과학 원본 HDF5/Restart/YAML/log는 WSL ext4에 유지한다. WSL path, filesystem, free space, physical disk relationship, IO performance는 T13에서 확인한다.
+- D:\\SWIFT_DATA root는 존재한다. 렌더링 작업·대용량 임시 파일·최종 MP4 우선이며, 과학 원본 HDF5/Restart/YAML/log는 WSL ext4에 유지한다. T13 1단계에서 WSL ext4 `/dev/sdd` 950G guest free와 D: 9p mount를 기록했다. D: POSIX semantics와 I/O performance는 아직 검증 전이다.
 
 ## 순차 실행 계획
 
@@ -72,7 +72,7 @@ T11은 위 단계와 병행해 PC별 프로파일·경로 문서화를 진행한
 
 - T12는 **CLOSED (2026-12-12)**다. T4-1 추가 복구 조사는 사용자 승인으로 종료했고, T4-1은 **NOT_RECOVERED / SEARCH_CLOSED_BY_USER**다.
 - T4-2는 **43/43 파일 존재**, **35/43 과거 SHA 기준선**, **T24 33/33 MATCH**, mismatch 0, no-baseline 8, Historical **CONDITIONAL**이다. Scientific **CONDITIONAL PASS**와 90% 비결합 기준 미완화를 유지한다.
-- T8은 **OPEN**이다. T12 종료 시점 Sandbox 시험은 Phase 2 13/13 + Phase 3 17/17 = **30/30**이며, 이는 역사적 스냅샷이다. WSL ext4 적용·검증은 아직 없다.
+- T8은 **OPEN**이다. T12 종료 시점 Sandbox 시험은 Phase 2 13/13 + Phase 3 17/17 = **30/30**이며, 이는 역사적 스냅샷이다. 이후 WSL 회귀 시험 **158/158 PASS**, Manus 독립 증거 검증 **45/45 PASS**, 판정 **WSL_RUNTIME_PROTOTYPE_VALIDATED / OPERATIONAL_ADOPTION_DEFERRED**가 기록됐다.
 - Supabase `swift-run-registry`는 **ACTIVE_HEALTHY**(PostgreSQL 17, public tables 0, migrations 0)로 확인됐다. schema/RLS/SWIFT 연동은 아직 구현되지 않았다.
 - `D:\SWIFT_DATA`는 렌더링 작업·대용량 임시 파일·최종 MP4 우선 영역이다. 과학 원본은 WSL ext4에 유지하며 자동 이전하지 않는다. 실제 filesystem/I/O 검증은 T13 범위다.
 - 다음 순서는 **T8 → T13 → T14 → T15**이며 T11은 병행한다. 실제 WSL 운영 적용, SWIFT 계산, 운영 Registry/RUNS_ROOT 생성, Supabase schema 변경은 별도 승인 전 금지한다.

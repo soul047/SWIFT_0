@@ -1,8 +1,25 @@
 # T13 저장소 1단계 — 읽기 전용 하드웨어·저장소 조사
 
 작성: 2026-12-13 (KST)  
-상태: **READ-ONLY 절차서. Manus가 실행한 것이 아니며, 실제 사용자 PC 실행은 사용자 확인 후 단계별로 진행한다.**  
+상태: **READONLY_BASELINE_RECORDED. C:/D: 물리 관계, `/mnt/d` mount, WSL ext4 `/dev/sdd` 950 GiB 여유가 기록됐다. 쓰기 의미론 시험은 미실행이다.**  
 관련: T13 Issue #13, `T13_T14_OPERATIONAL_CUTOVER_PLAN.md`, `DATA_LIFECYCLE_POLICY.md`
+
+## 0. 2026-12-13 실행 결과
+
+사용자가 실제 Windows/WSL에서 읽기 전용으로 확인한 결과를 `GPT/evidence/T13_2026-12-13/`에 기록했다. Manus가 사용자 PC에서 명령을 실행한 것은 아니다.
+
+| 항목 | 결과 |
+|---|---|
+| C: | Disk 1, TS512GSSD370S, SATA SSD, NTFS, 475.347 GiB |
+| D: | Disk 0, WDC WD10EZEX-22MFCA0, SATA HDD, NTFS, 931.496 GiB |
+| C:/D: 물리 관계 | **`C_D_DIFFERENT_PHYSICAL_DISK`** |
+| `/mnt/d` | FSTYPE `9p`, `rw,noatime,...` |
+| `D:\SWIFT_DATA` | 존재, 파일 0개, `du` 0, `df` 932G/17G/915G/2% |
+| WSL ext4 | `/dev/sdd`, target `/`, FSTYPE `ext4`, 1007G/6.4G/950G/1% |
+| 쓰기 의미론 시험 | **NOT_RUN — 별도 승인 필요** |
+| 1단계 판정 | **`READONLY_BASELINE_RECORDED`** |
+
+WSL ext4는 `/dev/sdd`의 `ext4`이고 target은 `/`이며, guest 기준 1007G 중 6.4G를 사용하고 950G가 여유다. 이 950G는 **guest 가상 여유 공간**이며, Windows host의 실제 여유 C: 73.200 GiB, D: 914.765 GiB와 구분한다. 실제 용량 제한은 Windows host 저장소를 기준으로 판단한다.
 
 ## 1. 목적과 경계
 
@@ -217,7 +234,7 @@ findmnt -t drvfs,9p,fuseblk,ext4 -o TARGET,SOURCE,FSTYPE,OPTIONS
 | WSL VHDX 위치 | C: / D: / 기타 |
 | `/mnt/d` FSTYPE | |
 | `/mnt/d` mount options | |
-| 판정 | `READONLY_BASELINE_RECORDED` / `BLOCKED` |
+| 판정 | `READONLY_BASELINE_RECORDED` / `PARTIAL_READONLY_BASELINE` / `BLOCKED` |
 
 ## 7. 중단 조건
 
@@ -237,5 +254,7 @@ findmnt -t drvfs,9p,fuseblk,ext4 -o TARGET,SOURCE,FSTYPE,OPTIONS
 ## 8. 1단계 종료 후
 
 1단계가 끝나면 `T13_STORAGE_BASELINE` 표를 검토한다. 그 다음에만 2단계 **읽기 전용 파일 인벤토리**로 넘어간다. 2단계에서도 파일 생성·삭제·이동은 하지 않는다. 3단계의 scratch write/rename/fsync/benchmark, SQLite backup API snapshot, restore-to-scratch는 별도 승인 후에만 수행한다.
+
+현재 읽기 전용 1단계 판정은 **`READONLY_BASELINE_RECORDED`**이다. WSL ext4 FSTYPE와 여유 공간은 확인됐지만, D:의 쓰기 의미론 시험, SQLite backup/restore, Google Drive 재다운로드 검증은 아직 실행하지 않았다. D:의 쓰기 시험은 ext4 기준선을 먼저 검토한 뒤 별도 승인을 받아야 한다.
 
 T13은 계속 **OPEN**이다. 1단계 통과는 운영 전환 승인이 아니다.

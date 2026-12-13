@@ -1,7 +1,7 @@
 # SWIFT Data Lifecycle & D: Storage Policy
 
-기준일: 2026-12-04  
-상태: design baseline; D:\\SWIFT_DATA root is user-reported as created, not yet WSL-validated.
+기준일: 2026-12-04 (T13 1단계 결과 반영: 2026-12-13)  
+상태: design baseline + **READONLY WSL baseline recorded**. C:/D: physical separation, `/mnt/d` 9p mount, and WSL ext4 `/dev/sdd` 950 GiB guest free space are recorded. D: write semantics, SQLite backup/restore, and Google Drive verification are still pending.
 
 ## 1. Storage roles
 
@@ -75,6 +75,7 @@ Before using D: for active SWIFT outputs:
 ## 7. Capacity and retention guards
 
 - Check free space before every run/render job; reserve headroom for snapshots, Restart and temporary outputs.
+- Distinguish WSL ext4 guest free space (950 GiB reported by `df`) from Windows host free space (C: 73.200 GiB, D: 914.765 GiB). The host bytes are the physical constraint.
 - Stop before starting if projected output exceeds the configured safe threshold.
 - Render work has a separate quota and retention policy.
 - Cleanup is an explicit operation, recorded as an event with operator, paths, hashes, approval and reason.
