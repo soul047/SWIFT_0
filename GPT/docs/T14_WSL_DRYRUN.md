@@ -98,3 +98,7 @@ REPORT=/tmp/T14_WSL_DRYRUN_RESULT.json
 5. 기존 T4-2 읽기 전용 SHA가 전후 동일한지 확인한다.
 
 이 단계는 실제 SWIFT 계산, 운영 Registry 전환, Supabase 변경, master merge와 분리한다.
+
+## 8. B7 재검증
+
+B7의 durable launch intent, child registration/`LAUNCH_GO`, launch ambiguity quarantine, `/proc` adoption은 `GPT/docs/T14_B7_WSL_REVALIDATION.md`의 temp-only 명령으로 별도 검증한다. 이 문서의 기존 B6 dry-run 명령과 섞지 않는다.

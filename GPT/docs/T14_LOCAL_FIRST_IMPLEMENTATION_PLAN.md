@@ -189,8 +189,8 @@ PID만으로 생존을 판단하지 않는다. PID 재사용을 막기 위해 Li
 
 ### T14-P5: 실제 Supabase 연동 검토
 
-- ChatGPT가 schema/RLS/unique constraint를 적용한 뒤 service-role runtime secret으로 연결.
-- 읽기 전용 dry-run, 1건 upsert, 중복 replay 순서.
+- ChatGPT가 schema/RLS/unique constraint와 `t14_ingest_event` RPC를 적용한 뒤 PC별 host-scoped 제한 JWT로 연결한다. PC에 service-role key를 배포하지 않는다.
+- 읽기 전용 dry-run, RPC 1건 ingest, 중복 replay 순서. Direct PostgREST upsert는 사용하지 않는다.
 - Gate: 사용자·ChatGPT 승인, 실제 DB 변경은 ChatGPT 담당.
 
 ### T14-P6: WSL dry-run
@@ -209,7 +209,7 @@ PID만으로 생존을 판단하지 않는다. PID 재사용을 막기 위해 Li
 | `A-T14-03` | outbox append + fsync 후 event가 남는다 | 정상 append |
 | `A-T14-04` | SIGKILL 후 partial tail이 quarantine되고 완전 event는 보존된다 | fault injection |
 | `A-T14-05` | DB down에서 실행 완료 후 local event가 전부 pending이다 | mock 503 |
-| `A-T14-06` | 같은 event 2회 replay 시 원격 row가 1개다 | mock upsert |
+| `A-T14-06` | 같은 event 2회 replay 시 원격 row가 1개다 | mock ingest RPC |
 | `A-T14-07` | 중단 attempt가 interrupted로 봉인되고 자동 재개되지 않는다 | stale lock |
 | `A-T14-08` | 기존 RUN_DIR hash가 실행 전후 동일하다 | read-only tree hash |
 | `A-T14-09` | symlink/`..`/기존 RUN 재사용이 거부된다 | path guard |
@@ -218,6 +218,9 @@ PID만으로 생존을 판단하지 않는다. PID 재사용을 막기 위해 Li
 | `A-T14-12` | T8 Phase 2/3/safety 46/46가 유지된다 | clean clone |
 | `A-T14-13` | event schema positive 4/4, negative 7/7; UUIDv4·ULID·idempotency 의미 불일치·hash 변조를 거부한다 | JSON Schema + 의미 검사 |
 | `A-T14-14` | 문서·schema·Host Profile 경로가 일치한다 | consistency check |
+| `A-T14-15` | JWT `host_id`가 없거나 event `host_id`와 다르면 원장 insert 전에 거부된다 | RPC auth fixture |
+| `A-T14-16` | PC 역할은 RPC `EXECUTE`만 가능하고 table direct DML은 거부된다 | RLS/grant negative test |
+| `A-T14-17` | PC runtime에 service-role key가 존재하지 않는다 | config/secret scan |
 
 ## 10. 보호 경계
 
@@ -242,9 +245,9 @@ Manus 담당:
 ChatGPT 담당:
 
 - 실제 Supabase schema, PK/FK/unique, index, RLS
-- service role/anon 권한 분리
+- host-scoped JWT claim, anon public key, service-role 서버 전용 권한 분리
 - migration 적용과 rollback
-- 실제 DB에서의 upsert 동작 확인
+- 실제 DB에서의 단일 RPC ingest·중복 replay·host mismatch 거부 확인
 
 Manus는 이번 작업에서 Supabase에 연결하지 않는다. 실제 endpoint/key를 문서에 쓰지 않는다.
 

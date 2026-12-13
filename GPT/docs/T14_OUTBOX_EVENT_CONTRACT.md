@@ -8,7 +8,7 @@
 
 로컬 outbox는 **append-only JSONL event log**다. 각 이벤트 줄은 불변이며, `synced_utc`·`retry_count` 같은 동기화 상태를 이벤트 줄 안에 덮어쓰지 않는다. 동기화 상태는 별도 `sync_state.json`에 원자적으로 기록한다. 이 분리가 T14의 핵심이다.
 
-실행 기록의 source of truth는 로컬 Registry, manifest, outbox다. Supabase는 중앙 장부이며, DB 장애가 로컬 실행 기록을 잃게 해서는 안 된다. 전달 보장은 **at-least-once local append + idempotent remote upsert**로 구현하고, “정확히 한 번”이라고 주장하지 않는다.
+실행 기록의 source of truth는 로컬 Registry, manifest, outbox다. Supabase는 중앙 장부이며, DB 장애가 로컬 실행 기록을 잃게 해서는 안 된다. 전달 보장은 **at-least-once local append + idempotent remote ingest RPC**로 구현하고, “정확히 한 번”이라고 주장하지 않는다. PC는 table에 직접 upsert하지 않는다.
 
 이 문서는 계약이며 코드가 아니다. 실제 outbox 디렉터리 생성, Registry 변경, Supabase 연결, SWIFT 실행은 별도 승인 전 수행하지 않는다.
 
@@ -221,8 +221,8 @@ Replay는 다음 순서를 지킨다.
 
 | event_type | 원격 테이블 | 비고 |
 |---|---|---|
-| `run_reserved` | `runs` + `run_events` | run row upsert 후 event insert |
-| `attempt_started` | `run_attempts` + `run_events` | attempt row upsert 후 event insert |
+| `run_reserved` | `runs` + `run_events` | RPC transaction 안에서 run projection 후 event insert |
+| `attempt_started` | `run_attempts` + `run_events` | RPC transaction 안에서 attempt projection 후 event insert |
 | `attempt_completed` | `run_attempts` update + `run_events` | status/exit_code 반영 |
 | `attempt_failed` | `run_attempts` update + `run_events` | failure_code 반영 |
 | `attempt_aborted` | `run_attempts` update + `run_events` | aborted 반영 |

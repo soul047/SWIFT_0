@@ -956,3 +956,12 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - `GPT/docs/T13_T14_OPERATIONAL_CUTOVER_PLAN.md`에 T13 독립 백업, SQLite cutover, rollback, Supabase single ingest RPC/PC-scoped auth 원칙을 read-only 설계로 기록했다. 실제 SQLite 파일·운영 Registry/RUNS_ROOT·실제 Supabase schema/RPC/RLS는 만들지 않았다.
 - T8/T14는 **OPEN**이다. 실제 SWIFT 계산, WSL 운영 적용, 기존 HDF5/YAML/log/Restart 변경, Supabase 실제 변경, Flask 재시작, master merge는 수행하지 않았다.
 - 증거: `GPT/evidence/T8_2026-12-13/B7/`.
+
+## E-098 — T14 Supabase 계약 v1.1 및 B7 WSL 재검증 명령서 (2026-12-13, Manus)
+
+- `GPT/docs/T14_SUPABASE_INTERFACE_CONTRACT.md`를 v1.1로 보완했다. v1.0의 service-role runtime secret과 direct PostgREST upsert 대안을 폐기하고, PC는 anon public key + host-scoped 제한 JWT로 단일 `t14_ingest_event` RPC만 호출하도록 고정했다.
+- RPC는 `auth.jwt()->>'host_id'`를 서버 측 정본으로 사용하며, JWT `host_id`와 event `host_id`가 다르면 `AUTH_HOST_MISMATCH`로 원장 insert 전에 거부한다. `authenticated`에는 RPC `EXECUTE`만 grant하고 table direct DML은 revoke한다.
+- service-role key는 서버 측 migration/admin 전용으로 제한했고, PC runtime·Host Profile·로그·event·ZIP에 배포하지 않는다. Direct PostgREST upsert는 원자성·최소 권한·감사 우회 때문에 전면 금지했다.
+- `GPT/docs/T14_LOCAL_FIRST_IMPLEMENTATION_PLAN.md`, `GPT/docs/T14_OUTBOX_EVENT_CONTRACT.md`, `GPT/docs/SUPABASE_LEDGER_DESIGN.md`의 service-role/upsert 표현도 v1.1과 일치하도록 정정했다.
+- `GPT/docs/T14_B7_WSL_REVALIDATION.md`에 실제 WSL 재검증 명령을 정리했다. `/tmp` 새 디렉터리에서 B7 12/12, B5 20/20, B6 12/12, runtime 52/52, T8 46/46, WSL dry-run PASS를 확인하고, 실패 시 temp 증거를 보존한다. 실제 WSL 실행은 별도 승인 전 금지다.
+- 실제 Supabase schema/RPC/RLS/JWT, 실제 SWIFT 계산, 운영 Registry/RUNS_ROOT, 기존 과학 원본은 변경하지 않았다. T8/T14는 **OPEN**이다.

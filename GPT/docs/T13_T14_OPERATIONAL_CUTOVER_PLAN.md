@@ -2,7 +2,7 @@
 
 작성: 2026-12-13 (KST)  
 상태: **READ-ONLY DESIGN. 실행·승인 아님.**  
-관련: T13 Issue #13, T14 Issue #14, `DECISION-T14-STORAGE-002`
+관련: T13 Issue #13, T14 Issue #14, `DECISION-T14-STORAGE-002`, `T14_SUPABASE_INTERFACE_CONTRACT.md` v1.1
 
 ## 1. 결론
 
@@ -139,6 +139,8 @@ Rollback trigger는 다음과 같다.
 
 ## 5. Supabase 인터페이스 원칙
 
+상세 RPC/auth/오류 계약은 `GPT/docs/T14_SUPABASE_INTERFACE_CONTRACT.md` v1.1을 정본으로 사용한다. 이 절은 cutover 관점의 요약이다.
+
 ### 5.1 단일 ingest RPC
 
 PC는 Supabase table에 직접 `insert`/`upsert`하지 않는다. 오직 하나의 RPC, 예를 들어 `ingest_run_event(event jsonb)`만 호출한다.
@@ -200,6 +202,8 @@ T13에서 다음을 실제 WSL/Windows 환경에서 측정한 뒤 C1을 시작�
 | backup | restore-to-scratch, `integrity_check`, chain replay |
 
 이 측정 전에는 D:를 control plane으로 쓰지 않는다. 측정 결과가 좋아도 “D:가 ext4보다 빠르다”는 이유만으로 SQLite를 D:로 옮기지 않는다. Control plane은 WSL ext4에 둔다는 기본 원칙을 유지한다.
+
+B7 launch 경로의 실제 WSL 재검증 명령은 `GPT/docs/T14_B7_WSL_REVALIDATION.md`에 분리했다. 이 명령은 temp-only이며 실제 WSL 실행은 별도 승인 전 금지다.
 
 ## 7. 승인 Gate
 
