@@ -230,6 +230,7 @@ class FakeSupabase:
                 in {
                     "PROCESS_NOT_STARTED",
                     "PROCESS_STATE_UNKNOWN",
+                    "PROCESS_LAUNCH_AMBIGUOUS",
                     "PREPARE_FAILED",
                     "RUN_INTERRUPTED",
                 }
@@ -391,6 +392,7 @@ class FakeSupabase:
             in {
                 "PROCESS_NOT_STARTED",
                 "PROCESS_STATE_UNKNOWN",
+                "PROCESS_LAUNCH_AMBIGUOUS",
                 "PREPARE_FAILED",
                 "RUN_INTERRUPTED",
             }
@@ -411,41 +413,44 @@ class FakeSupabase:
             self.run_attempts[event["attempt_uid"]] = attempt
             run["current_attempt_uid"] = event["attempt_uid"]
 
+        if event_type == "incident_opened":
+            incident_id = event["payload"]["incident_id"]
+            if incident_id in self.incidents:
+                self._reject("INCIDENT_ALREADY_OPENED", "incident already exists")
+            self.incidents[incident_id] = {
+                "incident_id": incident_id,
+                "run_uid": event["run_uid"],
+                "attempt_uid": event["attempt_uid"],
+                "severity": event["payload"]["severity"],
+                "code": event["payload"]["code"],
+                "message": event["payload"]["message"],
+                "opened_utc": event["recorded_utc"],
+                "closed": False,
+            }
+            code = event["payload"]["code"]
+            if code == "RUN_QUARANTINED":
+                self._set_run_status(run, "quarantined", reason=code)
+            elif code == "RUN_ABANDONED":
+                self._set_run_status(run, "abandoned", reason=code)
+            elif code == "RUN_INTERRUPTED":
+                self._set_run_status(run, "interrupted", reason=code)
+            return
+
+        if event_type == "incident_closed":
+            incident_id = event["payload"]["incident_id"]
+            incident = self.incidents.get(incident_id)
+            if incident is None:
+                raise RemoteParentMissing(
+                    "REMOTE_PARENT_MISSING",
+                    "incident_opened must arrive before incident_closed",
+                )
+            incident["closed"] = True
+            incident["closed_utc"] = event["recorded_utc"]
+            incident["resolution"] = event["payload"]["resolution"]
+            return
+
         if attempt is None:
             # run-level event
-            if event_type == "incident_opened":
-                incident_id = event["payload"]["incident_id"]
-                if incident_id in self.incidents:
-                    self._reject("INCIDENT_ALREADY_OPENED", "incident already exists")
-                self.incidents[incident_id] = {
-                    "incident_id": incident_id,
-                    "run_uid": event["run_uid"],
-                    "severity": event["payload"]["severity"],
-                    "code": event["payload"]["code"],
-                    "message": event["payload"]["message"],
-                    "opened_utc": event["recorded_utc"],
-                    "closed": False,
-                }
-                code = event["payload"]["code"]
-                if code == "RUN_QUARANTINED":
-                    self._set_run_status(run, "quarantined", reason=code)
-                elif code == "RUN_ABANDONED":
-                    self._set_run_status(run, "abandoned", reason=code)
-                elif code == "RUN_INTERRUPTED":
-                    self._set_run_status(run, "interrupted", reason=code)
-                return
-            if event_type == "incident_closed":
-                incident_id = event["payload"]["incident_id"]
-                incident = self.incidents.get(incident_id)
-                if incident is None:
-                    raise RemoteParentMissing(
-                        "REMOTE_PARENT_MISSING",
-                        "incident_opened must arrive before incident_closed",
-                    )
-                incident["closed"] = True
-                incident["closed_utc"] = event["recorded_utc"]
-                incident["resolution"] = event["payload"]["resolution"]
-                return
             if event_type == "registry_recovered":
                 details = event["payload"].get("details")
                 if isinstance(details, dict):
@@ -526,7 +531,11 @@ class FakeSupabase:
 
         if event_type == "attempt_failed":
             failure_code = str(event["payload"].get("failure_code", ""))
-            if failure_code in {"PROCESS_STATE_UNKNOWN", "PROCESS_UNKNOWN"}:
+            if failure_code in {
+                "PROCESS_STATE_UNKNOWN",
+                "PROCESS_UNKNOWN",
+                "PROCESS_LAUNCH_AMBIGUOUS",
+            }:
                 target = "unknown"
                 run_target = "quarantined" if run["status"] == "reserved" else "interrupted"
             elif failure_code in {"RUN_INTERRUPTED", "INTERRUPTED"}:

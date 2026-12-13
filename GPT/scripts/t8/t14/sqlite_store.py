@@ -56,7 +56,7 @@ from .state import (
     validate_transition,
 )
 
-SCHEMA_VERSION = "1.1"
+SCHEMA_VERSION = "1.2"
 DEFAULT_BUSY_TIMEOUT_MS = 5000
 SEVERITIES = {"info", "warning", "error", "critical"}
 
@@ -274,7 +274,17 @@ class SqliteRegistryOutbox:
             needs_runs = runs_sql is not None and "'aborted'" not in runs_sql
             needs_attempts = attempts_sql is not None and "'suspected'" not in attempts_sql
             needs_sync = sync_sql is not None and "'local_only'" not in sync_sql
-            if not (needs_runs or needs_attempts or needs_sync or reservations_sql is not None):
+            needs_attempt_columns = attempts_sql is not None and any(
+                column not in attempts_sql
+                for column in ("launch_intent_utc", "launch_intent_sha256", "launch_nonce")
+            )
+            if not (
+                needs_runs
+                or needs_attempts
+                or needs_sync
+                or needs_attempt_columns
+                or reservations_sql is not None
+            ):
                 return
             conn.execute("PRAGMA foreign_keys=OFF")
             conn.execute("BEGIN IMMEDIATE")
@@ -368,6 +378,9 @@ class SqliteRegistryOutbox:
                             failure_code TEXT,
                             failure_message TEXT,
                             manifest_sha256 TEXT,
+                            launch_intent_utc TEXT,
+                            launch_intent_sha256 TEXT,
+                            launch_nonce TEXT,
                             diagnostics_relpath TEXT,
                             created_utc TEXT NOT NULL,
                             updated_utc TEXT NOT NULL,
@@ -389,11 +402,21 @@ class SqliteRegistryOutbox:
                             "failure_code",
                             "failure_message",
                             "manifest_sha256",
+                            "launch_intent_utc",
+                            "launch_intent_sha256",
+                            "launch_nonce",
                             "diagnostics_relpath",
                             "created_utc",
                             "updated_utc",
                         ),
                     )
+                if attempts_sql is not None:
+                    for column, declaration in (
+                        ("launch_intent_utc", "TEXT"),
+                        ("launch_intent_sha256", "TEXT"),
+                        ("launch_nonce", "TEXT"),
+                    ):
+                        self._ensure_column(conn, "run_attempts", column, declaration)
                 if reservations_sql is not None:
                     for column, declaration in (
                         ("owner_pid", "INTEGER"),
@@ -481,6 +504,9 @@ class SqliteRegistryOutbox:
                     failure_code TEXT,
                     failure_message TEXT,
                     manifest_sha256 TEXT,
+                    launch_intent_utc TEXT,
+                    launch_intent_sha256 TEXT,
+                    launch_nonce TEXT,
                     diagnostics_relpath TEXT,
                     created_utc TEXT NOT NULL,
                     updated_utc TEXT NOT NULL,
@@ -1019,6 +1045,11 @@ class SqliteRegistryOutbox:
                     and current["body"] == body
                     and current["run_dir_relpath"] == run_dir_relpath
                 ):
+                    if current["status"] != "reserved":
+                        raise T14StoreError(
+                            "RUN_NOT_RESERVABLE",
+                            f"run is no longer reservable: {current['status']}",
+                        )
                     reservation = conn.execute(
                         "SELECT * FROM reservations WHERE run_uid=?", (run_uid,)
                     ).fetchone()
@@ -1257,6 +1288,78 @@ class SqliteRegistryOutbox:
                 attempt_uid=attempt_uid,
                 attempt_no=attempt_no,
                 event=None,
+            )
+
+    def record_launch_intent(
+        self,
+        *,
+        run_uid: str,
+        attempt_uid: str,
+        token: str,
+        command_sha256: str,
+        launch_intent_sha256: str,
+        launch_nonce: str,
+    ) -> dict:
+        """Persist the decision to launch before any process is created.
+
+        This is the B7 boundary.  A starting attempt without this marker can
+        still be sealed as ``failed_before_start`` because no launch decision
+        was durable.  Once the marker exists, absence of process evidence is
+        ambiguity, not proof that no process started.
+        """
+        validate_uuid7(run_uid, label="run_uid")
+        validate_uuid7(attempt_uid, label="attempt_uid")
+        validate_uuid7(token, label="reservation token")
+        if not isinstance(command_sha256, str) or len(command_sha256) != 64:
+            raise T14StoreError("COMMAND_SHA_INVALID", "command_sha256 must be 64 hex characters")
+        if not isinstance(launch_intent_sha256, str) or len(launch_intent_sha256) != 64:
+            raise T14StoreError(
+                "LAUNCH_INTENT_SHA_INVALID", "launch_intent_sha256 must be 64 hex characters"
+            )
+        if not isinstance(launch_nonce, str) or not launch_nonce:
+            raise T14StoreError("LAUNCH_NONCE_INVALID", "launch_nonce must be non-empty")
+        with self._transaction() as conn:
+            run = conn.execute("SELECT * FROM runs WHERE run_uid=?", (run_uid,)).fetchone()
+            if run is None:
+                raise T14StoreError("RUN_NOT_FOUND", f"run not found: {run_uid}")
+            if run["status"] not in {"reserved", "running"}:
+                raise T14StoreError("INVALID_TRANSITION", f"run status is {run['status']}")
+            reservation = conn.execute(
+                "SELECT * FROM reservations WHERE run_uid=?", (run_uid,)
+            ).fetchone()
+            if reservation is None:
+                raise T14StoreError("RESERVATION_NOT_FOUND", f"reservation not found: {run_uid}")
+            if reservation["token"] != token:
+                raise T14StoreError("RESERVATION_TOKEN_MISMATCH", "reservation token mismatch")
+            if reservation["status"] != "committed":
+                raise T14StoreError("RESERVATION_NOT_COMMITTED", "reservation must be committed")
+            attempt = conn.execute(
+                "SELECT * FROM run_attempts WHERE attempt_uid=? AND run_uid=?",
+                (attempt_uid, run_uid),
+            ).fetchone()
+            if attempt is None:
+                raise T14StoreError("ATTEMPT_NOT_FOUND", f"attempt not found: {attempt_uid}")
+            if attempt["status"] != "starting":
+                raise T14StoreError("INVALID_TRANSITION", f"attempt status is {attempt['status']}")
+            if attempt["command_sha256"] != command_sha256:
+                raise T14StoreError("COMMAND_SHA_MISMATCH", "command_sha256 does not match attempt")
+            if attempt["launch_intent_utc"] is not None:
+                if (
+                    attempt["launch_intent_sha256"] == launch_intent_sha256
+                    and attempt["launch_nonce"] == launch_nonce
+                ):
+                    return dict(attempt)
+                raise T14StoreError(
+                    "LAUNCH_INTENT_CONFLICT", "launch intent already exists with different data"
+                )
+            now = self.clock()
+            conn.execute(
+                "UPDATE run_attempts SET launch_intent_utc=?, launch_intent_sha256=?, "
+                "launch_nonce=?, updated_utc=? WHERE attempt_uid=?",
+                (now, launch_intent_sha256, launch_nonce, now, attempt_uid),
+            )
+            return dict(
+                conn.execute("SELECT * FROM run_attempts WHERE attempt_uid=?", (attempt_uid,)).fetchone()
             )
 
     def start_prepared_attempt(
@@ -2057,23 +2160,46 @@ class SqliteRegistryOutbox:
                                 }
                             )
                             continue
-                        seal_attempt(
-                            conn,
-                            attempt=attempt,
-                            run=run,
-                            target="failed_before_start",
-                            code="PROCESS_NOT_STARTED",
-                            message="prepared attempt never launched a process; sealed before start",
-                            run_target="failed_before_start",
-                        )
-                        actions.append(
-                            {
-                                "run_uid": run["run_uid"],
-                                "attempt_uid": attempt["attempt_uid"],
-                                "action": "sealed_before_start",
-                                "code": "PROCESS_NOT_STARTED",
-                            }
-                        )
+                        if attempt["launch_intent_utc"] is not None:
+                            seal_attempt(
+                                conn,
+                                attempt=attempt,
+                                run=run,
+                                target="unknown",
+                                code="PROCESS_LAUNCH_AMBIGUOUS",
+                                message=(
+                                    "durable launch intent exists but no process identity was "
+                                    "recorded; launch outcome is unknown"
+                                ),
+                                run_target="quarantined",
+                                severity="critical",
+                            )
+                            actions.append(
+                                {
+                                    "run_uid": run["run_uid"],
+                                    "attempt_uid": attempt["attempt_uid"],
+                                    "action": "quarantined_launch_ambiguous",
+                                    "code": "PROCESS_LAUNCH_AMBIGUOUS",
+                                }
+                            )
+                        else:
+                            seal_attempt(
+                                conn,
+                                attempt=attempt,
+                                run=run,
+                                target="failed_before_start",
+                                code="PROCESS_NOT_STARTED",
+                                message="prepared attempt never launched a process; sealed before start",
+                                run_target="failed_before_start",
+                            )
+                            actions.append(
+                                {
+                                    "run_uid": run["run_uid"],
+                                    "attempt_uid": attempt["attempt_uid"],
+                                    "action": "sealed_before_start",
+                                    "code": "PROCESS_NOT_STARTED",
+                                }
+                            )
                         continue
                     state = _process_state(attempt["pid"], attempt["boot_id"], attempt["process_start_ticks"])
                     if state == "live":
@@ -2106,25 +2232,35 @@ class SqliteRegistryOutbox:
                         )
                     else:
                         before_start = attempt["status"] == "starting"
+                        ambiguous_start = before_start and attempt["launch_intent_utc"] is not None
+                        target = "interrupted" if (not before_start or ambiguous_start) else "failed_before_start"
+                        code = "RUN_INTERRUPTED" if (not before_start or ambiguous_start) else "PROCESS_NOT_STARTED"
                         seal_attempt(
                             conn,
                             attempt=attempt,
                             run=run,
-                            target="failed_before_start" if before_start else "interrupted",
-                            code="PROCESS_NOT_STARTED" if before_start else "RUN_INTERRUPTED",
+                            target=target,
+                            code=code,
                             message=(
-                                "process never started; sealed before start"
-                                if before_start
-                                else "stale process; attempt sealed without automatic restart"
+                                "launch intent exists and the recorded process is dead; "
+                                "sealed interrupted without automatic restart"
+                                if ambiguous_start
+                                else (
+                                    "process never started; sealed before start"
+                                    if before_start
+                                    else "stale process; attempt sealed without automatic restart"
+                                )
                             ),
-                            run_target="failed_before_start" if before_start else "interrupted",
+                            run_target=target,
                         )
                         actions.append(
                             {
                                 "run_uid": run["run_uid"],
                                 "attempt_uid": attempt["attempt_uid"],
-                                "action": "sealed_before_start" if before_start else "sealed_interrupted",
-                                "code": "PROCESS_NOT_STARTED" if before_start else "RUN_INTERRUPTED",
+                                "action": "sealed_interrupted"
+                                if (not before_start or ambiguous_start)
+                                else "sealed_before_start",
+                                "code": code,
                             }
                         )
                     continue
@@ -2249,23 +2385,46 @@ class SqliteRegistryOutbox:
                             }
                         )
                         continue
-                    seal_attempt(
-                        conn,
-                        attempt=attempt,
-                        run=run,
-                        target="failed_before_start",
-                        code="PROCESS_NOT_STARTED",
-                        message="prepared attempt never launched a process; sealed before start",
-                        run_target="failed_before_start",
-                    )
-                    actions.append(
-                        {
-                            "run_uid": attempt["run_uid"],
-                            "attempt_uid": attempt["attempt_uid"],
-                            "action": "sealed_before_start",
-                            "code": "PROCESS_NOT_STARTED",
-                        }
-                    )
+                    if attempt["launch_intent_utc"] is not None:
+                        seal_attempt(
+                            conn,
+                            attempt=attempt,
+                            run=run,
+                            target="unknown",
+                            code="PROCESS_LAUNCH_AMBIGUOUS",
+                            message=(
+                                "durable launch intent exists but no process identity was "
+                                "recorded; launch outcome is unknown"
+                            ),
+                            run_target="quarantined",
+                            severity="critical",
+                        )
+                        actions.append(
+                            {
+                                "run_uid": attempt["run_uid"],
+                                "attempt_uid": attempt["attempt_uid"],
+                                "action": "quarantined_launch_ambiguous",
+                                "code": "PROCESS_LAUNCH_AMBIGUOUS",
+                            }
+                        )
+                    else:
+                        seal_attempt(
+                            conn,
+                            attempt=attempt,
+                            run=run,
+                            target="failed_before_start",
+                            code="PROCESS_NOT_STARTED",
+                            message="prepared attempt never launched a process; sealed before start",
+                            run_target="failed_before_start",
+                        )
+                        actions.append(
+                            {
+                                "run_uid": attempt["run_uid"],
+                                "attempt_uid": attempt["attempt_uid"],
+                                "action": "sealed_before_start",
+                                "code": "PROCESS_NOT_STARTED",
+                            }
+                        )
                     continue
                 state = _process_state(attempt["pid"], attempt["boot_id"], attempt["process_start_ticks"])
                 if state == "live":
@@ -2299,25 +2458,35 @@ class SqliteRegistryOutbox:
                     )
                     continue
                 before_start = attempt["status"] == "starting"
+                ambiguous_start = before_start and attempt["launch_intent_utc"] is not None
+                target = "interrupted" if (not before_start or ambiguous_start) else "failed_before_start"
+                code = "RUN_INTERRUPTED" if (not before_start or ambiguous_start) else "PROCESS_NOT_STARTED"
                 seal_attempt(
                     conn,
                     attempt=attempt,
                     run=run,
-                    target="failed_before_start" if before_start else "interrupted",
-                    code="PROCESS_NOT_STARTED" if before_start else "RUN_INTERRUPTED",
+                    target=target,
+                    code=code,
                     message=(
-                        "process never started; sealed before start"
-                        if before_start
-                        else "stale process; attempt sealed without automatic restart"
+                        "launch intent exists and the recorded process is dead; "
+                        "sealed interrupted without automatic restart"
+                        if ambiguous_start
+                        else (
+                            "process never started; sealed before start"
+                            if before_start
+                            else "stale process; attempt sealed without automatic restart"
+                        )
                     ),
-                    run_target="failed_before_start" if before_start else "interrupted",
+                    run_target=target,
                 )
                 actions.append(
                     {
                         "run_uid": attempt["run_uid"],
                         "attempt_uid": attempt["attempt_uid"],
-                        "action": "sealed_before_start" if before_start else "sealed_interrupted",
-                        "code": "PROCESS_NOT_STARTED" if before_start else "RUN_INTERRUPTED",
+                        "action": "sealed_interrupted"
+                        if (not before_start or ambiguous_start)
+                        else "sealed_before_start",
+                        "code": code,
                     }
                 )
         return {"actions": actions, "auto_kill": False, "auto_restart": False}

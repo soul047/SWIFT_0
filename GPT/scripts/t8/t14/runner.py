@@ -29,6 +29,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -49,6 +50,64 @@ from .sqlite_store import (
 
 class RunnerFault(Exception):
     """Injected crash used by the B6 crash-window tests."""
+
+
+# The child registers its PID identity and then waits at a gate.  The parent
+# can therefore record durable evidence before the child enters computation.
+# This is deliberately self-contained: it imports no project modules.
+_HANDSHAKE_CHILD_CODE = r"""
+import json
+import os
+import sys
+import time
+
+reg_path, go_path, timeout_s, sleep_s = (
+    sys.argv[1],
+    sys.argv[2],
+    float(sys.argv[3]),
+    float(sys.argv[4]),
+)
+pid = os.getpid()
+try:
+    raw = open("/proc/%d/stat" % pid, encoding="utf-8").read()
+    ticks = int(raw.rsplit(")", 1)[1].split()[19])
+except Exception:
+    ticks = -1
+try:
+    boot_id = open("/proc/sys/kernel/random/boot_id", encoding="utf-8").read().strip()
+except Exception:
+    boot_id = "unknown"
+payload = {
+    "schema_version": "1.0",
+    "run_uid": os.environ["T14_RUN_UID"],
+    "attempt_uid": os.environ["T14_ATTEMPT_UID"],
+    "launch_nonce": os.environ["T14_LAUNCH_NONCE"],
+    "token_sha256": os.environ["T14_TOKEN_SHA256"],
+    "command_sha256": os.environ["T14_COMMAND_SHA256"],
+    "pid": pid,
+    "boot_id": boot_id,
+    "process_start_ticks": ticks,
+    "registered_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+}
+tmp_path = reg_path + ".tmp-" + str(pid)
+with open(tmp_path, "w", encoding="utf-8") as handle:
+    json.dump(payload, handle, ensure_ascii=False, sort_keys=True)
+    handle.write("\n")
+    handle.flush()
+    os.fsync(handle.fileno())
+os.replace(tmp_path, reg_path)
+dirfd = os.open(os.path.dirname(reg_path), os.O_RDONLY)
+try:
+    os.fsync(dirfd)
+finally:
+    os.close(dirfd)
+deadline = time.time() + timeout_s
+while not os.path.exists(go_path):
+    if time.time() > deadline:
+        sys.exit(75)
+    time.sleep(0.01)
+time.sleep(sleep_s)
+"""
 
 
 def _sha256_bytes(data: bytes) -> str:
@@ -86,6 +145,9 @@ class FakeProcessHandle:
     command_sha256: str
     process: subprocess.Popen
     command: list[str] = field(default_factory=list)
+    registration_path: Path | None = None
+    go_path: Path | None = None
+    launch_nonce: str | None = None
 
     def is_alive(self) -> bool:
         return self.process.poll() is None and _process_state(
@@ -101,6 +163,28 @@ class FakeProcessHandle:
             self.process.kill()
             self.process.wait(timeout=timeout)
 
+    def wait_for_registration(self, timeout: float = 5.0) -> dict:
+        if self.registration_path is None:
+            raise RunnerFault("handshake registration path is missing")
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if self.registration_path.is_file():
+                try:
+                    payload = json.loads(self.registration_path.read_text(encoding="utf-8"))
+                except Exception as exc:  # noqa: BLE001
+                    raise RunnerFault(f"could not parse launch registration: {exc}") from exc
+                if payload.get("launch_nonce") != self.launch_nonce:
+                    raise RunnerFault("launch registration nonce mismatch")
+                return payload
+            if self.process.poll() is not None:
+                raise RunnerFault("child exited before writing launch registration")
+            time.sleep(0.01)
+        raise RunnerFault("timed out waiting for launch registration")
+
+    def release_launch_gate(self) -> None:
+        if self.go_path is not None:
+            _atomic_write(self.go_path, b"go\n")
+
 
 class FakeProcessLauncher:
     """A harmless local process used in place of SWIFT."""
@@ -111,14 +195,65 @@ class FakeProcessLauncher:
     def command(self) -> list[str]:
         return [sys.executable, "-c", f"import time; time.sleep({self.sleep_seconds})"]
 
-    def launch(self) -> FakeProcessHandle:
+    def launch(
+        self,
+        *,
+        registration_path: Path | None = None,
+        go_path: Path | None = None,
+        launch_nonce: str | None = None,
+        run_uid: str | None = None,
+        attempt_uid: str | None = None,
+        token_sha256: str | None = None,
+        command_sha256: str | None = None,
+        handshake_timeout_seconds: float = 30.0,
+    ) -> FakeProcessHandle:
         command = self.command()
-        process = subprocess.Popen(
-            command,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        if registration_path is not None and go_path is not None and launch_nonce is not None:
+            if (
+                run_uid is None
+                or attempt_uid is None
+                or token_sha256 is None
+                or command_sha256 is None
+            ):
+                raise RunnerFault(
+                    "handshake launch requires run_uid, attempt_uid, token_sha256, "
+                    "and command_sha256"
+                )
+            env = os.environ.copy()
+            env.update(
+                {
+                    "T14_RUN_UID": run_uid,
+                    "T14_ATTEMPT_UID": attempt_uid,
+                    "T14_LAUNCH_NONCE": launch_nonce,
+                    "T14_TOKEN_SHA256": token_sha256,
+                    "T14_COMMAND_SHA256": command_sha256,
+                }
+            )
+            process = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-c",
+                    _HANDSHAKE_CHILD_CODE,
+                    str(registration_path),
+                    str(go_path),
+                    str(float(handshake_timeout_seconds)),
+                    str(float(self.sleep_seconds)),
+                    run_uid,
+                    attempt_uid,
+                    launch_nonce,
+                ],
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        else:
+            process = subprocess.Popen(
+                command,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
         boot_id = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8").strip()
         ticks = _process_start_ticks(process.pid)
         if ticks is None:
@@ -134,6 +269,9 @@ class FakeProcessLauncher:
             ),
             process=process,
             command=command,
+            registration_path=registration_path,
+            go_path=go_path,
+            launch_nonce=launch_nonce,
         )
 
 
@@ -204,6 +342,14 @@ class Runner:
     def _fault(self, point: str) -> None:
         if self.fault_hook is not None:
             self.fault_hook(point)
+            return
+        mode = os.environ.get("T14_RUNNER_FAULT_MODE")
+        if mode == "kill":
+            os.kill(os.getpid(), signal.SIGKILL)
+        if mode == "exit":
+            os._exit(137)
+        if mode == "raise":
+            raise RunnerFault(f"injected runner fault at {point}")
 
     # --------------------------------------------------------------- prepare
     def prepare_run(
@@ -307,18 +453,71 @@ class Runner:
 
     # ---------------------------------------------------------------- launch
     def launch_prepared(self, prepared: PreparedRun) -> RunningRun:
-        handle = self.launcher.launch()
+        command = self.launcher.command()
+        command_sha = _sha256_bytes(
+            json.dumps(command, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        )
+        launch_nonce = uuid7()
+        intent = {
+            "schema_version": "1.0",
+            "run_uid": prepared.run_uid,
+            "attempt_uid": prepared.attempt_uid,
+            "attempt_no": prepared.attempt_no,
+            "launch_nonce": launch_nonce,
+            "command_sha256": command_sha,
+            "recorded_utc": _utc_now(),
+            "launcher": "fake_runner_sleep",
+        }
+        intent_bytes = (
+            json.dumps(intent, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8")
+            + b"\n"
+        )
+        _atomic_write(prepared.run_dir / "LAUNCH_INTENT.json", intent_bytes)
+        self.store.record_launch_intent(
+            run_uid=prepared.run_uid,
+            attempt_uid=prepared.attempt_uid,
+            token=prepared.token,
+            command_sha256=command_sha,
+            launch_intent_sha256=_sha256_bytes(intent_bytes),
+            launch_nonce=launch_nonce,
+        )
+        self._fault("after_launch_intent")
+        handle = self.launcher.launch(
+            registration_path=prepared.run_dir / "PROCESS_REGISTRATION.json",
+            go_path=prepared.run_dir / "LAUNCH_GO",
+            launch_nonce=launch_nonce,
+            run_uid=prepared.run_uid,
+            attempt_uid=prepared.attempt_uid,
+            token_sha256=_sha256_bytes(prepared.token.encode("utf-8")),
+            command_sha256=command_sha,
+        )
         self.handles[prepared.run_uid] = handle
+        self._fault("after_process_create")
+        pid = handle.pid
+        boot_id = handle.boot_id
+        process_start_ticks = handle.process_start_ticks
+        if handle.registration_path is not None:
+            registration = handle.wait_for_registration()
+            if (
+                registration.get("run_uid") != prepared.run_uid
+                or registration.get("attempt_uid") != prepared.attempt_uid
+                or registration.get("command_sha256") != command_sha
+                or int(registration.get("pid", -1)) != handle.pid
+            ):
+                raise RunnerFault("launch registration scope mismatch")
+            pid = int(registration["pid"])
+            boot_id = str(registration["boot_id"])
+            process_start_ticks = int(registration["process_start_ticks"])
         evidence = {
             "schema_version": "1.0",
             "run_uid": prepared.run_uid,
             "attempt_uid": prepared.attempt_uid,
             "attempt_no": prepared.attempt_no,
             "token": prepared.token,
-            "pid": handle.pid,
-            "boot_id": handle.boot_id,
-            "process_start_ticks": handle.process_start_ticks,
-            "command_sha256": handle.command_sha256,
+            "pid": pid,
+            "boot_id": boot_id,
+            "process_start_ticks": process_start_ticks,
+            "command_sha256": command_sha,
             "command": handle.command,
             "recorded_utc": _utc_now(),
             "launcher": "fake_runner_sleep",
@@ -334,11 +533,13 @@ class Runner:
             run_uid=prepared.run_uid,
             attempt_uid=prepared.attempt_uid,
             token=prepared.token,
-            pid=handle.pid,
-            command_sha256=handle.command_sha256,
-            boot_id=handle.boot_id,
-            process_start_ticks=handle.process_start_ticks,
+            pid=pid,
+            command_sha256=command_sha,
+            boot_id=boot_id,
+            process_start_ticks=process_start_ticks,
         )
+        self._fault("before_launch_go")
+        handle.release_launch_gate()
         self._fault("after_running")
         return RunningRun(prepared=prepared, handle=handle)
 
@@ -467,6 +668,42 @@ class Runner:
         )
 
     # --------------------------------------------------------------- recovery
+    def _discover_launch_process(
+        self, *, run_uid: str, attempt_uid: str, launch_nonce: str
+    ) -> dict | None:
+        """Find a live handshake child when its registration file is missing.
+
+        The child carries the run/attempt/nonce in argv specifically so a
+        crash between process creation and evidence write does not make the
+        launch invisible.  Matching all three values is deliberate; a bare PID
+        is never trusted.
+        """
+        proc = Path("/proc")
+        if not proc.is_dir():
+            return None
+        boot_id = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8").strip()
+        for entry in proc.iterdir():
+            if not entry.name.isdigit():
+                continue
+            try:
+                raw = (entry / "cmdline").read_bytes()
+            except OSError:
+                continue
+            args = [part.decode("utf-8", errors="replace") for part in raw.split(b"\0") if part]
+            if run_uid not in args or attempt_uid not in args or launch_nonce not in args:
+                continue
+            pid = int(entry.name)
+            ticks = _process_start_ticks(pid)
+            if ticks is None or _process_state(pid, boot_id, ticks) != "live":
+                continue
+            return {
+                "pid": pid,
+                "boot_id": boot_id,
+                "process_start_ticks": ticks,
+                "command_sha256": None,
+            }
+        return None
+
     def _reconcile_evidence(self) -> list[dict]:
         actions: list[dict] = []
         runs = {run["run_uid"]: run for run in self.store.get_runs()}
@@ -477,40 +714,80 @@ class Runner:
             run = runs.get(attempt["run_uid"])
             if run is None or run["status"] not in {"reserved", "running"}:
                 continue
-            evidence_path = Path(run["run_dir_relpath"])
-            if not evidence_path.is_absolute():
-                evidence_path = self.profile.runs_root / evidence_path
-            evidence_path = evidence_path / "PROCESS_STARTING.json"
-            if not evidence_path.exists():
-                continue
-            try:
-                evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
-                pid = int(evidence["pid"])
-                boot_id = str(evidence["boot_id"])
-                ticks = int(evidence["process_start_ticks"])
-                command_sha = str(evidence["command_sha256"])
-                token = str(evidence["token"])
-                if evidence.get("run_uid") != run["run_uid"] or evidence.get(
-                    "attempt_uid"
-                ) != attempt["attempt_uid"]:
-                    raise ValueError("process evidence scope mismatch")
-            except Exception as exc:  # noqa: BLE001
-                self.store.record_runtime_failure(
-                    run_uid=run["run_uid"],
-                    attempt_uid=attempt["attempt_uid"],
-                    code="PROCESS_EVIDENCE_INVALID",
-                    message=f"could not parse PROCESS_STARTING.json: {exc}",
-                    diagnostics_dir=self.profile.control_root / "runtime_failures",
-                )
-                actions.append(
-                    {
-                        "run_uid": run["run_uid"],
-                        "attempt_uid": attempt["attempt_uid"],
-                        "action": "evidence_invalid",
-                        "code": "PROCESS_EVIDENCE_INVALID",
-                    }
-                )
-                continue
+            run_dir = Path(run["run_dir_relpath"])
+            if not run_dir.is_absolute():
+                run_dir = self.profile.runs_root / run_dir
+            reservation = reservations.get(run["run_uid"])
+            token = reservation["token"] if reservation is not None else None
+            evidence = None
+            evidence_source = None
+            evidence_error = None
+            for filename in ("PROCESS_STARTING.json", "PROCESS_REGISTRATION.json"):
+                candidate = run_dir / filename
+                if not candidate.exists():
+                    continue
+                try:
+                    payload = json.loads(candidate.read_text(encoding="utf-8"))
+                    pid = int(payload["pid"])
+                    boot_id = str(payload["boot_id"])
+                    ticks = int(payload["process_start_ticks"])
+                    command_sha = str(
+                        payload.get("command_sha256") or attempt["command_sha256"]
+                    )
+                    if payload.get("run_uid") != run["run_uid"] or payload.get(
+                        "attempt_uid"
+                    ) != attempt["attempt_uid"]:
+                        raise ValueError("process evidence scope mismatch")
+                    if command_sha != attempt["command_sha256"]:
+                        raise ValueError("process evidence command_sha256 mismatch")
+                    if filename == "PROCESS_STARTING.json":
+                        if reservation is None or str(payload["token"]) != token:
+                            raise ValueError("process evidence reservation token mismatch")
+                    else:
+                        if reservation is None:
+                            raise ValueError("registration has no reservation")
+                        expected_token_sha = _sha256_bytes(reservation["token"].encode("utf-8"))
+                        if payload.get("token_sha256") != expected_token_sha:
+                            raise ValueError("registration token hash mismatch")
+                        if attempt.get("launch_nonce") != payload.get("launch_nonce"):
+                            raise ValueError("registration launch nonce mismatch")
+                    evidence = payload
+                    evidence_source = filename
+                    break
+                except Exception as exc:  # noqa: BLE001
+                    evidence_error = exc
+            if evidence is None:
+                if attempt["launch_intent_utc"] is not None and attempt.get("launch_nonce"):
+                    discovered = self._discover_launch_process(
+                        run_uid=run["run_uid"],
+                        attempt_uid=attempt["attempt_uid"],
+                        launch_nonce=str(attempt["launch_nonce"]),
+                    )
+                    if discovered is not None:
+                        evidence = discovered
+                        evidence_source = "proc_scan"
+                        pid = int(discovered["pid"])
+                        boot_id = str(discovered["boot_id"])
+                        ticks = int(discovered["process_start_ticks"])
+                        command_sha = attempt["command_sha256"]
+                if evidence_error is not None:
+                    self.store.record_runtime_failure(
+                        run_uid=run["run_uid"],
+                        attempt_uid=attempt["attempt_uid"],
+                        code="PROCESS_EVIDENCE_INVALID",
+                        message=f"could not parse launch evidence: {evidence_error}",
+                        diagnostics_dir=self.profile.control_root / "runtime_failures",
+                    )
+                    actions.append(
+                        {
+                            "run_uid": run["run_uid"],
+                            "attempt_uid": attempt["attempt_uid"],
+                            "action": "evidence_invalid",
+                            "code": "PROCESS_EVIDENCE_INVALID",
+                        }
+                    )
+                if evidence is None:
+                    continue
 
             state = _process_state(pid, boot_id, ticks)
             if state == "live":
@@ -532,12 +809,19 @@ class Runner:
                         boot_id=boot_id,
                         process_start_ticks=ticks,
                     )
+                    # A handshaken child is waiting before computation.  After
+                    # durable adoption, release it; otherwise the adopted child
+                    # would remain gated forever.
+                    gate_path = run_dir / "LAUNCH_GO"
+                    if not gate_path.exists():
+                        _atomic_write(gate_path, b"go\n")
                     actions.append(
                         {
                             "run_uid": run["run_uid"],
                             "attempt_uid": attempt["attempt_uid"],
                             "action": "adopted_live_process",
                             "code": "LIVE_PROCESS_NOT_KILLED",
+                            "evidence": evidence_source,
                         }
                     )
                 except Exception as exc:  # noqa: BLE001

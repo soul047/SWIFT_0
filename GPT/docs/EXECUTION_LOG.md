@@ -944,3 +944,15 @@ T4-1 산출물은 건드리지 않고 T4-2 준비물만 추가했다. 실제 결
 - 기존 T14 v1.0 JSONL 계약과 역사 증거는 보존한다. 새 decision은 `DECISION-T14-STORAGE-002`로 기록했고, `DECISION-T14-STORAGE-001`의 DEFERRED 역사는 삭제하지 않았다.
 - 실제 SWIFT 계산, WSL 운영 적용, 운영 Registry/RUNS_ROOT/Host Profile 생성, 기존 HDF5/YAML/log/Restart 변경, Supabase 실제 변경, Flask 재시작, master merge는 수행하지 않았다. T8/T14는 **OPEN** 유지다.
 - 증거: `GPT/evidence/T8_2026-12-13/T14_RUNTIME_RESULTS.json`. 상세: `GPT/docs/T14_RUNTIME_PROTOTYPE_DESIGN.md`.
+
+## E-097 — T8 B5/B6/B7 런타임 보강 및 WSL evidence 독립 검증 (2026-12-13, Manus)
+
+- B5 정합성·동기화 보강 **20/20 PASS**, B6 Runner 연결·crash window **12/12 PASS**, B7 launch ambiguity hardening **12/12 PASS**. 기존 B3/B4/Fault **52/52**, T8 Phase 2 13/13 + Phase 3 17/17 + Safety 16/16 = **46/46**, T14 schema positive 4/4 + negative 7/7 = **11/11** 회귀도 유지했다.
+- B7은 `LAUNCH_INTENT.json`과 SQLite `launch_intent_utc`/`launch_intent_sha256`/`launch_nonce`를 process 생성 전에 durable하게 기록한다. child는 `PROCESS_REGISTRATION.json`을 쓰고 `LAUNCH_GO`에서 대기하며, parent가 registration 검증 → `PROCESS_STARTING.json` → `attempt_started` commit 후 gate를 연다.
+- B7 recovery는 launch intent가 있는데 PID/evidence/scan이 불확실하면 attempt=`unknown`, run=`quarantined`, code=`PROCESS_LAUNCH_AMBIGUOUS`로 분류한다. live registration/`PROCESS_STARTING`/`/proc` scan은 자동 kill 없이 채택하고, dead recorded PID는 `interrupted`로 처리한다. quarantined run은 재예약·추가 attempt를 거부한다.
+- B7-11은 runner process를 실제 SIGKILL(`returncode=-9`)로 종료했고, B7-12는 child normal exit(`returncode=0`)를 시험했다. B7-01~B7-10은 주입된 Python exception이다. 세 메커니즘을 같은 결과로 합산하지 않는다.
+- B5-09의 역사 결과는 변경하지 않는다. launch intent 없이 직접 store를 만든 fixture는 계속 `failed_before_start`를 기대하며, B7은 durable intent 이후의 새 기준을 별도 시험 파일에서 검증한다.
+- 사용자 제공 WSL evidence archive를 독립 검증했다: archive SHA `126bb93888c1e47755007e4a5c0441634fa2ace0baf9d1bf31e5108cf99befec`, 내부 report 4/4 SHA 일치, SQLite `integrity_check=ok`, `foreign_key_check=[]`, event chain 7/7, Manifest/SHA256SUMS 3/3 OK, WSL B5 20/20 + B6 12/12 + Fault 15/15 = **47/47**. WSL B5-09 결함(`child_alive=true`, `sealed_before_start`)을 확인했다. Raw archive·SQLite·PID·boot ID·token은 공개 저장소에 넣지 않았다.
+- `GPT/docs/T13_T14_OPERATIONAL_CUTOVER_PLAN.md`에 T13 독립 백업, SQLite cutover, rollback, Supabase single ingest RPC/PC-scoped auth 원칙을 read-only 설계로 기록했다. 실제 SQLite 파일·운영 Registry/RUNS_ROOT·실제 Supabase schema/RPC/RLS는 만들지 않았다.
+- T8/T14는 **OPEN**이다. 실제 SWIFT 계산, WSL 운영 적용, 기존 HDF5/YAML/log/Restart 변경, Supabase 실제 변경, Flask 재시작, master merge는 수행하지 않았다.
+- 증거: `GPT/evidence/T8_2026-12-13/B7/`.
