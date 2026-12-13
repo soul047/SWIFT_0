@@ -55,7 +55,7 @@
 | `host_id` | text | FK hosts | |
 | `stage` | text | not null | impact/ic/settling/analysis |
 | `body` | text | not null | target/impactor/combined |
-| `status` | text | not null | reserved/running/completed/failed/aborted/interrupted/quarantined |
+| `status` | text | not null | reserved/running/completed/failed/aborted/interrupted/failed_before_start/abandoned/quarantined |
 | `latest_attempt_uid` | text | null | |
 | `created_utc` | timestamptz | not null | |
 | `updated_utc` | timestamptz | not null | |
@@ -70,8 +70,8 @@ Index: `(status)`, `(created_utc)`, `(host_id, created_utc)`.
 | `attempt_uid` | text | PK | |
 | `run_uid` | text | FK runs | |
 | `attempt_no` | integer | not null, ≥1 | run 내 순번 |
-| `status` | text | not null | started/running/completed/failed/aborted/interrupted |
-| `started_utc` | timestamptz | not null | |
+| `status` | text | not null | starting/running/completed/failed/aborted/interrupted/failed_before_start/unknown/suspected |
+| `started_utc` | timestamptz | null | prepared attempt는 process 시작 전 null |
 | `ended_utc` | timestamptz | null | |
 | `exit_code` | integer | null | |
 | `failure_code` | text | null | |
@@ -258,7 +258,23 @@ projection이 실패하면 transaction 전체를 rollback하거나, 원장 row�
 
 ### 4.3 `local_only` 이벤트
 
-`sync_scope=local_only`는 RPC로 보내지 않는다. `outbox_recovered`가 대표적이다. 원격 감사가 필요하면 `run_events`가 아니라 별도 로컬 evidence로 남긴다.
+`sync_scope=local_only`는 RPC로 보내지 않는다. `outbox_recovered`가 대표적이다. 원격 감사가 필요하면 `run_events`가 아니라 별도 로컬 evidence로 남긴다. FakeSupabase/RPC는 `local_only`를 받으면 `REMOTE_LOCAL_ONLY_REJECTED`로 거부해야 하며, `sync_state`는 `pending`/`retry`가 아니라 `local_only`로 기록한다.
+
+### 4.4 Fake adapter와 RPC의 공통 검증 순서
+
+B5의 in-process `FakeSupabase.ingest_event()`는 실제 RPC 구현이 지켜야 할 순서를 다음과 같이 고정한다.
+
+1. `schema_version`, event type, payload, UUIDv7, idempotency key, canonical `record_sha256` 검증.
+2. `sync_scope=local_only` 거부.
+3. `event_id` 조회. canonical bytes가 같으면 `duplicate`, 다르면 `OUTBOX_EVENT_ID_CONFLICT`; 기존 row를 UPDATE하지 않는다.
+4. `idempotency_key` 조회. 다른 event_id면 `IDEMPOTENCY_CONFLICT`.
+5. `(run_uid, attempt_uid, event_sequence)` 조회. 다른 event면 `EVENT_SEQUENCE_CONFLICT`; event_type이 달라도 같은 slot을 덮지 않는다.
+6. `run_reserved`의 host/display/stage/body/run_dir, 모든 후속 event의 run host ownership, attempt의 run 소속·host ownership 검증.
+7. `run_reserved` → `runs`, `attempt_started` → `run_attempts`, 나머지 event type별 projection. `attempt_started`가 없어도 `attempt_failed`가 `PROCESS_NOT_STARTED`/`PROCESS_STATE_UNKNOWN`/`RUN_INTERRUPTED`이면 prepared attempt의 첫 원격 증거로 허용한다.
+8. run/attempt 상태는 공유 전이표로만 갱신한다. 늦은 이전 attempt event는 `run_events`에는 남기되 현재 run 상태를 덮지 않는다. 같은 attempt의 두 번째 `attempt_started`는 late로만 기록하고, 다른 attempt의 start는 `attempt_no`가 현재보다 높을 때만 current attempt를 교체한다.
+9. `lose_next_response` 같은 시험 훅은 projection+저장 **후** 응답만 잃는다. client는 `retry`로 남고, 다음 전송은 3번의 canonical duplicate로 끝난다.
+
+`attempt_failed` payload에는 prepared attempt의 원격 row를 만들 수 있도록 선택 필드 `attempt_no`를 포함할 수 있다. JSON Schema는 추가 payload 필드를 허용하지만, 실제 RPC는 이 필드를 projection 보조로만 사용하고 event 원문을 변경하지 않는다.
 
 ## 5. 대안: Direct PostgREST upsert
 

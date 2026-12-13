@@ -47,6 +47,10 @@ PRODUCER_RE = re.compile(r"^[a-z][a-z0-9_.-]{2,63}$")
 VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9]+)*$")
 UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$")
 
+# ``None`` is a meaningful expected value (the first record must have a null
+# prev hash).  A separate sentinel keeps "not specified" distinct from it.
+UNSPECIFIED = object()
+
 
 class EventValidationError(ValueError):
     def __init__(self, code: str, message: str) -> None:
@@ -346,7 +350,7 @@ def _validate_payload(event_type: str, payload: Any) -> None:
 def validate_event(
     event: Any,
     *,
-    expected_prev: str | None = None,
+    expected_prev: str | None | object = UNSPECIFIED,
     base_dir: Path | None = None,
     check_record_sha: bool = True,
 ) -> dict:
@@ -428,7 +432,7 @@ def validate_event(
             raise _err("EVENT_SCOPE_INVALID", f"{event['event_type']} requires attempt_uid")
     if event["prev_record_sha256"] is not None and not _is_sha(event["prev_record_sha256"]):
         raise _err("EVENT_CHAIN_SHA_INVALID", "prev_record_sha256 must be null or sha256")
-    if expected_prev is not None and event["prev_record_sha256"] != expected_prev:
+    if expected_prev is not UNSPECIFIED and event["prev_record_sha256"] != expected_prev:
         raise _err(
             "OUTBOX_CHAIN_MISMATCH",
             f"prev_record_sha256 mismatch: expected={expected_prev} actual={event['prev_record_sha256']}",
@@ -475,10 +479,18 @@ def _validate_payload_paths_under_base(payload: dict, base_dir: Path) -> None:
             ) from exc
 
 
-def validate_event_chain(events: Iterable[dict]) -> list[dict]:
-    """Validate every record and the prev/record SHA chain in order."""
+def validate_event_chain(
+    events: Iterable[dict],
+    *,
+    start_prev: str | None | object = UNSPECIFIED,
+) -> list[dict]:
+    """Validate every record and the prev/record SHA chain in order.
+
+    The first record is required to have ``prev_record_sha256=null`` unless a
+    verified checkpoint hash is supplied explicitly.
+    """
     checked: list[dict] = []
-    prev: str | None = None
+    prev: str | None | object = None if start_prev is UNSPECIFIED else start_prev
     for index, event in enumerate(events):
         validate_event(event, expected_prev=prev)
         prev = event["record_sha256"]

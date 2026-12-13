@@ -24,7 +24,7 @@ import sqlite3
 import time
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Iterator
 
@@ -48,20 +48,16 @@ from .ids import (
     validate_uuid7,
 )
 from .profile import HostProfile, HostProfileError
+from .state import (
+    ATTEMPT_STATUSES,
+    RUN_STATUSES,
+    SYNC_STATUSES,
+    StateTransitionError,
+    validate_transition,
+)
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 DEFAULT_BUSY_TIMEOUT_MS = 5000
-RUN_STATUSES = {
-    "reserved",
-    "running",
-    "completed",
-    "failed",
-    "interrupted",
-    "failed_before_start",
-    "abandoned",
-}
-ATTEMPT_STATUSES = {"starting", "running", "completed", "failed", "aborted", "interrupted"}
-SYNC_STATUSES = {"pending", "retry", "synced", "dead_letter"}
 SEVERITIES = {"info", "warning", "error", "critical"}
 
 
@@ -94,7 +90,7 @@ class AttemptResult:
     run_uid: str
     attempt_uid: str
     attempt_no: int
-    event: dict
+    event: dict | None
 
 
 def _utc_now() -> str:
@@ -142,16 +138,52 @@ def _process_start_ticks(pid: int) -> int | None:
 
 
 def _pid_is_live(pid: int | None, boot_id: str | None, ticks: int | None) -> bool:
+    return _process_state(pid, boot_id, ticks) == "live"
+
+
+def _process_state(pid: int | None, boot_id: str | None, ticks: int | None) -> str:
+    """Return live/dead/unknown without killing or restarting anything.
+
+    ``unknown`` is deliberately distinct from ``dead``: recovery must not seal
+    a process merely because the host cannot inspect /proc or because the
+    recorded boot ID is missing.
+    """
     if not isinstance(pid, int) or pid <= 0:
-        return False
-    if boot_id is not None and boot_id != "unknown" and _boot_id() != boot_id:
-        return False
-    current = _process_start_ticks(pid)
-    if current is None:
-        return False
-    if ticks is not None and current != ticks:
-        return False
-    return True
+        return "unknown"
+    recorded_boot = boot_id if isinstance(boot_id, str) and boot_id != "unknown" else None
+    current_boot = _boot_id()
+    if recorded_boot is None or current_boot == "unknown":
+        return "unknown"
+    if recorded_boot != current_boot:
+        # A PID cannot survive a reboot; this is evidence of a stale process.
+        return "dead"
+    try:
+        raw = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return "dead"
+    except OSError:
+        return "unknown"
+    close = raw.rfind(")")
+    if close < 0:
+        return "unknown"
+    fields = raw[close + 2 :].split()
+    if len(fields) < 20:
+        return "unknown"
+    try:
+        current_ticks = int(fields[19])
+    except ValueError:
+        return "unknown"
+    if ticks is not None and current_ticks != ticks:
+        return "dead"
+    return "live"
+
+
+def _lease_expiry(seconds: int, *, now: str | None = None) -> str | None:
+    if seconds <= 0:
+        return None
+    base = now or _utc_now()
+    parsed = datetime.strptime(base, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    return (parsed + timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 class SqliteRegistryOutbox:
@@ -197,7 +229,193 @@ class SqliteRegistryOutbox:
         finally:
             conn.close()
 
+    @staticmethod
+    def _table_sql(conn: sqlite3.Connection, table: str) -> str | None:
+        row = conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)
+        ).fetchone()
+        return str(row["sql"]) if row is not None and row["sql"] else None
+
+    @staticmethod
+    def _rebuild_table(
+        conn: sqlite3.Connection,
+        table: str,
+        create_sql: str,
+        columns: tuple[str, ...],
+    ) -> None:
+        tmp = f"{table}_b5_migrate"
+        conn.execute(f"DROP TABLE IF EXISTS {tmp}")
+        conn.execute(create_sql.format(table=tmp))
+        joined = ",".join(columns)
+        conn.execute(f"INSERT INTO {tmp}({joined}) SELECT {joined} FROM {table}")
+        conn.execute(f"DROP TABLE {table}")
+        conn.execute(f"ALTER TABLE {tmp} RENAME TO {table}")
+
+    @staticmethod
+    def _ensure_column(conn: sqlite3.Connection, table: str, column: str, declaration: str) -> None:
+        existing = {str(row["name"]) for row in conn.execute(f"PRAGMA table_info({table})")}
+        if column not in existing:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {declaration}")
+
+    def _migrate_schema(self) -> None:
+        """Upgrade a B4 database without rewriting immutable event rows.
+
+        SQLite cannot alter CHECK constraints in place.  Only the mutable
+        registry/sync tables are rebuilt; ``outbox_events`` is never touched.
+        """
+        conn = self._connect()
+        try:
+            runs_sql = self._table_sql(conn, "runs")
+            attempts_sql = self._table_sql(conn, "run_attempts")
+            sync_sql = self._table_sql(conn, "sync_state")
+            reservations_sql = self._table_sql(conn, "reservations")
+            if runs_sql is None and attempts_sql is None and sync_sql is None:
+                return
+            needs_runs = runs_sql is not None and "'aborted'" not in runs_sql
+            needs_attempts = attempts_sql is not None and "'suspected'" not in attempts_sql
+            needs_sync = sync_sql is not None and "'local_only'" not in sync_sql
+            if not (needs_runs or needs_attempts or needs_sync or reservations_sql is not None):
+                return
+            conn.execute("PRAGMA foreign_keys=OFF")
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                if needs_sync:
+                    self._rebuild_table(
+                        conn,
+                        "sync_state",
+                        """
+                        CREATE TABLE {table} (
+                            event_id TEXT PRIMARY KEY,
+                            status TEXT NOT NULL CHECK(status IN ('pending','retry','synced','dead_letter','local_only')),
+                            attempts INTEGER NOT NULL DEFAULT 0,
+                            last_attempt_utc TEXT,
+                            next_retry_utc TEXT,
+                            synced_utc TEXT,
+                            remote_table TEXT,
+                            remote_id TEXT,
+                            last_error_code TEXT,
+                            last_error_message TEXT,
+                            updated_utc TEXT NOT NULL
+                        )
+                        """,
+                        (
+                            "event_id",
+                            "status",
+                            "attempts",
+                            "last_attempt_utc",
+                            "next_retry_utc",
+                            "synced_utc",
+                            "remote_table",
+                            "remote_id",
+                            "last_error_code",
+                            "last_error_message",
+                            "updated_utc",
+                        ),
+                    )
+                if needs_runs:
+                    self._rebuild_table(
+                        conn,
+                        "runs",
+                        """
+                        CREATE TABLE {table} (
+                            run_uid TEXT PRIMARY KEY,
+                            display_run_id TEXT NOT NULL,
+                            host_id TEXT NOT NULL REFERENCES hosts(host_id),
+                            stage TEXT NOT NULL,
+                            body TEXT,
+                            status TEXT NOT NULL CHECK(status IN ('reserved','running','completed','failed','aborted','interrupted','failed_before_start','abandoned','quarantined')),
+                            run_dir_relpath TEXT NOT NULL,
+                            created_utc TEXT NOT NULL,
+                            updated_utc TEXT NOT NULL,
+                            current_attempt_uid TEXT,
+                            legacy INTEGER NOT NULL DEFAULT 0,
+                            metadata_json TEXT NOT NULL DEFAULT '{}',
+                            UNIQUE(host_id, display_run_id)
+                        )
+                        """,
+                        (
+                            "run_uid",
+                            "display_run_id",
+                            "host_id",
+                            "stage",
+                            "body",
+                            "status",
+                            "run_dir_relpath",
+                            "created_utc",
+                            "updated_utc",
+                            "current_attempt_uid",
+                            "legacy",
+                            "metadata_json",
+                        ),
+                    )
+                if needs_attempts:
+                    self._rebuild_table(
+                        conn,
+                        "run_attempts",
+                        """
+                        CREATE TABLE {table} (
+                            attempt_uid TEXT PRIMARY KEY,
+                            run_uid TEXT NOT NULL REFERENCES runs(run_uid),
+                            attempt_no INTEGER NOT NULL,
+                            status TEXT NOT NULL CHECK(status IN ('starting','running','completed','failed','aborted','interrupted','failed_before_start','unknown','suspected')),
+                            started_utc TEXT,
+                            ended_utc TEXT,
+                            pid INTEGER,
+                            boot_id TEXT,
+                            process_start_ticks INTEGER,
+                            command_sha256 TEXT,
+                            exit_code INTEGER,
+                            failure_code TEXT,
+                            failure_message TEXT,
+                            manifest_sha256 TEXT,
+                            diagnostics_relpath TEXT,
+                            created_utc TEXT NOT NULL,
+                            updated_utc TEXT NOT NULL,
+                            UNIQUE(run_uid, attempt_no)
+                        )
+                        """,
+                        (
+                            "attempt_uid",
+                            "run_uid",
+                            "attempt_no",
+                            "status",
+                            "started_utc",
+                            "ended_utc",
+                            "pid",
+                            "boot_id",
+                            "process_start_ticks",
+                            "command_sha256",
+                            "exit_code",
+                            "failure_code",
+                            "failure_message",
+                            "manifest_sha256",
+                            "diagnostics_relpath",
+                            "created_utc",
+                            "updated_utc",
+                        ),
+                    )
+                if reservations_sql is not None:
+                    for column, declaration in (
+                        ("owner_pid", "INTEGER"),
+                        ("owner_boot_id", "TEXT"),
+                        ("owner_process_start_ticks", "INTEGER"),
+                        ("lease_expires_utc", "TEXT"),
+                        ("prepared_utc", "TEXT"),
+                        ("manifest_sha256", "TEXT"),
+                        ("updated_utc", "TEXT"),
+                    ):
+                        self._ensure_column(conn, "reservations", column, declaration)
+                conn.commit()
+            except BaseException:
+                conn.rollback()
+                raise
+            finally:
+                conn.execute("PRAGMA foreign_keys=ON")
+        finally:
+            conn.close()
+
     def initialize(self) -> None:
+        self._migrate_schema()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._transaction() as conn:
             conn.executescript(
@@ -222,7 +440,7 @@ class SqliteRegistryOutbox:
                     host_id TEXT NOT NULL REFERENCES hosts(host_id),
                     stage TEXT NOT NULL,
                     body TEXT,
-                    status TEXT NOT NULL CHECK(status IN ('reserved','running','completed','failed','interrupted','failed_before_start','abandoned')),
+                    status TEXT NOT NULL CHECK(status IN ('reserved','running','completed','failed','aborted','interrupted','failed_before_start','abandoned','quarantined')),
                     run_dir_relpath TEXT NOT NULL,
                     created_utc TEXT NOT NULL,
                     updated_utc TEXT NOT NULL,
@@ -238,14 +456,21 @@ class SqliteRegistryOutbox:
                     status TEXT NOT NULL CHECK(status IN ('reserved','committed','abandoned')),
                     run_dir_relpath TEXT NOT NULL,
                     created_utc TEXT NOT NULL,
-                    committed_utc TEXT
+                    committed_utc TEXT,
+                    owner_pid INTEGER,
+                    owner_boot_id TEXT,
+                    owner_process_start_ticks INTEGER,
+                    lease_expires_utc TEXT,
+                    prepared_utc TEXT,
+                    manifest_sha256 TEXT,
+                    updated_utc TEXT
                 );
 
                 CREATE TABLE IF NOT EXISTS run_attempts (
                     attempt_uid TEXT PRIMARY KEY,
                     run_uid TEXT NOT NULL REFERENCES runs(run_uid),
                     attempt_no INTEGER NOT NULL,
-                    status TEXT NOT NULL CHECK(status IN ('starting','running','completed','failed','aborted','interrupted')),
+                    status TEXT NOT NULL CHECK(status IN ('starting','running','completed','failed','aborted','interrupted','failed_before_start','unknown','suspected')),
                     started_utc TEXT,
                     ended_utc TEXT,
                     pid INTEGER,
@@ -297,7 +522,7 @@ class SqliteRegistryOutbox:
 
                 CREATE TABLE IF NOT EXISTS sync_state (
                     event_id TEXT PRIMARY KEY,
-                    status TEXT NOT NULL CHECK(status IN ('pending','retry','synced','dead_letter')),
+                    status TEXT NOT NULL CHECK(status IN ('pending','retry','synced','dead_letter','local_only')),
                     attempts INTEGER NOT NULL DEFAULT 0,
                     last_attempt_utc TEXT,
                     next_retry_utc TEXT,
@@ -542,7 +767,7 @@ class SqliteRegistryOutbox:
     def _insert_event_locked(self, conn: sqlite3.Connection, event: dict) -> AppendResult:
         validate_event(event, expected_prev=event["prev_record_sha256"])
         run = conn.execute(
-            "SELECT host_id, display_run_id FROM runs WHERE run_uid=?",
+            "SELECT * FROM runs WHERE run_uid=?",
             (event["run_uid"],),
         ).fetchone()
         if run is None:
@@ -576,6 +801,12 @@ class SqliteRegistryOutbox:
                 event,
             )
             return AppendResult("conflict", error_code="OUTBOX_EVENT_ID_CONFLICT", quarantine_id=qid)
+        actual_prev = self._last_record_sha_locked(conn)
+        if event["prev_record_sha256"] != actual_prev:
+            raise T14StoreError(
+                "OUTBOX_CHAIN_MISMATCH",
+                "prev_record_sha256 does not match the current outbox tail",
+            )
         existing_by_key = conn.execute(
             "SELECT * FROM outbox_events WHERE idempotency_key=?", (event["idempotency_key"],)
         ).fetchone()
@@ -605,6 +836,45 @@ class SqliteRegistryOutbox:
                 event,
             )
             return AppendResult("conflict", error_code="EVENT_SEQUENCE_CONFLICT", quarantine_id=qid)
+        if event["event_type"] == "attempt_started":
+            # A second attempt_started for the same attempt is not a new
+            # lifecycle event.  Exact duplicates were returned above; anything
+            # else is a late or fabricated start and must not create a second
+            # start record.
+            attempt_row = conn.execute(
+                "SELECT status FROM run_attempts WHERE attempt_uid=?",
+                (event["attempt_uid"],),
+            ).fetchone()
+            if attempt_row is None:
+                raise T14StoreError(
+                    "EVENT_ATTEMPT_SCOPE_MISMATCH",
+                    "attempt_started has no attempt row",
+                )
+            already_started = conn.execute(
+                "SELECT 1 FROM outbox_events WHERE attempt_uid=? AND event_type='attempt_started' LIMIT 1",
+                (event["attempt_uid"],),
+            ).fetchone()
+            if already_started is not None:
+                raise T14StoreError(
+                    "ATTEMPT_ALREADY_STARTED",
+                    f"attempt_started already exists for attempt: {event['attempt_uid']}",
+                )
+            if attempt_row["status"] not in {"starting", "running"}:
+                raise T14StoreError(
+                    "ATTEMPT_NOT_STARTABLE",
+                    f"attempt is already terminal: {attempt_row['status']}",
+                )
+            current_uid = run["current_attempt_uid"]
+            if current_uid is not None and current_uid != event["attempt_uid"]:
+                current = conn.execute(
+                    "SELECT status FROM run_attempts WHERE attempt_uid=?",
+                    (current_uid,),
+                ).fetchone()
+                if current is not None and current["status"] in {"starting", "running"}:
+                    raise T14StoreError(
+                        "ATTEMPT_ALREADY_ACTIVE",
+                        f"another attempt is active for run: {current_uid}",
+                    )
         conn.execute(
             """
             INSERT INTO outbox_events(
@@ -636,8 +906,12 @@ class SqliteRegistryOutbox:
             ),
         )
         conn.execute(
-            "INSERT INTO sync_state(event_id, status, attempts, updated_utc) VALUES(?, 'pending', 0, ?)",
-            (event["event_id"], self.clock()),
+            "INSERT INTO sync_state(event_id, status, attempts, updated_utc) VALUES(?,?,0,?)",
+            (
+                event["event_id"],
+                "local_only" if event["sync_scope"] == "local_only" else "pending",
+                self.clock(),
+            ),
         )
         row = conn.execute("SELECT * FROM outbox_events WHERE event_id=?", (event["event_id"],)).fetchone()
         return AppendResult("inserted", event=dict(row))
@@ -699,6 +973,10 @@ class SqliteRegistryOutbox:
         run_dir_relpath: str,
         run_uid: str | None = None,
         token: str | None = None,
+        owner_pid: int | None = None,
+        owner_boot_id: str | None = None,
+        owner_process_start_ticks: int | None = None,
+        lease_seconds: int = 0,
         fault: str | None = None,
     ) -> ReservationResult:
         if not is_host_id(host_id):
@@ -712,6 +990,16 @@ class SqliteRegistryOutbox:
             raise T14StoreError("STAGE_INVALID", f"stage is invalid: {stage!r}")
         if body not in {None, "target", "impactor", "combined"}:
             raise T14StoreError("BODY_INVALID", f"body is invalid: {body!r}")
+        if owner_pid is not None and (not isinstance(owner_pid, int) or owner_pid < 1):
+            raise T14StoreError("OWNER_PID_INVALID", "owner_pid must be a positive integer")
+        if lease_seconds < 0:
+            raise T14StoreError("LEASE_INVALID", "lease_seconds must be >= 0")
+        owner_boot_id = owner_boot_id if owner_boot_id is not None else _boot_id()
+        owner_process_start_ticks = (
+            owner_process_start_ticks
+            if owner_process_start_ticks is not None
+            else (_process_start_ticks(owner_pid) if owner_pid is not None else None)
+        )
         from .events import _require_relative_path  # local import keeps validation in one place
 
         _require_relative_path(run_dir_relpath, label="run_dir_relpath")
@@ -770,10 +1058,23 @@ class SqliteRegistryOutbox:
                 "VALUES(?,?,?,?,?, 'reserved', ?, ?, ?, NULL, 0, '{}')",
                 (run_uid, display_run_id, host_id, stage, body, run_dir_relpath, now, now),
             )
+            lease_expires = _lease_expiry(lease_seconds, now=now)
             conn.execute(
-                "INSERT INTO reservations(run_uid, token, status, run_dir_relpath, created_utc, committed_utc) "
-                "VALUES(?,?,'reserved',?,?,NULL)",
-                (run_uid, token, run_dir_relpath, now),
+                "INSERT INTO reservations(run_uid, token, status, run_dir_relpath, created_utc, committed_utc, "
+                "owner_pid, owner_boot_id, owner_process_start_ticks, lease_expires_utc, prepared_utc, "
+                "manifest_sha256, updated_utc) "
+                "VALUES(?,?,'reserved',?,?,NULL,?,?,?,?,NULL,NULL,?)",
+                (
+                    run_uid,
+                    token,
+                    run_dir_relpath,
+                    now,
+                    owner_pid,
+                    owner_boot_id,
+                    owner_process_start_ticks,
+                    lease_expires,
+                    now,
+                ),
             )
             self._fault("after_run_insert", fault)
             sequence = self._next_sequence_locked(conn, run_uid, "none")
@@ -820,15 +1121,237 @@ class SqliteRegistryOutbox:
                 raise T14StoreError("INVALID_TRANSITION", f"reservation status is {reservation['status']}")
             now = self.clock()
             conn.execute(
-                "UPDATE reservations SET status='committed', committed_utc=? WHERE run_uid=?",
-                (now, run_uid),
+                "UPDATE reservations SET status='committed', committed_utc=?, updated_utc=? WHERE run_uid=?",
+                (now, now, run_uid),
             )
             conn.execute("UPDATE runs SET updated_utc=? WHERE run_uid=?", (now, run_uid))
             result = dict(conn.execute("SELECT * FROM reservations WHERE run_uid=?", (run_uid,)).fetchone())
         self._fault("after_commit", fault)
         return result
 
+    def mark_reservation_preparing(
+        self,
+        run_uid: str,
+        token: str,
+        *,
+        manifest_sha256: str,
+        owner_pid: int | None = None,
+        owner_boot_id: str | None = None,
+        owner_process_start_ticks: int | None = None,
+        lease_seconds: int = 60,
+    ) -> dict:
+        """Mark RUN_DIR/manifest preparation without starting a process."""
+        if not isinstance(manifest_sha256, str) or len(manifest_sha256) != 64:
+            raise T14StoreError("MANIFEST_SHA_INVALID", "manifest_sha256 must be 64 hex characters")
+        with self._transaction() as conn:
+            reservation = conn.execute(
+                "SELECT * FROM reservations WHERE run_uid=?", (run_uid,)
+            ).fetchone()
+            if reservation is None:
+                raise T14StoreError("RESERVATION_NOT_FOUND", f"reservation not found: {run_uid}")
+            if reservation["token"] != token:
+                raise T14StoreError("RESERVATION_TOKEN_MISMATCH", "reservation token mismatch")
+            if reservation["status"] != "committed":
+                raise T14StoreError("RESERVATION_NOT_COMMITTED", "reservation must be committed")
+            now = self.clock()
+            conn.execute(
+                "UPDATE reservations SET prepared_utc=?, manifest_sha256=?, owner_pid=?, "
+                "owner_boot_id=?, owner_process_start_ticks=?, lease_expires_utc=?, updated_utc=? "
+                "WHERE run_uid=?",
+                (
+                    now,
+                    manifest_sha256,
+                    owner_pid if owner_pid is not None else reservation["owner_pid"],
+                    owner_boot_id if owner_boot_id is not None else reservation["owner_boot_id"],
+                    (
+                        owner_process_start_ticks
+                        if owner_process_start_ticks is not None
+                        else reservation["owner_process_start_ticks"]
+                    ),
+                    _lease_expiry(lease_seconds, now=now),
+                    now,
+                    run_uid,
+                ),
+            )
+            return dict(conn.execute("SELECT * FROM reservations WHERE run_uid=?", (run_uid,)).fetchone())
+
+    def renew_reservation_lease(self, run_uid: str, token: str, *, lease_seconds: int = 60) -> dict:
+        if lease_seconds <= 0:
+            raise T14StoreError("LEASE_INVALID", "lease_seconds must be positive")
+        with self._transaction() as conn:
+            reservation = conn.execute(
+                "SELECT * FROM reservations WHERE run_uid=?", (run_uid,)
+            ).fetchone()
+            if reservation is None:
+                raise T14StoreError("RESERVATION_NOT_FOUND", f"reservation not found: {run_uid}")
+            if reservation["token"] != token:
+                raise T14StoreError("RESERVATION_TOKEN_MISMATCH", "reservation token mismatch")
+            if reservation["status"] not in {"reserved", "committed"}:
+                raise T14StoreError("INVALID_TRANSITION", "reservation is not renewable")
+            now = self.clock()
+            conn.execute(
+                "UPDATE reservations SET lease_expires_utc=?, updated_utc=? WHERE run_uid=?",
+                (_lease_expiry(lease_seconds, now=now), now, run_uid),
+            )
+            return dict(conn.execute("SELECT * FROM reservations WHERE run_uid=?", (run_uid,)).fetchone())
+
     # ------------------------------------------------------------------ attempt
+    def prepare_attempt(
+        self,
+        *,
+        run_uid: str,
+        token: str,
+        command_sha256: str,
+        attempt_no: int | None = None,
+    ) -> AttemptResult:
+        """Create a ``starting`` attempt row before the process is launched.
+
+        No ``attempt_started`` event is appended here.  That keeps the crash
+        window between RUN_DIR creation and process launch explicit: recovery
+        can seal a starting attempt as ``failed_before_start`` without
+        inventing a process that never existed.
+        """
+        validate_uuid7(run_uid, label="run_uid")
+        validate_uuid7(token, label="reservation token")
+        if not isinstance(command_sha256, str) or len(command_sha256) != 64:
+            raise T14StoreError("COMMAND_SHA_INVALID", "command_sha256 must be 64 hex characters")
+        with self._transaction() as conn:
+            run = conn.execute("SELECT * FROM runs WHERE run_uid=?", (run_uid,)).fetchone()
+            if run is None:
+                raise T14StoreError("RUN_NOT_FOUND", f"run not found: {run_uid}")
+            reservation = conn.execute(
+                "SELECT * FROM reservations WHERE run_uid=?", (run_uid,)
+            ).fetchone()
+            if reservation is None:
+                raise T14StoreError("RESERVATION_NOT_FOUND", f"reservation not found: {run_uid}")
+            if reservation["token"] != token:
+                raise T14StoreError("RESERVATION_TOKEN_MISMATCH", "reservation token mismatch")
+            if reservation["status"] != "committed":
+                raise T14StoreError("RESERVATION_NOT_COMMITTED", "reservation must be committed")
+            if run["status"] not in {"reserved", "running"}:
+                raise T14StoreError("INVALID_TRANSITION", f"run status is {run['status']}")
+            active = conn.execute(
+                "SELECT * FROM run_attempts WHERE run_uid=? AND status IN ('starting','running')",
+                (run_uid,),
+            ).fetchone()
+            if active is not None:
+                raise T14StoreError("ACTIVE_ATTEMPT_EXISTS", f"active attempt exists: {active['attempt_uid']}")
+            if attempt_no is None:
+                row = conn.execute(
+                    "SELECT COALESCE(MAX(attempt_no), 0) AS n FROM run_attempts WHERE run_uid=?",
+                    (run_uid,),
+                ).fetchone()
+                attempt_no = int(row["n"]) + 1
+            if not isinstance(attempt_no, int) or attempt_no < 1:
+                raise T14StoreError("ATTEMPT_NO_INVALID", "attempt_no must be positive")
+            attempt_uid = new_attempt_uid()
+            now = self.clock()
+            conn.execute(
+                "INSERT INTO run_attempts(attempt_uid, run_uid, attempt_no, status, started_utc, "
+                "pid, boot_id, process_start_ticks, command_sha256, created_utc, updated_utc) "
+                "VALUES(?,?,?,'starting',NULL,NULL,NULL,NULL,?,?,?)",
+                (attempt_uid, run_uid, attempt_no, command_sha256, now, now),
+            )
+            return AttemptResult(
+                run_uid=run_uid,
+                attempt_uid=attempt_uid,
+                attempt_no=attempt_no,
+                event=None,
+            )
+
+    def start_prepared_attempt(
+        self,
+        *,
+        run_uid: str,
+        attempt_uid: str,
+        token: str,
+        pid: int,
+        command_sha256: str,
+        boot_id: str | None = None,
+        process_start_ticks: int | None = None,
+    ) -> AttemptResult:
+        """Confirm a launched process and append the ``attempt_started`` event."""
+        validate_uuid7(run_uid, label="run_uid")
+        validate_uuid7(attempt_uid, label="attempt_uid")
+        validate_uuid7(token, label="reservation token")
+        if not isinstance(pid, int) or pid < 1:
+            raise T14StoreError("PID_INVALID", "pid must be a positive integer")
+        if not isinstance(command_sha256, str) or len(command_sha256) != 64:
+            raise T14StoreError("COMMAND_SHA_INVALID", "command_sha256 must be 64 hex characters")
+        boot_id = boot_id if boot_id is not None else _boot_id()
+        process_start_ticks = (
+            process_start_ticks
+            if process_start_ticks is not None
+            else _process_start_ticks(pid)
+        )
+        if process_start_ticks is None:
+            raise T14StoreError("PROCESS_START_TICKS_UNKNOWN", "cannot verify process start ticks")
+        state = _process_state(pid, boot_id, process_start_ticks)
+        if state != "live":
+            raise T14StoreError(
+                "PROCESS_NOT_LIVE",
+                f"process must be live before attempt_started is committed: {state}",
+            )
+        with self._transaction() as conn:
+            run = conn.execute("SELECT * FROM runs WHERE run_uid=?", (run_uid,)).fetchone()
+            if run is None:
+                raise T14StoreError("RUN_NOT_FOUND", f"run not found: {run_uid}")
+            reservation = conn.execute(
+                "SELECT * FROM reservations WHERE run_uid=?", (run_uid,)
+            ).fetchone()
+            if reservation is None:
+                raise T14StoreError("RESERVATION_NOT_FOUND", f"reservation not found: {run_uid}")
+            if reservation["token"] != token:
+                raise T14StoreError("RESERVATION_TOKEN_MISMATCH", "reservation token mismatch")
+            if reservation["status"] != "committed":
+                raise T14StoreError("RESERVATION_NOT_COMMITTED", "reservation must be committed")
+            attempt = conn.execute(
+                "SELECT * FROM run_attempts WHERE attempt_uid=? AND run_uid=?",
+                (attempt_uid, run_uid),
+            ).fetchone()
+            if attempt is None:
+                raise T14StoreError("ATTEMPT_NOT_FOUND", f"attempt not found: {attempt_uid}")
+            if attempt["status"] != "starting":
+                raise T14StoreError("INVALID_TRANSITION", f"attempt status is {attempt['status']}")
+            validate_transition("attempt", "starting", "running")
+            validate_transition("run", run["status"], "running")
+            now = self.clock()
+            conn.execute(
+                "UPDATE run_attempts SET status='running', started_utc=?, pid=?, boot_id=?, "
+                "process_start_ticks=?, updated_utc=? WHERE attempt_uid=?",
+                (now, pid, boot_id, process_start_ticks, now, attempt_uid),
+            )
+            sequence = self._next_sequence_locked(conn, run_uid, attempt_uid)
+            event = self._build_event_locked(
+                conn,
+                run_uid=run_uid,
+                attempt_uid=attempt_uid,
+                event_type="attempt_started",
+                payload={
+                    "attempt_no": int(attempt["attempt_no"]),
+                    "pid": pid,
+                    "boot_id": boot_id,
+                    "process_start_ticks": process_start_ticks,
+                    "command_sha256": command_sha256,
+                },
+                host_id=run["host_id"],
+                display_run_id=run["display_run_id"],
+                event_sequence=sequence,
+            )
+            result = self._insert_event_locked(conn, event)
+            if result.status != "inserted":
+                raise T14StoreError(result.error_code or "ATTEMPT_EVENT_CONFLICT", "attempt_started not inserted")
+            conn.execute(
+                "UPDATE runs SET status='running', current_attempt_uid=?, updated_utc=? WHERE run_uid=?",
+                (attempt_uid, now, run_uid),
+            )
+            return AttemptResult(
+                run_uid=run_uid,
+                attempt_uid=attempt_uid,
+                attempt_no=int(attempt["attempt_no"]),
+                event=event,
+            )
+
     def start_attempt(
         self,
         *,
@@ -959,6 +1482,107 @@ class SqliteRegistryOutbox:
                 raise T14StoreError(result.error_code or "HEARTBEAT_EVENT_CONFLICT", "heartbeat not inserted")
             return event
 
+    def attach_process_evidence(
+        self,
+        *,
+        run_uid: str,
+        attempt_uid: str,
+        pid: int,
+        boot_id: str,
+        process_start_ticks: int,
+        mark_running: bool = False,
+    ) -> dict:
+        """Attach observed PID identity to a prepared attempt without faking start.
+
+        This is used by the runner recovery path when a process was launched but
+        the ``attempt_started`` transaction did not commit.  The attempt remains
+        ``starting``; the caller must either call ``start_prepared_attempt`` after
+        verifying liveness or let recovery seal it.
+        """
+        validate_uuid7(run_uid, label="run_uid")
+        validate_uuid7(attempt_uid, label="attempt_uid")
+        if not isinstance(pid, int) or pid < 1:
+            raise T14StoreError("PID_INVALID", "pid must be a positive integer")
+        if not isinstance(boot_id, str) or not boot_id:
+            raise T14StoreError("BOOT_ID_INVALID", "boot_id must be a non-empty string")
+        if not isinstance(process_start_ticks, int) or process_start_ticks < 0:
+            raise T14StoreError("PROCESS_START_TICKS_INVALID", "process_start_ticks must be >= 0")
+        with self._transaction() as conn:
+            attempt = conn.execute(
+                "SELECT * FROM run_attempts WHERE attempt_uid=? AND run_uid=?",
+                (attempt_uid, run_uid),
+            ).fetchone()
+            if attempt is None:
+                raise T14StoreError("ATTEMPT_NOT_FOUND", f"attempt not found: {attempt_uid}")
+            if attempt["status"] != "starting":
+                raise T14StoreError("INVALID_TRANSITION", f"attempt status is {attempt['status']}")
+            now = self.clock()
+            if mark_running:
+                validate_transition("attempt", "starting", "running")
+                conn.execute(
+                    "UPDATE run_attempts SET status='running', started_utc=?, pid=?, boot_id=?, "
+                    "process_start_ticks=?, updated_utc=? WHERE attempt_uid=?",
+                    (now, pid, boot_id, process_start_ticks, now, attempt_uid),
+                )
+            else:
+                conn.execute(
+                    "UPDATE run_attempts SET pid=?, boot_id=?, process_start_ticks=?, updated_utc=? "
+                    "WHERE attempt_uid=?",
+                    (pid, boot_id, process_start_ticks, now, attempt_uid),
+                )
+            return dict(
+                conn.execute("SELECT * FROM run_attempts WHERE attempt_uid=?", (attempt_uid,)).fetchone()
+            )
+
+    def record_artifact(
+        self,
+        *,
+        run_uid: str,
+        attempt_uid: str | None,
+        artifact_id: str,
+        kind: str,
+        relative_path: str,
+        sha256: str,
+        size_bytes: int,
+        storage_tier: str = "wsl",
+    ) -> dict:
+        validate_uuid7(run_uid, label="run_uid")
+        if attempt_uid is not None:
+            validate_uuid7(attempt_uid, label="attempt_uid")
+        validate_uuid7(artifact_id, label="artifact_id")
+        with self._transaction() as conn:
+            run = conn.execute("SELECT * FROM runs WHERE run_uid=?", (run_uid,)).fetchone()
+            if run is None:
+                raise T14StoreError("RUN_NOT_FOUND", f"run not found: {run_uid}")
+            if attempt_uid is not None:
+                attempt = conn.execute(
+                    "SELECT run_uid FROM run_attempts WHERE attempt_uid=?", (attempt_uid,)
+                ).fetchone()
+                if attempt is None or attempt["run_uid"] != run_uid:
+                    raise T14StoreError("EVENT_ATTEMPT_SCOPE_MISMATCH", "attempt does not belong to run")
+            sequence = self._next_sequence_locked(conn, run_uid, attempt_uid or "none")
+            event = self._build_event_locked(
+                conn,
+                run_uid=run_uid,
+                attempt_uid=attempt_uid,
+                event_type="artifact_recorded",
+                payload={
+                    "artifact_id": artifact_id,
+                    "kind": kind,
+                    "relative_path": relative_path,
+                    "sha256": sha256,
+                    "size_bytes": size_bytes,
+                    "storage_tier": storage_tier,
+                },
+                host_id=run["host_id"],
+                display_run_id=run["display_run_id"],
+                event_sequence=sequence,
+            )
+            result = self._insert_event_locked(conn, event)
+            if result.status != "inserted":
+                raise T14StoreError(result.error_code or "ARTIFACT_EVENT_CONFLICT", "artifact event not inserted")
+            return event
+
     def _finish_attempt(
         self,
         *,
@@ -984,6 +1608,12 @@ class SqliteRegistryOutbox:
             if attempt["status"] != "running":
                 raise T14StoreError("INVALID_TRANSITION", f"attempt status is {attempt['status']}")
             run = conn.execute("SELECT * FROM runs WHERE run_uid=?", (run_uid,)).fetchone()
+            if run is None:
+                raise T14StoreError("RUN_NOT_FOUND", f"run not found: {run_uid}")
+            run_is_current = run["current_attempt_uid"] == attempt_uid
+            if run_is_current:
+                validate_transition("run", run["status"], status)
+            validate_transition("attempt", attempt["status"], status)
             sequence = self._next_sequence_locked(conn, run_uid, attempt_uid)
             event = self._build_event_locked(
                 conn,
@@ -1013,10 +1643,11 @@ class SqliteRegistryOutbox:
                     attempt_uid,
                 ),
             )
-            conn.execute(
-                "UPDATE runs SET status=?, updated_utc=? WHERE run_uid=?",
-                (status if status in {"completed", "failed", "interrupted"} else "failed", now, run_uid),
-            )
+            if run_is_current:
+                conn.execute(
+                    "UPDATE runs SET status=?, updated_utc=? WHERE run_uid=?",
+                    (status, now, run_uid),
+                )
             return event
 
     def complete_attempt(
@@ -1073,6 +1704,91 @@ class SqliteRegistryOutbox:
             failure_code=failure_code,
             failure_message=failure_message,
         )
+
+    def abort_attempt(
+        self,
+        *,
+        run_uid: str,
+        attempt_uid: str,
+        reason_code: str,
+        signal: int | None,
+        requested_by: str,
+        duration_seconds: float,
+    ) -> dict:
+        return self._finish_attempt(
+            run_uid=run_uid,
+            attempt_uid=attempt_uid,
+            event_type="attempt_aborted",
+            status="aborted",
+            payload={
+                "reason_code": reason_code,
+                "signal": signal,
+                "requested_by": requested_by,
+                "duration_seconds": duration_seconds,
+            },
+            exit_code=None,
+            failure_code=reason_code,
+            failure_message=f"aborted by {requested_by}",
+        )
+
+    def fail_before_start(
+        self,
+        *,
+        run_uid: str,
+        attempt_uid: str,
+        failure_code: str,
+        failure_message: str,
+        evidence_relpath: str = "",
+    ) -> dict:
+        validate_uuid7(run_uid, label="run_uid")
+        validate_uuid7(attempt_uid, label="attempt_uid")
+        with self._transaction() as conn:
+            attempt = conn.execute(
+                "SELECT * FROM run_attempts WHERE attempt_uid=? AND run_uid=?",
+                (attempt_uid, run_uid),
+            ).fetchone()
+            if attempt is None:
+                raise T14StoreError("ATTEMPT_NOT_FOUND", f"attempt not found: {attempt_uid}")
+            if attempt["status"] != "starting":
+                raise T14StoreError("INVALID_TRANSITION", f"attempt status is {attempt['status']}")
+            run = conn.execute("SELECT * FROM runs WHERE run_uid=?", (run_uid,)).fetchone()
+            if run is None:
+                raise T14StoreError("RUN_NOT_FOUND", f"run not found: {run_uid}")
+            validate_transition("attempt", "starting", "failed_before_start")
+            validate_transition("run", run["status"], "failed_before_start")
+            now = self.clock()
+            sequence = self._next_sequence_locked(conn, run_uid, attempt_uid)
+            event = self._build_event_locked(
+                conn,
+                run_uid=run_uid,
+                attempt_uid=attempt_uid,
+                event_type="attempt_failed",
+                payload={
+                    "exit_code": None,
+                    "failure_code": failure_code,
+                    "failure_message": failure_message,
+                    "duration_seconds": None,
+                    "evidence_relpath": evidence_relpath,
+                    "attempt_no": int(attempt["attempt_no"]),
+                },
+                host_id=run["host_id"],
+                display_run_id=run["display_run_id"],
+                event_sequence=sequence,
+            )
+            result = self._insert_event_locked(conn, event)
+            if result.status != "inserted":
+                raise T14StoreError(result.error_code or "ATTEMPT_EVENT_CONFLICT", "attempt_failed not inserted")
+            conn.execute(
+                "UPDATE run_attempts SET status='failed_before_start', ended_utc=?, failure_code=?, "
+                "failure_message=?, updated_utc=? WHERE attempt_uid=?",
+                (now, failure_code, failure_message, now, attempt_uid),
+            )
+            conn.execute(
+                "UPDATE runs SET status='failed_before_start', current_attempt_uid=?, updated_utc=? "
+                "WHERE run_uid=?",
+                (attempt_uid, now, run_uid),
+            )
+            return event
 
     # ----------------------------------------------------------------- incident
     def open_incident(
@@ -1176,92 +1892,383 @@ class SqliteRegistryOutbox:
 
     # ----------------------------------------------------------------- recovery
     def recover_after_crash(self) -> dict:
-        """Seal orphan reservations and dead attempts; never kill or restart."""
+        """Seal only provably dead work; never kill or restart a process.
+
+        A reservation owner that is alive or cannot be inspected is left
+        untouched.  This is the guard against one recovery process abandoning a
+        different runner's normal RUN_DIR/manifest preparation.
+        """
         actions: list[dict] = []
+
+        def lease_active(value: str | None, now: str) -> bool:
+            return bool(value) and str(value) > now
+
+        def record_incident(
+            conn: sqlite3.Connection,
+            *,
+            run: dict,
+            attempt_uid: str | None,
+            code: str,
+            message: str,
+            severity: str = "error",
+        ) -> None:
+            now = self.clock()
+            incident_id = uuid7()
+            conn.execute(
+                "INSERT INTO incidents(incident_id, run_uid, attempt_uid, severity, code, message, "
+                "evidence_relpath, opened_utc, closed_utc, details_json) "
+                "VALUES(?,?,?,?,?,?,?,?,NULL,'{}')",
+                (
+                    incident_id,
+                    run["run_uid"],
+                    attempt_uid,
+                    severity,
+                    code,
+                    message,
+                    run["run_dir_relpath"],
+                    now,
+                ),
+            )
+            scope = attempt_uid or "none"
+            sequence = self._next_sequence_locked(conn, run["run_uid"], scope)
+            event = self._build_event_locked(
+                conn,
+                run_uid=run["run_uid"],
+                attempt_uid=attempt_uid,
+                event_type="incident_opened",
+                payload={
+                    "incident_id": incident_id,
+                    "severity": severity,
+                    "code": code,
+                    "message": message,
+                    "evidence_relpath": run["run_dir_relpath"],
+                },
+                host_id=run["host_id"],
+                display_run_id=run["display_run_id"],
+                event_sequence=sequence,
+            )
+            self._insert_event_locked(conn, event)
+
+        def seal_attempt(
+            conn: sqlite3.Connection,
+            *,
+            attempt: dict,
+            run: dict,
+            target: str,
+            code: str,
+            message: str,
+            run_target: str,
+            severity: str = "error",
+        ) -> None:
+            now = self.clock()
+            validate_transition("attempt", attempt["status"], target)
+            if run["current_attempt_uid"] == attempt["attempt_uid"] or run["current_attempt_uid"] is None:
+                validate_transition("run", run["status"], run_target)
+            sequence = self._next_sequence_locked(conn, run["run_uid"], attempt["attempt_uid"])
+            event = self._build_event_locked(
+                conn,
+                run_uid=run["run_uid"],
+                attempt_uid=attempt["attempt_uid"],
+                event_type="attempt_failed",
+                payload={
+                    "exit_code": None,
+                    "failure_code": code,
+                    "failure_message": message,
+                    "duration_seconds": None,
+                    "evidence_relpath": "",
+                    "attempt_no": int(attempt["attempt_no"]),
+                },
+                host_id=run["host_id"],
+                display_run_id=run["display_run_id"],
+                event_sequence=sequence,
+            )
+            self._insert_event_locked(conn, event)
+            conn.execute(
+                "UPDATE run_attempts SET status=?, ended_utc=?, failure_code=?, failure_message=?, "
+                "updated_utc=? WHERE attempt_uid=?",
+                (target, now, code, message, now, attempt["attempt_uid"]),
+            )
+            if run["current_attempt_uid"] in {None, attempt["attempt_uid"]}:
+                conn.execute(
+                    "UPDATE runs SET status=?, current_attempt_uid=?, updated_utc=? WHERE run_uid=?",
+                    (run_target, attempt["attempt_uid"], now, run["run_uid"]),
+                )
+            record_incident(
+                conn,
+                run=run,
+                attempt_uid=attempt["attempt_uid"],
+                code=code,
+                message=message,
+                severity=severity,
+            )
+
         with self._transaction() as conn:
             reserved_runs = conn.execute("SELECT * FROM runs WHERE status='reserved'").fetchall()
-            for run in reserved_runs:
-                run = dict(run)
+            for raw_run in reserved_runs:
+                run = dict(raw_run)
+                reservation = conn.execute(
+                    "SELECT * FROM reservations WHERE run_uid=?", (run["run_uid"],)
+                ).fetchone()
                 attempt = conn.execute(
                     "SELECT * FROM run_attempts WHERE run_uid=? ORDER BY attempt_no DESC LIMIT 1",
                     (run["run_uid"],),
                 ).fetchone()
                 if attempt is not None:
-                    continue
-                reservation = conn.execute(
-                    "SELECT * FROM reservations WHERE run_uid=?", (run["run_uid"],)
-                ).fetchone()
-                now = self.clock()
-                if reservation is not None and reservation["status"] == "committed":
-                    conn.execute(
-                        "UPDATE runs SET status='failed_before_start', updated_utc=? WHERE run_uid=?",
-                        (now, run["run_uid"]),
-                    )
-                    actions.append(
-                        {
-                            "run_uid": run["run_uid"],
-                            "action": "sealed_before_start",
-                            "code": "PROCESS_NOT_STARTED",
-                        }
-                    )
-                else:
-                    conn.execute(
-                        "UPDATE runs SET status='abandoned', updated_utc=? WHERE run_uid=?",
-                        (now, run["run_uid"]),
-                    )
-                    if reservation is not None:
-                        conn.execute(
-                            "UPDATE reservations SET status='abandoned' WHERE run_uid=?",
-                            (run["run_uid"],),
+                    attempt = dict(attempt)
+                    if attempt["status"] not in {"starting", "running"}:
+                        continue
+                    if attempt["status"] == "starting" and attempt["pid"] is None:
+                        owner_pid = reservation["owner_pid"] if reservation is not None else None
+                        owner_state = _process_state(
+                            owner_pid,
+                            reservation["owner_boot_id"] if reservation is not None else None,
+                            reservation["owner_process_start_ticks"] if reservation is not None else None,
                         )
-                    actions.append(
-                        {
-                            "run_uid": run["run_uid"],
-                            "action": "sealed_abandoned",
-                            "code": "RESERVATION_NOT_COMMITTED",
-                        }
-                    )
-                incident_id = uuid7()
+                        if owner_pid is not None and owner_state == "live":
+                            actions.append(
+                                {
+                                    "run_uid": run["run_uid"],
+                                    "attempt_uid": attempt["attempt_uid"],
+                                    "action": "left_owner_alive",
+                                    "code": "RESERVATION_OWNER_ALIVE",
+                                }
+                            )
+                            continue
+                        if owner_pid is not None and owner_state == "unknown":
+                            actions.append(
+                                {
+                                    "run_uid": run["run_uid"],
+                                    "attempt_uid": attempt["attempt_uid"],
+                                    "action": "left_owner_unknown",
+                                    "code": "RESERVATION_OWNER_UNKNOWN",
+                                }
+                            )
+                            continue
+                        if lease_active(
+                            reservation["lease_expires_utc"] if reservation is not None else None,
+                            now := self.clock(),
+                        ):
+                            actions.append(
+                                {
+                                    "run_uid": run["run_uid"],
+                                    "attempt_uid": attempt["attempt_uid"],
+                                    "action": "left_lease_active",
+                                    "code": "RESERVATION_LEASE_ACTIVE",
+                                }
+                            )
+                            continue
+                        seal_attempt(
+                            conn,
+                            attempt=attempt,
+                            run=run,
+                            target="failed_before_start",
+                            code="PROCESS_NOT_STARTED",
+                            message="prepared attempt never launched a process; sealed before start",
+                            run_target="failed_before_start",
+                        )
+                        actions.append(
+                            {
+                                "run_uid": run["run_uid"],
+                                "attempt_uid": attempt["attempt_uid"],
+                                "action": "sealed_before_start",
+                                "code": "PROCESS_NOT_STARTED",
+                            }
+                        )
+                        continue
+                    state = _process_state(attempt["pid"], attempt["boot_id"], attempt["process_start_ticks"])
+                    if state == "live":
+                        actions.append(
+                            {
+                                "run_uid": run["run_uid"],
+                                "attempt_uid": attempt["attempt_uid"],
+                                "action": "left_live",
+                                "code": "LIVE_PROCESS_NOT_KILLED",
+                            }
+                        )
+                    elif state == "unknown":
+                        seal_attempt(
+                            conn,
+                            attempt=attempt,
+                            run=run,
+                            target="unknown",
+                            code="PROCESS_STATE_UNKNOWN",
+                            message="process liveness could not be established; quarantined without kill",
+                            run_target="quarantined" if attempt["status"] == "starting" else "interrupted",
+                            severity="critical",
+                        )
+                        actions.append(
+                            {
+                                "run_uid": run["run_uid"],
+                                "attempt_uid": attempt["attempt_uid"],
+                                "action": "quarantined_unknown",
+                                "code": "PROCESS_STATE_UNKNOWN",
+                            }
+                        )
+                    else:
+                        before_start = attempt["status"] == "starting"
+                        seal_attempt(
+                            conn,
+                            attempt=attempt,
+                            run=run,
+                            target="failed_before_start" if before_start else "interrupted",
+                            code="PROCESS_NOT_STARTED" if before_start else "RUN_INTERRUPTED",
+                            message=(
+                                "process never started; sealed before start"
+                                if before_start
+                                else "stale process; attempt sealed without automatic restart"
+                            ),
+                            run_target="failed_before_start" if before_start else "interrupted",
+                        )
+                        actions.append(
+                            {
+                                "run_uid": run["run_uid"],
+                                "attempt_uid": attempt["attempt_uid"],
+                                "action": "sealed_before_start" if before_start else "sealed_interrupted",
+                                "code": "PROCESS_NOT_STARTED" if before_start else "RUN_INTERRUPTED",
+                            }
+                        )
+                    continue
+
+                now = self.clock()
+                owner_pid = reservation["owner_pid"] if reservation is not None else None
+                owner_state = _process_state(
+                    owner_pid,
+                    reservation["owner_boot_id"] if reservation is not None else None,
+                    reservation["owner_process_start_ticks"] if reservation is not None else None,
+                )
+                if reservation is not None and reservation["status"] in {"reserved", "committed"}:
+                    if owner_pid is not None and owner_state == "live":
+                        actions.append(
+                            {
+                                "run_uid": run["run_uid"],
+                                "action": "left_owner_alive",
+                                "code": "RESERVATION_OWNER_ALIVE",
+                            }
+                        )
+                        continue
+                    if owner_pid is not None and owner_state == "unknown":
+                        actions.append(
+                            {
+                                "run_uid": run["run_uid"],
+                                "action": "left_owner_unknown",
+                                "code": "RESERVATION_OWNER_UNKNOWN",
+                            }
+                        )
+                        continue
+                    if lease_active(reservation["lease_expires_utc"], now):
+                        actions.append(
+                            {
+                                "run_uid": run["run_uid"],
+                                "action": "left_lease_active",
+                                "code": "RESERVATION_LEASE_ACTIVE",
+                            }
+                        )
+                        continue
+                committed = reservation is not None and reservation["status"] == "committed"
+                prepared = reservation is not None and (
+                    reservation["prepared_utc"] is not None or reservation["manifest_sha256"] is not None
+                )
+                target = "failed_before_start" if committed else "abandoned"
+                code = "PROCESS_NOT_STARTED" if committed and prepared else (
+                    "PROCESS_NOT_STARTED" if committed else "RESERVATION_NOT_COMMITTED"
+                )
+                validate_transition("run", run["status"], target)
                 conn.execute(
-                    "INSERT INTO incidents(incident_id, run_uid, attempt_uid, severity, code, message, "
-                    "evidence_relpath, opened_utc, closed_utc, details_json) "
-                    "VALUES(?,?,NULL,'error',?,?,?,?,NULL,'{}')",
-                    (
-                        incident_id,
-                        run["run_uid"],
-                        actions[-1]["code"],
-                        "Recovery sealed a reservation that never started a process",
-                        run["run_dir_relpath"],
-                        now,
-                    ),
+                    "UPDATE runs SET status=?, updated_utc=? WHERE run_uid=?",
+                    (target, now, run["run_uid"]),
                 )
-                sequence = self._next_sequence_locked(conn, run["run_uid"], "none")
-                event = self._build_event_locked(
+                if reservation is not None:
+                    conn.execute(
+                        "UPDATE reservations SET status='abandoned', updated_utc=? WHERE run_uid=?",
+                        (now, run["run_uid"]),
+                    )
+                actions.append(
+                    {
+                        "run_uid": run["run_uid"],
+                        "action": "sealed_before_start" if target == "failed_before_start" else "sealed_abandoned",
+                        "code": code,
+                    }
+                )
+                record_incident(
                     conn,
-                    run_uid=run["run_uid"],
+                    run=run,
                     attempt_uid=None,
-                    event_type="incident_opened",
-                    payload={
-                        "incident_id": incident_id,
-                        "severity": "error",
-                        "code": actions[-1]["code"],
-                        "message": "Recovery sealed a reservation that never started a process",
-                        "evidence_relpath": run["run_dir_relpath"],
-                    },
-                    host_id=run["host_id"],
-                    display_run_id=run["display_run_id"],
-                    event_sequence=sequence,
+                    code=code,
+                    message="Recovery sealed a reservation that never started a process",
                 )
-                self._insert_event_locked(conn, event)
 
             running_attempts = conn.execute(
                 "SELECT * FROM run_attempts WHERE status IN ('starting','running')"
             ).fetchall()
-            for attempt in running_attempts:
-                attempt = dict(attempt)
-                run = conn.execute("SELECT * FROM runs WHERE run_uid=?", (attempt["run_uid"],)).fetchone()
-                live = _pid_is_live(attempt["pid"], attempt["boot_id"], attempt["process_start_ticks"])
-                if live:
+            for raw_attempt in running_attempts:
+                attempt = dict(raw_attempt)
+                run_row = conn.execute("SELECT * FROM runs WHERE run_uid=?", (attempt["run_uid"],)).fetchone()
+                if run_row is None:
+                    continue
+                run = dict(run_row)
+                if attempt["status"] == "starting" and attempt["pid"] is None:
+                    reservation = conn.execute(
+                        "SELECT * FROM reservations WHERE run_uid=?", (attempt["run_uid"],)
+                    ).fetchone()
+                    owner_pid = reservation["owner_pid"] if reservation is not None else None
+                    owner_state = _process_state(
+                        owner_pid,
+                        reservation["owner_boot_id"] if reservation is not None else None,
+                        reservation["owner_process_start_ticks"] if reservation is not None else None,
+                    )
+                    if owner_pid is not None and owner_state == "live":
+                        actions.append(
+                            {
+                                "run_uid": attempt["run_uid"],
+                                "attempt_uid": attempt["attempt_uid"],
+                                "action": "left_owner_alive",
+                                "code": "RESERVATION_OWNER_ALIVE",
+                            }
+                        )
+                        continue
+                    if owner_pid is not None and owner_state == "unknown":
+                        actions.append(
+                            {
+                                "run_uid": attempt["run_uid"],
+                                "attempt_uid": attempt["attempt_uid"],
+                                "action": "left_owner_unknown",
+                                "code": "RESERVATION_OWNER_UNKNOWN",
+                            }
+                        )
+                        continue
+                    if lease_active(
+                        reservation["lease_expires_utc"] if reservation is not None else None,
+                        self.clock(),
+                    ):
+                        actions.append(
+                            {
+                                "run_uid": attempt["run_uid"],
+                                "attempt_uid": attempt["attempt_uid"],
+                                "action": "left_lease_active",
+                                "code": "RESERVATION_LEASE_ACTIVE",
+                            }
+                        )
+                        continue
+                    seal_attempt(
+                        conn,
+                        attempt=attempt,
+                        run=run,
+                        target="failed_before_start",
+                        code="PROCESS_NOT_STARTED",
+                        message="prepared attempt never launched a process; sealed before start",
+                        run_target="failed_before_start",
+                    )
+                    actions.append(
+                        {
+                            "run_uid": attempt["run_uid"],
+                            "attempt_uid": attempt["attempt_uid"],
+                            "action": "sealed_before_start",
+                            "code": "PROCESS_NOT_STARTED",
+                        }
+                    )
+                    continue
+                state = _process_state(attempt["pid"], attempt["boot_id"], attempt["process_start_ticks"])
+                if state == "live":
                     actions.append(
                         {
                             "run_uid": attempt["run_uid"],
@@ -1271,40 +2278,46 @@ class SqliteRegistryOutbox:
                         }
                     )
                     continue
-                now = self.clock()
-                sequence = self._next_sequence_locked(conn, attempt["run_uid"], attempt["attempt_uid"])
-                event = self._build_event_locked(
+                if state == "unknown":
+                    seal_attempt(
+                        conn,
+                        attempt=attempt,
+                        run=run,
+                        target="unknown",
+                        code="PROCESS_STATE_UNKNOWN",
+                        message="process liveness could not be established; quarantined without kill",
+                        run_target="quarantined" if attempt["status"] == "starting" else "interrupted",
+                        severity="critical",
+                    )
+                    actions.append(
+                        {
+                            "run_uid": attempt["run_uid"],
+                            "attempt_uid": attempt["attempt_uid"],
+                            "action": "quarantined_unknown",
+                            "code": "PROCESS_STATE_UNKNOWN",
+                        }
+                    )
+                    continue
+                before_start = attempt["status"] == "starting"
+                seal_attempt(
                     conn,
-                    run_uid=attempt["run_uid"],
-                    attempt_uid=attempt["attempt_uid"],
-                    event_type="attempt_failed",
-                    payload={
-                        "exit_code": None,
-                        "failure_code": "RUN_INTERRUPTED",
-                        "failure_message": "stale process; attempt sealed without automatic restart",
-                        "duration_seconds": None,
-                        "evidence_relpath": "",
-                    },
-                    host_id=run["host_id"],
-                    display_run_id=run["display_run_id"],
-                    event_sequence=sequence,
-                )
-                self._insert_event_locked(conn, event)
-                conn.execute(
-                    "UPDATE run_attempts SET status='interrupted', ended_utc=?, failure_code='RUN_INTERRUPTED', "
-                    "failure_message='stale process sealed by recovery', updated_utc=? WHERE attempt_uid=?",
-                    (now, now, attempt["attempt_uid"]),
-                )
-                conn.execute(
-                    "UPDATE runs SET status='interrupted', updated_utc=? WHERE run_uid=?",
-                    (now, attempt["run_uid"]),
+                    attempt=attempt,
+                    run=run,
+                    target="failed_before_start" if before_start else "interrupted",
+                    code="PROCESS_NOT_STARTED" if before_start else "RUN_INTERRUPTED",
+                    message=(
+                        "process never started; sealed before start"
+                        if before_start
+                        else "stale process; attempt sealed without automatic restart"
+                    ),
+                    run_target="failed_before_start" if before_start else "interrupted",
                 )
                 actions.append(
                     {
                         "run_uid": attempt["run_uid"],
                         "attempt_uid": attempt["attempt_uid"],
-                        "action": "sealed_interrupted",
-                        "code": "RUN_INTERRUPTED",
+                        "action": "sealed_before_start" if before_start else "sealed_interrupted",
+                        "code": "PROCESS_NOT_STARTED" if before_start else "RUN_INTERRUPTED",
                     }
                 )
         return {"actions": actions, "auto_kill": False, "auto_restart": False}
@@ -1361,14 +2374,26 @@ class SqliteRegistryOutbox:
     # -------------------------------------------------------------- sync state
     def reconstruct_sync_state(self) -> dict:
         with self._transaction() as conn:
-            event_ids = {row["event_id"] for row in conn.execute("SELECT event_id FROM outbox_events")}
+            event_rows = {
+                row["event_id"]: dict(row)
+                for row in conn.execute("SELECT event_id, sync_scope FROM outbox_events")
+            }
+            event_ids = set(event_rows)
             state_ids = {row["event_id"] for row in conn.execute("SELECT event_id FROM sync_state")}
             missing = sorted(event_ids - state_ids)
             for event_id in missing:
+                scope = event_rows[event_id]["sync_scope"]
                 conn.execute(
-                    "INSERT INTO sync_state(event_id, status, attempts, updated_utc) VALUES(?, 'pending', 0, ?)",
-                    (event_id, self.clock()),
+                    "INSERT INTO sync_state(event_id, status, attempts, updated_utc) VALUES(?,?,0,?)",
+                    (event_id, "local_only" if scope == "local_only" else "pending", self.clock()),
                 )
+            # A local_only event must never remain in the remote retry queue.
+            conn.execute(
+                "UPDATE sync_state SET status='local_only', updated_utc=? "
+                "WHERE status IN ('pending','retry') AND event_id IN "
+                "(SELECT event_id FROM outbox_events WHERE sync_scope='local_only')",
+                (self.clock(),),
+            )
             orphans = sorted(state_ids - event_ids)
             for event_id in orphans:
                 row = conn.execute("SELECT * FROM sync_state WHERE event_id=?", (event_id,)).fetchone()
@@ -1383,7 +2408,14 @@ class SqliteRegistryOutbox:
                         json.dumps(dict(row), ensure_ascii=False, sort_keys=True),
                     ),
                 )
-            return {"added_pending": len(missing), "orphans": len(orphans)}
+            local_only = conn.execute(
+                "SELECT COUNT(*) AS n FROM sync_state WHERE status='local_only'"
+            ).fetchone()["n"]
+            return {
+                "added_pending": len(missing),
+                "orphans": len(orphans),
+                "local_only": int(local_only),
+            }
 
     def mark_sync(
         self,
@@ -1425,6 +2457,14 @@ class SqliteRegistryOutbox:
             return dict(conn.execute("SELECT * FROM sync_state WHERE event_id=?", (event_id,)).fetchone())
 
     # ----------------------------------------------------------------- queries
+    def validate_outbox_chain(self) -> list[dict]:
+        """Validate the complete local chain before any remote replay."""
+        events = self.get_event_objects()
+        try:
+            return validate_event_chain(events)
+        except EventValidationError as exc:
+            raise T14StoreError(exc.code, exc.message) from exc
+
     def get_event(self, event_id: str) -> dict | None:
         with self._transaction() as conn:
             row = conn.execute("SELECT * FROM outbox_events WHERE event_id=?", (event_id,)).fetchone()
@@ -1459,6 +2499,16 @@ class SqliteRegistryOutbox:
             else:
                 rows = conn.execute(
                     "SELECT * FROM run_attempts WHERE run_uid=? ORDER BY attempt_no", (run_uid,)
+                ).fetchall()
+            return [dict(row) for row in rows]
+
+    def get_reservations(self, run_uid: str | None = None) -> list[dict]:
+        with self._transaction() as conn:
+            if run_uid is None:
+                rows = conn.execute("SELECT * FROM reservations ORDER BY created_utc").fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM reservations WHERE run_uid=?", (run_uid,)
                 ).fetchall()
             return [dict(row) for row in rows]
 

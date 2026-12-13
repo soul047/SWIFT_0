@@ -1,0 +1,12 @@
+B5 change diffstat (tracked modifications):
+ GPT/docs/T14_OUTBOX_EVENT_CONTRACT.md       |   26 +-
+ GPT/docs/T14_SUPABASE_INTERFACE_CONTRACT.md |   24 +-
+ GPT/scripts/t8/t14/events.py                |   22 +-
+ GPT/scripts/t8/t14/sqlite_store.py          | 1322 ++++++++++++++++++++++++---
+ GPT/scripts/t8/t14/sync.py                  |  677 ++++++++++++--
+ 5 files changed, 1828 insertions(+), 243 deletions(-)
+
+Untracked B5 files (line counts):
+  130 GPT/scripts/t8/t14/state.py
+  817 GPT/scripts/t8/t14/tests/run_t14_b5_tests.py
+  947 total

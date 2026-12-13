@@ -195,7 +195,9 @@ append 도중 SIGKILL·전원 손실이 나면 마지막 줄이 `\n` 없이 끝�
 }
 ```
 
-`status`는 `pending`, `retry`, `synced`, `dead_letter` 중 하나다. `synced_utc`는 이벤트 줄에 쓰지 않는다. state가 손실되면 로그와 원격 조회로 재구성한다.
+`status`는 `pending`, `retry`, `synced`, `dead_letter`, `local_only` 중 하나다. `synced_utc`는 이벤트 줄에 쓰지 않는다. state가 손실되면 로그와 원격 조회로 재구성한다.
+
+`local_only`는 원격 전송 대상이 아니다. `outbox_recovered`처럼 로컬 복구 증거로만 남기는 이벤트는 처음부터 `local_only`로 등록하고, pending/retry/dead-letter 집계와 분리한다. 원격 adapter가 `local_only`를 받으면 `REMOTE_LOCAL_ONLY_REJECTED`로 거부해야 하며, 로컬 sync worker는 후보 선택 단계에서 제외한다.
 
 ## 8. Replay와 원격 동기화 순서
 
@@ -208,6 +210,10 @@ Replay는 다음 순서를 지킨다.
 5. `artifacts`, `incidents`, `render_jobs` (참조 대상이 존재한 뒤)
 
 같은 `run_uid` 안에서는 `event_sequence` 오름차순으로 보낸다. 다른 run끼리는 병렬화할 수 있지만, 한 run의 부모 row가 자식보다 먼저 가야 한다. `sync_conflict`와 `outbox_recovered`는 원격 테이블 매핑이 다르므로 9절의 매핑을 따른다.
+
+원격 전송 전에 **로컬 outbox 전체의 `record_sha256`/`prev_record_sha256` chain을 먼저 검증**한다. 첫 레코드는 `prev_record_sha256=null`이어야 하며, 내부 줄이 깨졌거나 chain이 맞지 않으면 한 건도 보내지 않고 `OUTBOX_CHAIN_MISMATCH`/`T14_RECORD_SHA256_MISMATCH`로 중단한다.
+
+`local_only` 이벤트를 생략하거나 여러 host가 하나의 중앙 장부에 기록하면, 원격에 도착한 이벤트의 `prev_record_sha256`은 직전 원격 레코드와 연속하지 않을 수 있다. 이것은 정상이다. **연속성 계약은 로컬 outbox chain에만 적용하고, 원격 `run_events`는 `event_sequence`와 idempotency로 판정한다.** 원격에서 hash chain을 강제하지 않는다.
 
 원격 전송 전에 `idempotency_key`를 batch로 조회해 이미 존재하는 이벤트를 `synced`로 표시할 수 있다. 조회 실패는 전송 실패로 간주하지 않고 `REMOTE_UNAVAILABLE`로 재시도한다.
 
@@ -251,6 +257,9 @@ Replay는 다음 순서를 지킨다.
 | `REMOTE_AUTH_FAILED` | 영구 | dead_letter | key 교체 전 재시도 중단 |
 | `REMOTE_SCHEMA_MISMATCH` | 영구 | dead_letter | schema 합의 전 중단 |
 | `REMOTE_CONFLICT` | 조사 | `sync_conflict` | 수동 검토 |
+| `REMOTE_LOCAL_ONLY_REJECTED` | 영구 | 로컬 `local_only` 유지 | 원격 전송 금지 |
+| `EVENT_SEQUENCE_CONFLICT` | 영구 | `sync_conflict` | 기존 원격 row 덮어쓰기 금지 |
+| `HOST_OWNERSHIP_CONFLICT` | 영구 | `sync_conflict` | 다른 host 소유 run/attempt 덮어쓰기 금지 |
 | `SYNC_RETRY_EXHAUSTED` | 영구 | dead_letter, 원본 유지 | 알림 |
 | `REGISTRY_LOCK_TIMEOUT` | 일시 | 실행 거부 | backoff |
 | `RUN_INTERRUPTED` | 복구 | `attempt_failed`/incident | 자동 재개 금지 |
@@ -268,6 +277,7 @@ Replay는 다음 순서를 지킨다.
 - 최대 시도(기본 12회) 후 `dead_letter.jsonl`에 요약을 append하되, `events.jsonl` 원본은 삭제하지 않는다.
 - `REMOTE_AUTH_FAILED`, `REMOTE_SCHEMA_MISMATCH`는 즉시 dead-letter로 보내고 운영자 알림을 발생시킨다.
 - dead-letter에서 복구할 때는 새 event를 만들지 않고 기존 `idempotency_key`로 재시도한다.
+- `next_retry_utc` 이전에는 같은 event를 재전송하지 않는다. SQLite prototype의 기본값은 `retry_backoff_seconds=()`(즉시 재시도, 기존 B4 호환)이며, B5 회귀는 `(5, 15, ...)` schedule을 명시해 due-time gate를 시험한다. 운영 기본값은 위 5초 시작 schedule을 사용한다.
 
 ## 12. 수용 기준
 
@@ -306,3 +316,17 @@ Replay는 다음 순서를 지킨다.
 - SQLite transaction은 DB 내부만 원자적이다. `RUN_DIR` 생성, manifest 기록, process start는 transaction 밖이며, crash window는 reservation/attempt 상태와 `recover_after_crash()`로 판정한다.
 - `fsync`/durable commit 이전 데이터 보존은 보장하지 않는다. commit 전 crash는 rollback되거나 보이지 않아야 한다.
 - 실제 운영 전환은 아직 아니다. 판정은 `DECISION-T14-STORAGE-002` (PROTOTYPE_ACCEPTED / OPERATIONAL_ADOPTION_DEFERRED)를 따른다.
+
+## 16. 2026-12-13 B5 정합성·동기화 보강
+
+`GPT/scripts/t8/t14/state.py`가 run/attempt/sync 상태 집합과 전이표를 공유한다. B5는 다음을 추가로 고정했다.
+
+- `runs.status`: `reserved`, `running`, `completed`, `failed`, `aborted`, `interrupted`, `failed_before_start`, `abandoned`, `quarantined`.
+- `run_attempts.status`: `starting`, `running`, `completed`, `failed`, `aborted`, `interrupted`, `failed_before_start`, `unknown`, `suspected`.
+- terminal run/attempt는 새 running으로 되돌리지 않는다. 늦은 이전 attempt event는 event 원문을 보존하되 현재 run 상태를 덮지 않는다.
+- 같은 attempt의 두 번째 `attempt_started`는 정확한 중복이면 기존 event를 반환하고, 새 event_id/sequence면 `ATTEMPT_ALREADY_STARTED`로 거부한다. 다른 attempt의 늦은 start는 `attempt_no`가 현재보다 낮거나 같을 때만 late로 계산하고, 더 높은 번호는 새 attempt로 채택한다.
+- 예약 소유자 `pid`/`boot_id`/`process_start_ticks`/token/lease를 기록한다. recovery는 소유자가 live/unknown이거나 lease가 유효하면 건드리지 않는다.
+- prepared attempt(`starting`, pid 없음)는 RUN_DIR/manifest만 만들고 process를 시작하지 않은 상태다. 소유자가 dead이고 lease가 만료된 경우에만 `failed_before_start`로 봉인한다.
+- process를 시작한 뒤 attempt 기록 전에 중단되면 `PROCESS_STARTING.json`의 PID/boot/start ticks를 복구 근거로 사용한다. live면 누락된 `attempt_started`를 append해 채택하고, dead면 `interrupted`, 판정 불가면 `unknown`/quarantine으로 둔다. 어떤 경우에도 자동 kill/restart는 하지 않는다.
+- FakeSupabase는 event_id, idempotency key, canonical bytes, `record_sha256`, `(run_uid, attempt_uid, event_sequence)` scope, host ownership, run/attempt projection을 검증한다. 같은 event_id라도 canonical bytes가 다르면 기존 row를 덮어쓰지 않는다.
+- B5 전용 시험은 `tests/run_t14_b5_tests.py`의 20/20이며, 기존 B3/B4/Fault 52/52와 분리 집계한다.
